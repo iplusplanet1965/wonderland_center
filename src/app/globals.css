@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --color-trust-navy: var(--color-trust-navy);
+  --color-trust-navy-deep: var(--color-trust-navy-deep);
+  --color-trust-navy-soft: var(--color-trust-navy-soft);
+  --color-action-coral: var(--color-action-coral);
+  --color-action-coral-hover: var(--color-action-coral-hover);
+  --color-action-coral-soft: var(--color-action-coral-soft);
+  --color-alert-crimson: var(--color-alert-crimson);
+  --color-alert-crimson-soft: var(--color-alert-crimson-soft);
+  --color-eco-teal: var(--color-eco-teal);
+  --color-eco-teal-deep: var(--color-eco-teal-deep);
+  --color-eco-teal-soft: var(--color-eco-teal-soft);
+  --color-surface-canvas: var(--color-surface-canvas);
+  --color-surface-card: var(--color-surface-card);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-strong: var(--color-border-strong);
+  --color-ink-primary: var(--color-ink-primary);
+  --color-ink-secondary: var(--color-ink-secondary);
+  --color-ink-muted: var(--color-ink-muted);
+  --font-sans: var(--font-sans-tc);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-surface-canvas);
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans-tc);
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.tabular-nums-strict {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.ngo-card {
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Accessible keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-trust-navy);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--color-trust-navy);
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  border-radius: 0 0 8px 0;
+}
+
+.skip-link:focus {
+  left: 0;
+}

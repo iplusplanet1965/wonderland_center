@@ -1,0 +1,191 @@
+import { NextResponse } from "next/server";
+import { sanitizePiiText } from "@/lib/security/piiSanitizer";
+import { getCloudflareEnv } from "@/lib/db/cfEnv";
+import { appendLedgerEntry } from "@/lib/points/ledgerService";
+
+export interface ScamReportRecord {
+  id: string;
+  channel: string;
+  scamTechnique: string;
+  riskLevel: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  descriptionRedacted: string;
+  piiRedactedCount: number;
+  piiCategories: string[];
+  status: "PENDING_REVIEW" | "VERIFIED";
+  reporterAlias: string;
+  createdAt: string;
+}
+
+const VALID_CHANNELS = [
+  "LINE / 通訊軟體",
+  "電話語音 / 視訊",
+  "社群媒體廣告（FB/IG/Threads）",
+  "電子郵件 / 釣魚網站",
+  "假冒公益勸募平台",
+  "其他管道",
+];
+
+const VALID_TECHNIQUES = [
+  "AI 語音克隆（冒充親友／主管）",
+  "Deepfake 深偽視訊通話",
+  "生成式釣魚連結／假登入頁",
+  "假冒名人或公益機構投資／勸募",
+  "AI 客服誘導下載遠端控制 App",
+  "其他新型 AI 詐騙手法",
+];
+
+const globalScamStore = globalThis as unknown as { __wonderlandScamReports?: ScamReportRecord[] };
+
+function getScamStore(): ScamReportRecord[] {
+  if (!globalScamStore.__wonderlandScamReports) {
+    globalScamStore.__wonderlandScamReports = [
+      {
+        id: "SCAM-20261215-A1",
+        channel: "電話語音 / 視訊",
+        scamTechnique: "AI 語音克隆（冒充親友／主管）",
+        riskLevel: "CRITICAL",
+        descriptionRedacted:
+          "對方以極似家人的語氣來電表示急需保證金，通話 15 秒後聲稱訊號不佳並改以 [已遮罩-手機號碼] 傳送匯款指示。",
+        piiRedactedCount: 1,
+        piiCategories: ["TW_MOBILE_PHONE"],
+        status: "VERIFIED",
+        reporterAlias: "匿名通報者",
+        createdAt: "2026-12-15T11:20:00Z",
+      },
+      {
+        id: "SCAM-20261214-B7",
+        channel: "假冒公益勸募平台",
+        scamTechnique: "生成式釣魚連結／假登入頁",
+        riskLevel: "HIGH",
+        descriptionRedacted:
+          "收到冒充社福聯盟的緊急募款信，點開後要求輸入信用卡與 [已遮罩-銀行帳號] 進行「捐款身分驗證」。",
+        piiRedactedCount: 1,
+        piiCategories: ["BANK_ACCOUNT"],
+        status: "VERIFIED",
+        reporterAlias: "社福志工 A",
+        createdAt: "2026-12-14T08:45:00Z",
+      },
+    ];
+  }
+  return globalScamStore.__wonderlandScamReports;
+}
+
+export async function GET() {
+  const reports = getScamStore();
+  return NextResponse.json(
+    { ok: true, reports: reports.slice(0, 20) },
+    { status: 200, headers: { "cache-control": "no-store" } }
+  );
+}
+
+export async function POST(request: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ ok: false, error: "無效的請求格式" }, { status: 400 });
+  }
+
+  // Honeypot anti-bot field
+  if (String(body.website ?? "").trim()) {
+    return NextResponse.json({ ok: true, id: "SCAM-ACCEPTED" }, { status: 201 });
+  }
+
+  const channel = String(body.channel ?? "").trim();
+  const scamTechnique = String(body.scamTechnique ?? "").trim();
+  const rawDescription = String(body.description ?? "").trim().slice(0, 2500);
+  const reporterAlias = String(body.reporterAlias ?? "").trim().slice(0, 40) || "匿名通報者";
+  const riskLevelRaw = String(body.riskLevel ?? "HIGH").toUpperCase();
+  const consent = body.consent === true;
+
+  if (!VALID_CHANNELS.includes(channel)) {
+    return NextResponse.json({ ok: false, error: "請選擇有效的發生管道" }, { status: 400 });
+  }
+  if (!VALID_TECHNIQUES.includes(scamTechnique)) {
+    return NextResponse.json({ ok: false, error: "請選擇疑似 AI 詐騙手法" }, { status: 400 });
+  }
+  if (rawDescription.length < 10) {
+    return NextResponse.json({ ok: false, error: "風險描述請至少輸入 10 個字" }, { status: 400 });
+  }
+  if (!consent) {
+    return NextResponse.json(
+      { ok: false, error: "請先勾選同意去識別化公開於聯盟防詐情資庫" },
+      { status: 400 }
+    );
+  }
+
+  // Hard server-side PII sanitization regardless of client state
+  const sanitized = sanitizePiiText(rawDescription);
+  const aliasSanitized = sanitizePiiText(reporterAlias).sanitizedText;
+  const riskLevel = (["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(riskLevelRaw)
+    ? riskLevelRaw
+    : "HIGH") as ScamReportRecord["riskLevel"];
+
+  const record: ScamReportRecord = {
+    id: `SCAM-${Date.now().toString(36).toUpperCase().slice(-6)}-${Math.random()
+      .toString(36)
+      .slice(2, 5)
+      .toUpperCase()}`,
+    channel,
+    scamTechnique,
+    riskLevel,
+    descriptionRedacted: sanitized.sanitizedText,
+    piiRedactedCount: sanitized.totalMatches,
+    piiCategories: sanitized.findings.map((f) => f.category),
+    status: "PENDING_REVIEW",
+    reporterAlias: aliasSanitized,
+    createdAt: new Date().toISOString(),
+  };
+
+  getScamStore().unshift(record);
+
+  // Best-effort D1 persistence
+  const env = await getCloudflareEnv();
+  if (env.DB) {
+    try {
+      await env.DB.prepare(
+        `INSERT INTO scam_reports
+         (id, channel, scam_technique, risk_level, description_redacted, pii_redacted_count, pii_categories_json, issue_slug, status, reporter_alias, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'ai-security-anti-fraud', 'PENDING_REVIEW', ?, ?)`
+      )
+        .bind(
+          record.id,
+          record.channel,
+          record.scamTechnique,
+          record.riskLevel,
+          record.descriptionRedacted,
+          record.piiRedactedCount,
+          JSON.stringify(record.piiCategories),
+          record.reporterAlias,
+          record.createdAt
+        )
+        .run();
+    } catch {
+      // Unmigrated local D1 falls back gracefully to in-memory store
+    }
+  }
+
+  // Record pending WonderPoints incentive in double-entry ledger
+  await appendLedgerEntry({
+    side: "NGO_CORE",
+    direction: "CREDIT",
+    amount: 150,
+    sourceType: "SCAM_REPORT_SUBMITTED",
+    referenceId: record.id,
+    memo: `匿名提交 AI 詐騙樣本通報（${record.scamTechnique}，待情資組驗證結算）`,
+    status: "PENDING",
+    settlementRail: "INTERNAL_LEDGER",
+    idempotencyKey: `scam-reward-${record.id}`,
+  });
+
+  return NextResponse.json(
+    {
+      ok: true,
+      report: record,
+      piiAutoRedacted: sanitized.hasPii,
+      piiFindings: sanitized.findings,
+      pendingRewardPoints: 150,
+    },
+    { status: 201, headers: { "cache-control": "no-store" } }
+  );
+}

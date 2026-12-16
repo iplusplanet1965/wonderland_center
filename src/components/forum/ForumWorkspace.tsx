@@ -1,0 +1,363 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  Award,
+  BadgeCheck,
+  Coins,
+  Lock,
+  MessageSquare,
+  Pin,
+  Send,
+  Users,
+} from "lucide-react";
+import { PostComposer } from "@/components/forum/PostComposer";
+import type { ForumPostItem } from "@/app/api/forum/posts/route";
+import type { ForumPostType } from "@/types/forum";
+
+const BOARDS = [
+  { id: "all", label: "全部討論看板" },
+  { id: "ai_security", label: "AI 資安與防詐情資" },
+  { id: "privacy_needs", label: "NGO 隱私保護需求" },
+  { id: "co_action", label: "公益共創與義工協作" },
+  { id: "policy", label: "政策倡議與白皮書" },
+] as const;
+
+const POST_TYPES: { id: "all" | ForumPostType; label: string }[] = [
+  { id: "all", label: "所有類型" },
+  { id: "discussion", label: "一般討論" },
+  { id: "scam_report", label: "詐騙樣本通報" },
+  { id: "poll", label: "議題投票" },
+  { id: "co_edit", label: "共筆提案" },
+];
+
+const POST_TYPE_BADGE: Record<ForumPostType, { label: string; cls: string }> = {
+  discussion: {
+    label: "一般討論",
+    cls: "bg-[var(--color-trust-navy-soft)] text-[var(--color-trust-navy)]",
+  },
+  scam_report: {
+    label: "詐騙樣本通報",
+    cls: "bg-[var(--color-alert-crimson-soft)] text-[var(--color-alert-crimson)]",
+  },
+  poll: {
+    label: "議題投票",
+    cls: "bg-[var(--color-action-coral-soft)] text-[var(--color-action-coral)]",
+  },
+  co_edit: {
+    label: "共筆提案",
+    cls: "bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)]",
+  },
+};
+
+const VERIFIED_CONTRIBUTORS = [
+  { name: "林致遠", org: "AI 防詐情資實驗室", verifiedCount: 28, reputation: 1420 },
+  { name: "陳品潔", org: "公民資安協防網", verifiedCount: 19, reputation: 1180 },
+  { name: "黃雅婷", org: "高齡社區防詐教案組", verifiedCount: 15, reputation: 940 },
+  { name: "張育誠", org: "開放隱私研究小組", verifiedCount: 12, reputation: 810 },
+];
+
+export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[] }) {
+  const [posts, setPosts] = useState<ForumPostItem[]>(initialPosts);
+  const [selectedBoard, setSelectedBoard] = useState<string>("all");
+  const [selectedType, setSelectedType] = useState<"all" | ForumPostType>("all");
+  const [onlyVerified, setOnlyVerified] = useState(false);
+  const [expandedPostId, setExpandedPostId] = useState<string | null>(initialPosts[0]?.id ?? null);
+  const [replyDraft, setReplyDraft] = useState<Record<string, string>>({});
+  const [replySending, setReplySending] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/forum/posts")
+      .then((res) => res.json() as Promise<{ ok?: boolean; posts?: ForumPostItem[] }>)
+      .then((data) => {
+        if (data.ok && Array.isArray(data.posts)) {
+          setPosts(data.posts);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const filteredPosts = posts.filter((p) => {
+    if (selectedBoard !== "all" && p.board !== selectedBoard) return false;
+    if (selectedType !== "all" && p.postType !== selectedType) return false;
+    if (onlyVerified && !p.verified) return false;
+    return true;
+  });
+
+  async function handleReplySubmit(postId: string, e: React.FormEvent) {
+    e.preventDefault();
+    const text = (replyDraft[postId] ?? "").trim();
+    if (text.length < 2) return;
+    setReplySending(postId);
+    try {
+      const res = await fetch("/api/forum/replies", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          postId,
+          body: text,
+          authorName: "希望之園義工夥伴",
+          consent: true,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        reply?: ForumPostItem["replies"][number];
+      };
+      if (res.ok && data.ok && data.reply) {
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId ? { ...p, replies: [...p.replies, data.reply!] } : p
+          )
+        );
+        setReplyDraft((prev) => ({ ...prev, [postId]: "" }));
+      }
+    } finally {
+      setReplySending(null);
+    }
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Left 3 Cols: Boards & Filters */}
+      <aside className="lg:col-span-3 space-y-4">
+        <div className="ngo-card p-4 space-y-3">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--color-trust-navy)]">
+            討論看板
+          </h2>
+          <nav className="space-y-1" aria-label="論壇看板篩選">
+            {BOARDS.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => setSelectedBoard(b.id)}
+                className={`w-full text-left rounded-lg px-3 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+                  selectedBoard === b.id
+                    ? "bg-[var(--color-trust-navy)] text-white"
+                    : "text-[var(--color-ink-secondary)] hover:bg-slate-100"
+                }`}
+              >
+                {b.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <div className="ngo-card p-4 space-y-3">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--color-trust-navy)]">
+            貼文類型與品質篩選
+          </h2>
+          <div className="flex flex-wrap gap-1.5">
+            {POST_TYPES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSelectedType(t.id)}
+                className={`rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                  selectedType === t.id
+                    ? "bg-[var(--color-eco-teal-deep)] text-white"
+                    : "bg-slate-100 text-[var(--color-ink-secondary)] hover:bg-slate-200"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <label className="flex items-center gap-2 pt-2 border-t border-[var(--color-border-subtle)] text-xs font-semibold text-[var(--color-ink-primary)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyVerified}
+              onChange={(e) => setOnlyVerified(e.target.checked)}
+              className="h-4 w-4 accent-[var(--color-eco-teal-deep)]"
+            />
+            <span>僅顯示 Verified（已驗證解析）</span>
+          </label>
+        </div>
+
+        <Link
+          href="/forum/groups"
+          className="ngo-card p-4 flex items-center justify-between gap-2 hover:border-[var(--color-trust-navy)] transition-colors"
+        >
+          <div className="flex items-center gap-2.5">
+            <Users className="w-5 h-5 text-[var(--color-eco-teal)]" />
+            <div>
+              <div className="text-sm font-bold text-[var(--color-trust-navy)]">專題工作小組</div>
+              <div className="text-xs text-[var(--color-ink-muted)]">加入常設跨組織編組</div>
+            </div>
+          </div>
+          <span className="text-xs font-bold text-[var(--color-trust-navy)]">→</span>
+        </Link>
+      </aside>
+
+      {/* Center 6 Cols: Composer + Thread Feed */}
+      <div className="lg:col-span-6 space-y-4">
+        <PostComposer onCreated={(newPost) => setPosts((prev) => [newPost, ...prev])} />
+
+        <div className="flex items-center justify-between text-xs text-[var(--color-ink-muted)] px-1">
+          <span className="tabular-nums-strict font-semibold">
+            共 {filteredPosts.length} 則討論串
+          </span>
+          <span>預設依置頂與最新回覆排序</span>
+        </div>
+
+        <div className="space-y-4">
+          {filteredPosts.map((post) => {
+            const typeMeta = POST_TYPE_BADGE[post.postType];
+            const isExpanded = expandedPostId === post.id;
+            return (
+              <article key={post.id} className="ngo-card p-5 space-y-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  {post.pinned && (
+                    <span className="inline-flex items-center gap-1 font-bold text-[var(--color-trust-navy)]">
+                      <Pin className="w-3.5 h-3.5" />
+                      置頂
+                    </span>
+                  )}
+                  <span className={`rounded-full px-2.5 py-0.5 font-bold ${typeMeta.cls}`}>
+                    {typeMeta.label}
+                  </span>
+                  {post.verified && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-2.5 py-0.5 font-bold">
+                      <BadgeCheck className="w-3.5 h-3.5" />
+                      Verified 已驗證解析
+                    </span>
+                  )}
+                  {post.bountyPoints && (
+                    <span className="tabular-nums-strict inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 font-bold text-amber-800 ml-auto">
+                      <Coins className="w-3.5 h-3.5" />+{post.bountyPoints} WP
+                    </span>
+                  )}
+                </div>
+
+                <h3 className="text-base sm:text-lg font-bold text-[var(--color-ink-primary)] leading-snug">
+                  {post.title}
+                </h3>
+                <p className="text-sm text-[var(--color-ink-secondary)] leading-relaxed whitespace-pre-line">
+                  {post.body}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-ink-muted)]">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-semibold text-[var(--color-ink-primary)]">
+                      {post.authorName}
+                    </span>
+                    {post.authorOrg && <span>· {post.authorOrg}</span>}
+                    {post.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setExpandedPostId(isExpanded ? null : post.id)}
+                    className="tabular-nums-strict inline-flex items-center gap-1 font-bold text-[var(--color-trust-navy)] hover:text-[var(--color-action-coral)] cursor-pointer"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>{post.replies.length} 則回覆</span>
+                  </button>
+                </div>
+
+                {isExpanded && (
+                  <div className="pt-3 border-t border-[var(--color-border-subtle)] space-y-3">
+                    <div className="space-y-2">
+                      {post.replies.map((r) => (
+                        <div
+                          key={r.id}
+                          className="rounded-lg bg-slate-50 border border-[var(--color-border-subtle)] p-3 text-xs space-y-1"
+                        >
+                          <div className="font-bold text-[var(--color-trust-navy)]">
+                            {r.authorName}
+                          </div>
+                          <p className="text-[var(--color-ink-secondary)] leading-relaxed">
+                            {r.body}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <form
+                      onSubmit={(e) => handleReplySubmit(post.id, e)}
+                      className="flex gap-2 items-center"
+                    >
+                      <input
+                        type="text"
+                        value={replyDraft[post.id] ?? ""}
+                        onChange={(e) =>
+                          setReplyDraft((prev) => ({ ...prev, [post.id]: e.target.value }))
+                        }
+                        placeholder="新增去識別化回覆或補充查核線索..."
+                        className="flex-1 rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs"
+                      />
+                      <button
+                        type="submit"
+                        disabled={replySending === post.id}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-trust-navy)] px-3 py-2 text-xs font-bold text-white cursor-pointer"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>回覆</span>
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Right 3 Cols: Verified Leaderboard & De-identification Pledge */}
+      <aside className="lg:col-span-3 space-y-4">
+        <div className="ngo-card p-5 space-y-4">
+          <div className="flex items-center gap-2">
+            <Award className="w-5 h-5 text-[var(--color-eco-teal-deep)]" />
+            <h2 className="text-sm font-extrabold text-[var(--color-trust-navy)]">
+              已驗證貢獻榜（聲譽值）
+            </h2>
+          </div>
+          <ul className="space-y-3">
+            {VERIFIED_CONTRIBUTORS.map((c, idx) => (
+              <li
+                key={c.name}
+                className="flex items-center justify-between gap-2 text-xs pb-2.5 border-b last:border-b-0 last:pb-0 border-[var(--color-border-subtle)]"
+              >
+                <div className="min-w-0">
+                  <div className="font-bold text-[var(--color-ink-primary)] truncate">
+                    {idx + 1}. {c.name}
+                  </div>
+                  <div className="text-[11px] text-[var(--color-ink-muted)] truncate">{c.org}</div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="tabular-nums-strict font-extrabold text-[var(--color-eco-teal-deep)]">
+                    {c.reputation} REP
+                  </div>
+                  <div className="tabular-nums-strict text-[11px] text-[var(--color-ink-muted)]">
+                    {c.verifiedCount} 次 Verified
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-xl bg-[var(--color-trust-navy-soft)] border border-[var(--color-trust-navy)]/15 p-5 space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-extrabold text-[var(--color-trust-navy)]">
+            <Lock className="w-4 h-4 text-[var(--color-eco-teal-deep)]" />
+            <span>去識別化安全討論公約</span>
+          </div>
+          <ul className="space-y-1.5 text-xs text-[var(--color-ink-secondary)] leading-relaxed list-disc pl-4">
+            <li>嚴禁張貼真實姓名、身分證字號、手機號碼、銀行帳號或病歷截圖。</li>
+            <li>所有發文與回覆皆經 `piiSanitizer` 自動偵測並強制遮罩敏感欄位。</li>
+            <li>若發現高急迫性詐騙案，請優先前往「AI 詐騙通報站」或撥打 165。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  );
+}

@@ -6,7 +6,7 @@ export async function GET() {
     {
       ok: true,
       service: "wonderland.ngo",
-      phase: "phase-1",
+      version: "2.0.0",
       taiusBridgeEnabled: FEATURE_FLAGS.ENABLE_TAIUS_COIN_BRIDGE,
       timestamp: new Date().toISOString(),
     },

@@ -33,6 +33,42 @@ export interface AppendLedgerResult {
   duplicate?: boolean;
 }
 
+const KNOWN_MEMO_EN_BY_REF: Record<string, string> = {
+  "redeem-vote-senior-audio":
+    "Civic Grant Vote: Fund Multilingual Senior Anti-Fraud Audio Kits",
+  "redeem-ngo-clinic-voucher":
+    "Sponsor 1 Grassroots NGO Domain Anti-Phishing Clinic Slot",
+  "redeem-workshop-pass":
+    "Reserve a Seat: Global Civic Security & Privacy Hands-On Workshop",
+  "task-ngo-dmarc-clinic":
+    "Completed SPF/DKIM/DMARC anti-spoofing audit for 2 grassroots NGOs (Verified)",
+  "scam-rep-8841":
+    "Verified anonymous report of an AI voice-cloning spoofed charity appeal",
+  "thread-ngo-phishing-sop":
+    "Co-edited and finalized NGO Phishing Incident Response SOP v1.2",
+  "grant-2026-q4-senior-audio":
+    "Civic grant vote supporting multilingual senior anti-fraud audio kits",
+  "task-ai-script-audit":
+    "Submitted 5 de-identified AI investment scam transcript annotations (Pending review)",
+};
+
+const KNOWN_MEMO_EN_BY_SOURCE: Record<string, string> = {
+  GRANT_VOTE_ALLOCATION: "Civic grant vote allocation via bilateral WonderPoints",
+  PARTNER_RESOURCE_REDEEM: "Partner ecosystem civic resource redemption",
+  LEARNING_PASS_REDEEM: "Global civic security & privacy workshop pass redemption",
+  SCAM_REPORT_SUBMITTED: "Submitted de-identified AI scam sample (Pending review)",
+  SCAM_REPORT_VERIFIED: "Verified de-identified AI scam intelligence contribution",
+  VOLUNTEER_TASK_VERIFIED: "Verified volunteer mission completion reward",
+  VOLUNTEER_TASK_SUBMITTED: "Submitted volunteer mission deliverable (Pending review)",
+  CO_EDIT_PLAYBOOK: "Alliance security playbook co-editing contribution",
+};
+
+function resolveMemoEn(memo: string, referenceId: string, sourceType: string): string {
+  if (KNOWN_MEMO_EN_BY_REF[referenceId]) return KNOWN_MEMO_EN_BY_REF[referenceId];
+  if (!/[\u4e00-\u9fff]/.test(memo)) return memo;
+  return KNOWN_MEMO_EN_BY_SOURCE[sourceType] ?? `Verified ledger entry (${sourceType})`;
+}
+
 const DEFAULT_USER_ID = "vol-haven-demo-01";
 
 interface MemoryLedgerStore {
@@ -180,20 +216,26 @@ export async function getWalletAndLedger(userId = DEFAULT_USER_ID): Promise<{
           .bind(userId)
           .all<Record<string, unknown>>();
 
-        const entries: PointsLedgerEntry[] = (rows.results ?? []).map((r) => ({
-          id: String(r.id),
-          userId: String(r.user_id),
-          side: r.side as LedgerSide,
-          direction: r.direction as LedgerDirection,
-          amount: Number(r.amount),
-          sourceType: String(r.source_type),
-          referenceId: String(r.reference_id),
-          memo: String(r.memo),
-          status: r.status as LedgerStatus,
-          settlementRail: r.settlement_rail as SettlementRail,
-          externalTxHash: r.external_tx_hash ? String(r.external_tx_hash) : null,
-          createdAt: String(r.created_at),
-        }));
+        const entries: PointsLedgerEntry[] = (rows.results ?? []).map((r) => {
+          const memo = String(r.memo);
+          const referenceId = String(r.reference_id);
+          const sourceType = String(r.source_type);
+          return {
+            id: String(r.id),
+            userId: String(r.user_id),
+            side: r.side as LedgerSide,
+            direction: r.direction as LedgerDirection,
+            amount: Number(r.amount),
+            sourceType,
+            referenceId,
+            memo,
+            memoEn: resolveMemoEn(memo, referenceId, sourceType),
+            status: r.status as LedgerStatus,
+            settlementRail: r.settlement_rail as SettlementRail,
+            externalTxHash: r.external_tx_hash ? String(r.external_tx_hash) : null,
+            createdAt: String(r.created_at),
+          };
+        });
 
         return {
           wallet: {

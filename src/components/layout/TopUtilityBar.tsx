@@ -12,19 +12,56 @@ import {
   X,
 } from "lucide-react";
 import heroIssues from "@/config/hero-issues.json";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { HeroIssueItem } from "@/types/issue";
 
 const QUICK_ROUTES = [
-  { label: "AI 資訊安全與 AI 詐騙專題頁", href: "/issues/ai-security-anti-fraud", category: "焦點議題" },
-  { label: "去識別化 AI 詐騙快速通報", href: "/report-scam", category: "緊急通報" },
-  { label: "聯盟論壇討論廣場", href: "/forum", category: "聯盟論壇" },
-  { label: "專題工作小組（Working Groups）", href: "/forum/groups", category: "聯盟論壇" },
-  { label: "義工招募與任務篩選牆", href: "/volunteer", category: "義工招募" },
-  { label: "雙邊共用點數中心與複式帳本", href: "/points", category: "點數生態" },
+  {
+    label: "AI 資訊安全與 AI 詐騙專題頁",
+    labelEn: "AI Security & Anti-Fraud Issue Hub",
+    href: "/issues/ai-security-anti-fraud",
+    category: "焦點議題",
+    categoryEn: "Featured Issue",
+  },
+  {
+    label: "去識別化 AI 詐騙快速通報",
+    labelEn: "De-Identified AI Scam Report",
+    href: "/report-scam",
+    category: "緊急通報",
+    categoryEn: "Urgent Report",
+  },
+  {
+    label: "聯盟論壇討論廣場",
+    labelEn: "Alliance Discussion Forum",
+    href: "/forum",
+    category: "聯盟論壇",
+    categoryEn: "Forum",
+  },
+  {
+    label: "專題工作小組（Working Groups）",
+    labelEn: "Thematic Working Groups",
+    href: "/forum/groups",
+    category: "聯盟論壇",
+    categoryEn: "Working Groups",
+  },
+  {
+    label: "義工招募與任務篩選牆",
+    labelEn: "Volunteer Task Wall & Passport",
+    href: "/volunteer",
+    category: "義工招募",
+    categoryEn: "Volunteer",
+  },
+  {
+    label: "雙邊共用點數中心與複式帳本",
+    labelEn: "Bilateral Points Hub & Ledger",
+    href: "/points",
+    category: "點數生態",
+    categoryEn: "Points",
+  },
 ];
 
 export function TopUtilityBar() {
-  const [locale, setLocale] = useState<"zh-TW" | "en">("zh-TW");
+  const { isEn, toggleLocale } = useLocale();
   const [signedIn, setSignedIn] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -44,9 +81,15 @@ export function TopUtilityBar() {
 
   const issues = heroIssues as HeroIssueItem[];
   const trimmed = query.trim().toLowerCase();
+  const baseRoutes = QUICK_ROUTES.map((r) => ({
+    label: isEn ? r.labelEn : r.label,
+    href: r.href,
+    category: isEn ? r.categoryEn : r.category,
+  }));
+
   const matchedRoutes = trimmed
     ? [
-        ...QUICK_ROUTES.filter(
+        ...baseRoutes.filter(
           (r) =>
             r.label.toLowerCase().includes(trimmed) ||
             r.category.toLowerCase().includes(trimmed)
@@ -56,15 +99,16 @@ export function TopUtilityBar() {
             (i) =>
               i.title.toLowerCase().includes(trimmed) ||
               i.titleEn.toLowerCase().includes(trimmed) ||
-              i.shortTabLabel.toLowerCase().includes(trimmed)
+              i.shortTabLabel.toLowerCase().includes(trimmed) ||
+              i.shortTabLabelEn.toLowerCase().includes(trimmed)
           )
           .map((i) => ({
-            label: i.title,
+            label: isEn ? i.titleEn : i.title,
             href: i.href,
-            category: i.badge,
+            category: isEn ? i.badgeEn : i.badge,
           })),
       ]
-    : QUICK_ROUTES;
+    : baseRoutes;
 
   return (
     <>
@@ -77,12 +121,12 @@ export function TopUtilityBar() {
           >
             <span className="inline-flex items-center gap-1 shrink-0 rounded bg-[var(--color-alert-crimson)] px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-white">
               <AlertTriangle className="w-3 h-3" aria-hidden="true" />
-              {locale === "zh-TW" ? "本期快訊" : "ALERT"}
+              {isEn ? "ALERT" : "本期快訊"}
             </span>
             <span className="truncate font-medium text-slate-100 group-hover:underline">
-              {locale === "zh-TW"
-                ? "AI 語音克隆與深偽視訊防詐急救包 v2.1 已上線 — 立即查看 3 分鐘自保檢核表"
-                : "AI Voice Cloning & Deepfake Anti-Fraud Toolkit v2.1 is live — View 3-min checklist"}
+              {isEn
+                ? "AI Voice Cloning & Deepfake Anti-Fraud Toolkit v2.1 is live — View the 3-minute checklist"
+                : "AI 語音克隆與深偽視訊防詐急救包 v2.1 已上線 — 立即查看 3 分鐘自保檢核表"}
             </span>
           </Link>
 
@@ -92,12 +136,10 @@ export function TopUtilityBar() {
               type="button"
               onClick={() => setSearchOpen(true)}
               className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-slate-200 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-              aria-label="開啟全站搜尋"
+              aria-label={isEn ? "Open site search" : "開啟全站搜尋"}
             >
               <Search className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden md:inline">
-                {locale === "zh-TW" ? "全站搜尋" : "Search"}
-              </span>
+              <span className="hidden md:inline">{isEn ? "Search" : "全站搜尋"}</span>
               <kbd className="hidden lg:inline-block rounded border border-white/25 bg-white/10 px-1 text-[10px] font-mono text-slate-200">
                 Ctrl K
               </kbd>
@@ -105,20 +147,21 @@ export function TopUtilityBar() {
 
             <button
               type="button"
-              onClick={() => setLocale((prev) => (prev === "zh-TW" ? "en" : "zh-TW"))}
+              data-testid="locale-toggle-btn"
+              onClick={toggleLocale}
               className="inline-flex items-center gap-1 rounded px-2 py-1 text-slate-200 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-              aria-label="切換語系"
-              title="切換繁體中文 / English"
+              aria-label={isEn ? "Switch language to Traditional Chinese" : "切換語系為 English"}
+              title={isEn ? "Switch to Traditional Chinese" : "切換為英文版 English"}
             >
               <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="font-medium">{locale === "zh-TW" ? "繁中" : "EN"}</span>
+              <span className="font-semibold">{isEn ? "EN" : "繁中"}</span>
             </button>
 
             {signedIn && (
               <Link
                 href="/points"
                 className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[var(--color-eco-teal)]/25 border border-teal-300/40 px-2.5 py-0.5 text-teal-100 hover:bg-[var(--color-eco-teal)]/40 transition-colors"
-                title="檢視雙邊共用點數中心"
+                title={isEn ? "Open Bilateral Points Hub" : "檢視雙邊共用點數中心"}
               >
                 <Coins className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
                 <span className="tabular-nums-strict font-semibold">1,250 WP</span>
@@ -129,17 +172,27 @@ export function TopUtilityBar() {
               type="button"
               onClick={() => setSignedIn((prev) => !prev)}
               className="inline-flex items-center gap-1 rounded px-2 py-1 text-slate-100 hover:bg-white/10 transition-colors cursor-pointer"
-              title={signedIn ? "切換為訪客檢視" : "示範登入義工帳號"}
+              title={
+                signedIn
+                  ? isEn
+                    ? "Switch to guest view"
+                    : "切換為訪客檢視"
+                  : isEn
+                    ? "Demo sign-in as volunteer"
+                    : "示範登入義工帳號"
+              }
             >
               {signedIn ? (
                 <>
                   <UserCheck className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
-                  <span className="hidden sm:inline">義工帳戶</span>
+                  <span className="hidden sm:inline">
+                    {isEn ? "Volunteer" : "義工帳戶"}
+                  </span>
                 </>
               ) : (
                 <>
                   <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{locale === "zh-TW" ? "登入／註冊" : "Sign in"}</span>
+                  <span>{isEn ? "Sign in" : "登入／註冊"}</span>
                 </>
               )}
             </button>
@@ -153,7 +206,7 @@ export function TopUtilityBar() {
           className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-start justify-center pt-16 px-4"
           role="dialog"
           aria-modal="true"
-          aria-label="全站快速搜尋"
+          aria-label={isEn ? "Quick site search" : "全站快速搜尋"}
           onClick={() => setSearchOpen(false)}
         >
           <div
@@ -167,14 +220,18 @@ export function TopUtilityBar() {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="搜尋議題（如 AI 詐騙、高齡防詐）、論壇、義工任務或點數..."
+                placeholder={
+                  isEn
+                    ? "Search issues (AI scams, privacy), forum, volunteer tasks, or points..."
+                    : "搜尋議題（如 AI 詐騙、高齡防詐）、論壇、義工任務或點數..."
+                }
                 className="w-full text-sm text-[var(--color-ink-primary)] placeholder:text-[var(--color-ink-muted)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setSearchOpen(false)}
                 className="p-1 rounded-md text-[var(--color-ink-muted)] hover:bg-slate-100 cursor-pointer"
-                aria-label="關閉搜尋"
+                aria-label={isEn ? "Close search" : "關閉搜尋"}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -199,7 +256,9 @@ export function TopUtilityBar() {
                 ))
               ) : (
                 <li className="px-3 py-6 text-center text-sm text-[var(--color-ink-muted)]">
-                  找不到符合「{query}」的項目，建議改搜尋「AI 詐騙」、「義工」或「點數」。
+                  {isEn
+                    ? `No results found for "${query}". Try "AI Scam", "Volunteer", or "Points".`
+                    : `找不到符合「${query}」的項目，建議改搜尋「AI 詐騙」、「義工」或「點數」。`}
                 </li>
               )}
             </ul>

@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { AlertOctagon, ArrowRight, ClipboardCheck, Send } from "lucide-react";
 import { AI_FRAUD_QUICK_STATION, type QuickStationCard } from "@/config/homeData";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const CARD_STYLE: Record<
   QuickStationCard["severity"],
@@ -32,6 +35,8 @@ const CARD_STYLE: Record<
 };
 
 export function AiFraudQuickStation() {
+  const { isEn } = useLocale();
+
   return (
     <section
       aria-labelledby="fraud-quick-station-heading"
@@ -46,14 +51,16 @@ export function AiFraudQuickStation() {
             id="fraud-quick-station-heading"
             className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)] mt-1"
           >
-            AI 防詐快篩與緊急通報站
+            {isEn ? "AI Anti-Fraud Triage & Rapid Reporting" : "AI 防詐快篩與緊急通報站"}
           </h2>
         </div>
         <Link
           href="/issues/ai-security-anti-fraud"
           className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-trust-navy)] hover:text-[var(--color-action-coral)] transition-colors"
         >
-          <span>前往 AI 資安與防詐完整專題</span>
+          <span>
+            {isEn ? "Explore Full AI Security Hub" : "前往 AI 資安與防詐完整專題"}
+          </span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       </div>
@@ -73,26 +80,26 @@ export function AiFraudQuickStation() {
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${style.pill}`}
                   >
                     <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                    {card.tag}
+                    {isEn ? card.tagEn : card.tag}
                   </span>
                 </div>
                 <h3 className="text-lg font-bold text-[var(--color-ink-primary)] leading-snug">
-                  {card.title}
+                  {isEn ? card.titleEn : card.title}
                 </h3>
                 <p className="text-sm text-[var(--color-ink-secondary)] leading-relaxed">
-                  {card.description}
+                  {isEn ? card.descriptionEn : card.description}
                 </p>
               </div>
 
               <div className="pt-4 border-t border-[var(--color-border-subtle)] space-y-2.5">
                 <div className="text-xs font-medium text-[var(--color-ink-muted)]">
-                  {card.meta}
+                  {isEn ? card.metaEn : card.meta}
                 </div>
                 <Link
                   href={card.href}
                   className={`inline-flex items-center gap-1.5 text-sm font-bold ${style.cta}`}
                 >
-                  <span>{card.ctaLabel}</span>
+                  <span>{isEn ? card.ctaLabelEn : card.ctaLabel}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>

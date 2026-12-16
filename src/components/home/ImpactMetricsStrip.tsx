@@ -1,5 +1,8 @@
+"use client";
+
 import { Building2, Coins, ShieldCheck, Users } from "lucide-react";
 import { IMPACT_METRICS, type ImpactMetric } from "@/config/homeData";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const METRIC_ICONS: Record<ImpactMetric["id"], typeof Building2> = {
   partners: Building2,
@@ -16,9 +19,11 @@ const TONE_BADGE: Record<ImpactMetric["tone"], string> = {
 };
 
 export function ImpactMetricsStrip() {
+  const { isEn } = useLocale();
+
   return (
     <section
-      aria-label="聯盟影響力關鍵指標"
+      aria-label={isEn ? "Alliance key impact metrics" : "聯盟影響力關鍵指標"}
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 relative z-10"
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -40,14 +45,14 @@ export function ImpactMetricsStrip() {
                     {metric.value}
                   </span>
                   <span className="text-xs font-bold text-[var(--color-ink-muted)]">
-                    {metric.unit}
+                    {isEn ? metric.unitEn : metric.unit}
                   </span>
                 </div>
                 <div className="text-sm font-bold text-[var(--color-ink-primary)] mt-0.5">
-                  {metric.label}
+                  {isEn ? metric.labelEn : metric.label}
                 </div>
                 <p className="text-xs text-[var(--color-ink-muted)] mt-1 leading-snug">
-                  {metric.sublabel}
+                  {isEn ? metric.sublabelEn : metric.sublabel}
                 </p>
               </div>
             </div>

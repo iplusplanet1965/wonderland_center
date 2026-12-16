@@ -13,36 +13,49 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 const CITIZEN_SELF_CHECK = [
   {
     id: "c1",
     label: "對方在視訊或語音通話中，刻意製造訊號不穩、畫面模糊，或通話 10–20 秒即斷線改傳文字。",
+    labelEn:
+      "The caller blames poor reception or blurry video, then hangs up after 10–20 seconds and switches to text.",
     weight: 2,
   },
   {
     id: "c2",
     label: "聲音極像親友或主管，但情緒異常緊迫，要求「馬上轉帳／買點數／不要告訴別人」。",
+    labelEn:
+      "The voice sounds exactly like a relative or manager, yet urges immediate transfer or secrecy.",
     weight: 3,
   },
   {
     id: "c3",
     label: "視訊中請對方「轉頭側臉、揮手遮住嘴唇、或說出家庭通關密語」時，對方迴避或臉部邊緣閃爍。",
+    labelEn:
+      "When asked to turn sideways, wave across their face, or give a family safe word, they deflect or the video flickers.",
     weight: 3,
   },
   {
     id: "c4",
     label: "收到「急難公益勸募／高回報 AI 投資」連結，網址非官方網域卻要求輸入銀行帳號或簡訊 OTP。",
+    labelEn:
+      "An urgent charity or AI-investment link leads to an unofficial domain asking for bank details or SMS OTPs.",
     weight: 2,
   },
   {
     id: "c5",
     label: "對方提供「AI 客服」並引導下載非官方商店 App、或要求開啟螢幕分享／遠端協助。",
+    labelEn:
+      "An 'AI support agent' instructs you to sideload an unofficial app or turn on screen sharing / remote control.",
     weight: 3,
   },
   {
     id: "c6",
     label: "使用未曾聯繫過的新號碼或 LINE 帳號，宣稱「手機壞了先用這個號，急需周轉」。",
+    labelEn:
+      "An unfamiliar phone number or messaging handle claims their phone broke and requests urgent emergency funds.",
     weight: 2,
   },
 ];
@@ -50,36 +63,66 @@ const CITIZEN_SELF_CHECK = [
 const SCAM_SCRIPT_LIBRARY = [
   {
     title: "AI 語音克隆 × 急難借錢話術",
+    titleEn: "AI Voice Cloning × Emergency Family Bailout",
     risk: "極高風險",
+    riskEn: "Critical Risk",
     channel: "電話語音 / LINE 通話",
+    channelEn: "Phone / Messaging Voice Call",
     redFlags: [
       "擷取受害者親友公開社群 5–10 秒語音合成聲紋",
       "刻意在背景加入雜音掩飾語調停頓與機械尾音",
       "避開回撥原電話，催促 15 分鐘內完成匯款",
     ],
+    redFlagsEn: [
+      "Synthesizes a loved one's voice from 5–10 seconds of public social video",
+      "Adds artificial static to mask unnatural pauses or metallic artifacts",
+      "Refuses callbacks on known numbers and demands wire transfer within 15 minutes",
+    ],
     countermeasure: "立刻掛斷！直接回撥原本儲存的電話號碼，並核對事先約定的「家庭通關密語」。",
+    countermeasureEn:
+      "Hang up immediately. Call back using the number already saved in your contacts and verify your pre-agreed family safe word.",
   },
   {
     title: "Deepfake 深偽視訊 × 冒充主管／檢警",
+    titleEn: "Deepfake Video × Executive or Official Impersonation",
     risk: "極高風險",
+    riskEn: "Critical Risk",
     channel: "視訊會議 / 通訊軟體",
+    channelEn: "Video Calls / Conferencing",
     redFlags: [
       "僅正面定格入鏡、光影與頸部交界處偶爾模糊",
       "要求財務人員繞過正常審批流程匯出緊急款項",
       "假冒檢警要求將存款轉入「監管安全帳戶」",
     ],
+    redFlagsEn: [
+      "Fixed front-facing angle with subtle lighting glitches near the jawline or neck",
+      "Pressures finance staff to bypass dual-approval controls for urgent wires",
+      "Fake officials demanding funds be moved into a 'safe custody account'",
+    ],
     countermeasure: "請對方做側臉與手部遮擋測試；公務機關與銀行絕不會以視訊做筆錄或要求轉帳監管。",
+    countermeasureEn:
+      "Ask the caller to turn sideways and pass a hand across their face. Law enforcement and banks never require transfers to 'escrow' accounts.",
   },
   {
     title: "生成式釣魚 × 假冒 NGO 緊急勸募",
+    titleEn: "Generative Phishing × Spoofed NGO Relief Appeals",
     risk: "高風險",
+    riskEn: "High Risk",
     channel: "Email / 社群廣告",
+    channelEn: "Email / Social Ads",
     redFlags: [
       "利用重大天災或社會事件，以 AI 生成逼真受災圖文",
       "寄件網域與正牌 NGO 差一兩個字母（如 `.org-help.xyz`）",
       "引導輸入信用卡 OTP 或網路銀行帳密以「驗證捐款」",
     ],
+    redFlagsEn: [
+      "Pairs AI-fabricated disaster imagery with urgent emotional donation appeals",
+      "Uses lookalike sender domains (e.g., `.org-help.xyz`) mimicking real charities",
+      "Harvests card OTPs or banking logins under the guise of 'donor verification'",
+    ],
     countermeasure: "切勿直接點信中連結；一律自行搜尋並核對官方網域、公益勸募字號與公開帳戶。",
+    countermeasureEn:
+      "Never click embedded donation links. Navigate directly to the organization's verified domain and confirm its official charity registration.",
   },
 ];
 
@@ -87,36 +130,55 @@ const NGO_AUDIT_CHECKLIST = [
   {
     id: "n1",
     category: "郵件防偽",
+    categoryEn: "Email Auth",
     item: "組織網域已完整設定 SPF、DKIM 與 DMARC（建議 `p=quarantine` 或 `p=reject`），防範假冒勸募信。",
+    itemEn:
+      "Enforce SPF, DKIM, and DMARC (`p=quarantine` or `p=reject`) across all organization domains to stop spoofed donation emails.",
   },
   {
     id: "n2",
     category: "帳密防線",
+    categoryEn: "MFA Defense",
     item: "所有幹部、財務與粉專管理員帳號皆啟用硬體金鑰或 App MFA（禁用純簡訊驗證碼）。",
+    itemEn:
+      "Require hardware passkeys or authenticator-app MFA for all leadership, finance, and social-media admin accounts.",
   },
   {
     id: "n3",
     category: "財務雙核",
+    categoryEn: "Wire Verification",
     item: "大額匯款與緊急撥款建立「跨通道口頭二次確認」機制，不單憑視訊或語音指令放行。",
+    itemEn:
+      "Mandate out-of-band secondary confirmation for disbursements; never authorize transfers solely from video or voice calls.",
   },
   {
     id: "n4",
     category: "案主隱私",
+    categoryEn: "Beneficiary PII",
     item: "禁止將未去識別化的案主姓名、病歷與對話紀錄直接貼入公有 AI 工具進行摘要或翻譯。",
+    itemEn:
+      "Prohibit pasting unredacted beneficiary names, medical records, or case notes into public consumer AI tools.",
   },
   {
     id: "n5",
     category: "志工交接",
+    categoryEn: "Offboarding",
     item: "建立最小權限與離任 24 小時內撤銷雲端硬碟／表單權限的標準作業流程。",
+    itemEn:
+      "Enforce least-privilege access and revoke shared drive/form credentials within 24 hours of volunteer offboarding.",
   },
   {
     id: "n6",
     category: "事件演練",
+    categoryEn: "Drills",
     item: "備妥「假冒粉專／釣魚網站 15 分鐘下架檢舉與捐款人公告範本」，每半年演練一次。",
+    itemEn:
+      "Maintain a pre-drafted 15-minute takedown and donor-advisory template for spoofed pages and rehearse semi-annually.",
   },
 ];
 
 export function AudienceSwitcher() {
+  const { isEn } = useLocale();
   const [audience, setAudience] = useState<"citizen" | "org">("citizen");
   const [checkedCitizen, setCheckedCitizen] = useState<string[]>([]);
   const [checkedOrg, setCheckedOrg] = useState<string[]>(["n1", "n2"]);
@@ -133,7 +195,11 @@ export function AudienceSwitcher() {
   }
 
   return (
-    <section id="toolkit" aria-label="雙受眾防詐指引切換" className="space-y-6">
+    <section
+      id="toolkit"
+      aria-label={isEn ? "Dual-audience anti-fraud switcher" : "雙受眾防詐指引切換"}
+      className="space-y-6"
+    >
       {/* Dual Audience Tabs */}
       <div className="ngo-card p-2 flex flex-col sm:flex-row gap-2">
         <button
@@ -148,7 +214,11 @@ export function AudienceSwitcher() {
           }`}
         >
           <User className="w-5 h-5 shrink-0" aria-hidden="true" />
-          <span>一般民眾自保專區（Deepfake／語音克隆辨識）</span>
+          <span>
+            {isEn
+              ? "Citizens Self-Defense (Deepfake & Voice Clone Check)"
+              : "一般民眾自保專區（Deepfake／語音克隆辨識）"}
+          </span>
         </button>
 
         <button
@@ -163,26 +233,33 @@ export function AudienceSwitcher() {
           }`}
         >
           <Building2 className="w-5 h-5 shrink-0" aria-hidden="true" />
-          <span>NGO／企業／決策者專區（資安檢核與通報 SOP）</span>
+          <span>
+            {isEn
+              ? "NGOs, Enterprises & Policy Makers (Audit & SOP)"
+              : "NGO／企業／決策者專區（資安檢核與通報 SOP）"}
+          </span>
         </button>
       </div>
 
       {audience === "citizen" ? (
         <div className="space-y-8">
-          {/* Interactive 3-Min Self-Check */}
           <div className="ngo-card p-6 sm:p-8 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-4">
               <div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-alert-crimson)]">
                   <ClipboardCheck className="w-4 h-4" />
-                  3 分鐘即時防詐自測清單
+                  {isEn ? "3-Minute Anti-Fraud Self-Check" : "3 分鐘即時防詐自測清單"}
                 </span>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--color-trust-navy)] mt-1">
-                  剛剛的通話、視訊或訊息，符合以下幾項？
+                  {isEn
+                    ? "How many of these warning signs match your call or message?"
+                    : "剛剛的通話、視訊或訊息，符合以下幾項？"}
                 </h2>
               </div>
               <div className="shrink-0 rounded-xl bg-slate-100 px-4 py-2 text-right">
-                <div className="text-xs text-[var(--color-ink-muted)]">目前風險指數</div>
+                <div className="text-xs text-[var(--color-ink-muted)]">
+                  {isEn ? "Live Risk Score" : "目前風險指數"}
+                </div>
                 <div
                   className={`tabular-nums-strict text-xl font-extrabold ${
                     riskScore >= 5
@@ -216,14 +293,13 @@ export function AudienceSwitcher() {
                       className="mt-1 h-4 w-4 accent-[var(--color-alert-crimson)] shrink-0"
                     />
                     <span className="text-sm text-[var(--color-ink-primary)] leading-relaxed">
-                      {item.label}
+                      {isEn ? item.labelEn : item.label}
                     </span>
                   </label>
                 );
               })}
             </div>
 
-            {/* Dynamic Risk Recommendation Banner */}
             <div
               className={`rounded-xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                 riskScore >= 5
@@ -242,13 +318,27 @@ export function AudienceSwitcher() {
                 <div className="text-sm space-y-1">
                   <div className="font-bold">
                     {riskScore >= 5
-                      ? "高度疑似 AI 詐騙！請立刻停止通話與任何轉帳操作"
+                      ? isEn
+                        ? "High likelihood of an AI scam! End the call and halt any transfer immediately."
+                        : "高度疑似 AI 詐騙！請立刻停止通話與任何轉帳操作"
                       : riskScore >= 2
-                        ? "存在可疑風險訊號，建議改以第二管道（原電話／面談）查證"
-                        : "勾選上方情境即可獲得即時風險判定與處置建議"}
+                        ? isEn
+                          ? "Suspicious signals detected—verify via an independent second channel before acting."
+                          : "存在可疑風險訊號，建議改以第二管道（原電話／面談）查證"
+                        : isEn
+                          ? "Check any matching scenarios above for instant risk scoring and response steps."
+                          : "勾選上方情境即可獲得即時風險判定與處置建議"}
                   </div>
                   <p className="text-xs sm:text-sm opacity-90">
-                    黃金口訣：<strong>停（立刻掛斷）→ 查（原號碼回撥＋家庭通關密語）→ 問（撥打 165 反詐騙專線）</strong>。
+                    {isEn ? (
+                      <>
+                        Golden Rule: <strong>STOP (hang up) → VERIFY (call saved number + family safe word) → ASK (anti-fraud hotline 165)</strong>.
+                      </>
+                    ) : (
+                      <>
+                        黃金口訣：<strong>停（立刻掛斷）→ 查（原號碼回撥＋家庭通關密語）→ 問（撥打 165 反詐騙專線）</strong>。
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
@@ -258,22 +348,21 @@ export function AudienceSwitcher() {
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-trust-navy)] px-3.5 py-2 text-xs font-bold text-white"
                 >
                   <PhoneCall className="w-3.5 h-3.5" />
-                  165 反詐騙
+                  {isEn ? "165 Hotline" : "165 反詐騙"}
                 </a>
                 <Link
                   href="/report-scam"
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-action-coral)] px-3.5 py-2 text-xs font-bold text-white"
                 >
-                  匿名通報樣本
+                  {isEn ? "Report Anonymously" : "匿名通報樣本"}
                 </Link>
               </div>
             </div>
           </div>
 
-          {/* Scam Script Library */}
           <div id="scam-patterns" className="space-y-4">
             <h3 className="text-xl font-extrabold text-[var(--color-trust-navy)]">
-              最新 AI 詐騙話術與破綻拆解庫
+              {isEn ? "Active AI Scam Script & Red-Flag Library" : "最新 AI 詐騙話術與破綻拆解庫"}
             </h3>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               {SCAM_SCRIPT_LIBRARY.map((scam) => (
@@ -285,24 +374,24 @@ export function AudienceSwitcher() {
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-alert-crimson-soft)] text-[var(--color-alert-crimson)] px-2.5 py-0.5 font-bold">
                         <ShieldAlert className="w-3.5 h-3.5" />
-                        {scam.risk}
+                        {isEn ? scam.riskEn : scam.risk}
                       </span>
                       <span className="text-[var(--color-ink-muted)] font-medium">
-                        {scam.channel}
+                        {isEn ? scam.channelEn : scam.channel}
                       </span>
                     </div>
                     <h4 className="text-base font-bold text-[var(--color-ink-primary)]">
-                      {scam.title}
+                      {isEn ? scam.titleEn : scam.title}
                     </h4>
                     <ul className="space-y-1.5 text-sm text-[var(--color-ink-secondary)] list-disc pl-4">
-                      {scam.redFlags.map((flag) => (
+                      {(isEn ? scam.redFlagsEn : scam.redFlags).map((flag) => (
                         <li key={flag}>{flag}</li>
                       ))}
                     </ul>
                   </div>
                   <div className="rounded-lg bg-[var(--color-trust-navy-soft)] p-3 text-xs text-[var(--color-trust-navy-deep)] leading-relaxed">
-                    <strong>反制做法：</strong>
-                    {scam.countermeasure}
+                    <strong>{isEn ? "Countermeasure: " : "反制做法："}</strong>
+                    {isEn ? scam.countermeasureEn : scam.countermeasure}
                   </div>
                 </article>
               ))}
@@ -311,7 +400,6 @@ export function AudienceSwitcher() {
         </div>
       ) : (
         <div className="space-y-8">
-          {/* NGO / Enterprise Security Audit Checklist */}
           <div className="ngo-card p-6 sm:p-8 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-4">
               <div>
@@ -319,12 +407,16 @@ export function AudienceSwitcher() {
                   NGO & Enterprise Resilience Checklist
                 </span>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--color-trust-navy)] mt-1">
-                  組織 AI 資安與防釣魚自我檢核清單
+                  {isEn
+                    ? "Organizational AI Security & Anti-Phishing Audit"
+                    : "組織 AI 資安與防釣魚自我檢核清單"}
                 </h2>
               </div>
               <div className="min-w-[160px] space-y-1">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-[var(--color-ink-muted)]">完成度</span>
+                  <span className="text-[var(--color-ink-muted)]">
+                    {isEn ? "Readiness" : "完成度"}
+                  </span>
                   <span className="tabular-nums-strict text-[var(--color-eco-teal-deep)]">
                     {orgProgress}%
                   </span>
@@ -358,9 +450,11 @@ export function AudienceSwitcher() {
                     />
                     <div className="text-sm leading-relaxed">
                       <span className="inline-block rounded bg-slate-200/80 px-2 py-0.5 text-xs font-bold text-[var(--color-trust-navy)] mr-2">
-                        {row.category}
+                        {isEn ? row.categoryEn : row.category}
                       </span>
-                      <span className="text-[var(--color-ink-primary)]">{row.item}</span>
+                      <span className="text-[var(--color-ink-primary)]">
+                        {isEn ? row.itemEn : row.item}
+                      </span>
                     </div>
                   </label>
                 );
@@ -368,55 +462,93 @@ export function AudienceSwitcher() {
             </div>
           </div>
 
-          {/* 15-min Incident Response SOP + Policy Whitepaper */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="ngo-card p-6 space-y-4">
               <div className="flex items-center gap-2 text-[var(--color-trust-navy)]">
                 <CheckCircle2 className="w-5 h-5 text-[var(--color-eco-teal)]" />
-                <h3 className="text-lg font-bold">遭冒名勸募／釣魚事件 15 分鐘通報 SOP</h3>
+                <h3 className="text-lg font-bold">
+                  {isEn
+                    ? "15-Minute Spoofed Fundraising & Phishing Response SOP"
+                    : "遭冒名勸募／釣魚事件 15 分鐘通報 SOP"}
+                </h3>
               </div>
               <ol className="space-y-3 text-sm text-[var(--color-ink-secondary)] list-decimal pl-5">
-                <li>
-                  <strong>0–5 分鐘（保全證據）：</strong>完整截圖偽冒網址、社群貼文 ID、收款帳號與郵件原始標頭（Header），切勿直接刪除。
-                </li>
-                <li>
-                  <strong>5–10 分鐘（雙重通報）：</strong>通報 165 反詐騙、向網域註冊商／社群平台提交釣魚下架申請，並於本聯盟{" "}
-                  <Link href="/report-scam" className="font-bold text-[var(--color-action-coral)] underline">
-                    去識別通報站
-                  </Link>{" "}
-                  共享特徵。
-                </li>
-                <li>
-                  <strong>10–15 分鐘（透明公告）：</strong>於官網置頂與既有名單發布防詐聲明，載明唯一官方捐款管道並提醒已匯款民眾保留收據報案。
-                </li>
+                {isEn ? (
+                  <>
+                    <li>
+                      <strong>0–5 min (Preserve Evidence):</strong> Capture spoofed URLs, social post IDs, fraudulent bank accounts, and raw email headers before takedown.
+                    </li>
+                    <li>
+                      <strong>5–10 min (Dual Escalation):</strong> Report to anti-fraud authorities, file registrar/platform abuse tickets, and submit patterns to our{" "}
+                      <Link href="/report-scam" className="font-bold text-[var(--color-action-coral)] underline">
+                        De-Identified Scam Portal
+                      </Link>
+                      .
+                    </li>
+                    <li>
+                      <strong>10–15 min (Transparent Advisory):</strong> Pin a public alert on your official domain listing sole legitimate donation channels and victim guidance.
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li>
+                      <strong>0–5 分鐘（保全證據）：</strong>完整截圖偽冒網址、社群貼文 ID、收款帳號與郵件原始標頭（Header），切勿直接刪除。
+                    </li>
+                    <li>
+                      <strong>5–10 分鐘（雙重通報）：</strong>通報 165 反詐騙、向網域註冊商／社群平台提交釣魚下架申請，並於本聯盟{" "}
+                      <Link href="/report-scam" className="font-bold text-[var(--color-action-coral)] underline">
+                        去識別通報站
+                      </Link>{" "}
+                      共享特徵。
+                    </li>
+                    <li>
+                      <strong>10–15 分鐘（透明公告）：</strong>於官網置頂與既有名單發布防詐聲明，載明唯一官方捐款管道並提醒已匯款民眾保留收據報案。
+                    </li>
+                  </>
+                )}
               </ol>
             </div>
 
             <div className="ngo-card p-6 space-y-4 bg-[var(--color-trust-navy-soft)]/50">
               <div className="flex items-center gap-2 text-[var(--color-trust-navy)]">
                 <FileText className="w-5 h-5 text-[var(--color-trust-navy)]" />
-                <h3 className="text-lg font-bold">政策白皮書與跨界治理建議</h3>
+                <h3 className="text-lg font-bold">
+                  {isEn ? "Policy Whitepapers & Governance Briefs" : "政策白皮書與跨界治理建議"}
+                </h3>
               </div>
               <ul className="space-y-2.5 text-sm text-[var(--color-ink-secondary)]">
-                <li>
-                  • <strong>《公民社會 AI 詐騙防禦白皮書 2026》</strong>：倡議電信與平台建立「公益組織網域白名單與深偽廣告快速下架通道」。
-                </li>
-                <li>
-                  • <strong>《NGO 個資去識別最低標準》</strong>：針對人權、社福與病人自主團體提出零成本本地端 PII 遮罩工作流。
-                </li>
+                {isEn ? (
+                  <>
+                    <li>
+                      • <strong>Civil Society AI Anti-Fraud Whitepaper 2026</strong>: Advocating verified NGO domain allowlists and fast-track deepfake ad takedowns with telecoms and platforms.
+                    </li>
+                    <li>
+                      • <strong>Minimum PII Redaction Standard for NGOs</strong>: Zero-cost client-side redaction pipelines for human-rights, welfare, and patient-advocacy teams.
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li>
+                      • <strong>《公民社會 AI 詐騙防禦白皮書 2026》</strong>：倡議電信與平台建立「公益組織網域白名單與深偽廣告快速下架通道」。
+                    </li>
+                    <li>
+                      • <strong>《NGO 個資去識別最低標準》</strong>：針對人權、社福與病人自主團體提出零成本本地端 PII 遮罩工作流。
+                    </li>
+                  </>
+                )}
               </ul>
               <div className="pt-2 flex flex-wrap gap-2.5">
                 <Link
                   href="/volunteer?issue=ai-security-anti-fraud"
                   className="rounded-lg bg-[var(--color-trust-navy)] px-4 py-2 text-xs font-bold text-white"
                 >
-                  預約 NGO 資安義診
+                  {isEn ? "Request NGO Security Clinic" : "預約 NGO 資安義診"}
                 </Link>
                 <Link
                   href="/forum/groups#wg-ngo-privacy-clinic"
                   className="rounded-lg border border-[var(--color-trust-navy)] px-4 py-2 text-xs font-bold text-[var(--color-trust-navy)]"
                 >
-                  加入隱私義診工作小組
+                  {isEn ? "Join Privacy Clinic Group" : "加入隱私義診工作小組"}
                 </Link>
               </div>
             </div>

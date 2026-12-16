@@ -1,25 +1,34 @@
+"use client";
+
 import { Calendar, CheckCircle2, Clock } from "lucide-react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export interface TimelineMilestone {
   date: string;
   title: string;
+  titleEn: string;
   description: string;
+  descriptionEn: string;
   status: "done" | "active" | "upcoming";
 }
 
 export function IssueTimeline({
   title = "議題推動時間軸",
+  titleEn = "Advocacy Progress Timeline",
   milestones,
 }: {
   title?: string;
+  titleEn?: string;
   milestones: TimelineMilestone[];
 }) {
+  const { isEn } = useLocale();
+
   return (
     <section className="ngo-card p-6 sm:p-7 space-y-5">
       <div className="flex items-center gap-2">
         <Calendar className="w-5 h-5 text-[var(--color-trust-navy)]" aria-hidden="true" />
         <h2 className="text-lg sm:text-xl font-extrabold text-[var(--color-trust-navy)]">
-          {title}
+          {isEn ? titleEn : title}
         </h2>
       </div>
 
@@ -52,23 +61,25 @@ export function IssueTimeline({
                 {item.status === "done" ? (
                   <>
                     <CheckCircle2 className="w-3 h-3" />
-                    已完成
+                    {isEn ? "Completed" : "已完成"}
                   </>
                 ) : item.status === "active" ? (
                   <>
                     <Clock className="w-3 h-3" />
-                    進行中
+                    {isEn ? "In Progress" : "進行中"}
                   </>
+                ) : isEn ? (
+                  "Planned"
                 ) : (
                   "規劃中"
                 )}
               </span>
             </div>
             <h3 className="text-base font-bold text-[var(--color-ink-primary)] mt-1">
-              {item.title}
+              {isEn ? item.titleEn : item.title}
             </h3>
             <p className="text-sm text-[var(--color-ink-secondary)] mt-0.5 leading-relaxed">
-              {item.description}
+              {isEn ? item.descriptionEn : item.description}
             </p>
           </li>
         ))}

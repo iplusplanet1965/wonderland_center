@@ -26,6 +26,7 @@ export interface HeroIssueItem {
     workingGroups: number;
   };
   highlights: string[];
+  highlightsEn: string[];
   primaryCta: IssueCta;
   secondaryCta: IssueCta;
   href: string;

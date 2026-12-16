@@ -12,8 +12,10 @@ import {
   X,
 } from "lucide-react";
 import { HEADER_CTAS, MAIN_NAVIGATION, type NavItem } from "@/config/navigation";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export function MainNavbar() {
+  const { isEn } = useLocale();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpandedId, setMobileExpandedId] = useState<string | null>("issues");
@@ -61,16 +63,19 @@ export function MainNavbar() {
           </span>
           <div className="leading-tight min-w-0">
             <div className="text-sm sm:text-base font-bold text-[var(--color-trust-navy)] group-hover:text-[var(--color-trust-navy-deep)] truncate">
-              水月道場・希望之園
+              {isEn ? "Haven of Hope" : "水月道場・希望之園"}
             </div>
             <div className="text-[10px] sm:text-[11px] font-medium text-[var(--color-ink-muted)] tracking-wide truncate">
-              Haven of Hope · wonderland.ngo
+              {isEn ? "Global NGO Alliance · wonderland.ngo" : "Haven of Hope · wonderland.ngo"}
             </div>
           </div>
         </Link>
 
         {/* Desktop 5-Item Navigation with Mega Menu */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label="主導覽選單">
+        <nav
+          className="hidden lg:flex items-center gap-1"
+          aria-label={isEn ? "Main navigation" : "主導覽選單"}
+        >
           {MAIN_NAVIGATION.map((item) => {
             const isOpen = openMenuId === item.id;
             return (
@@ -90,7 +95,7 @@ export function MainNavbar() {
                       : "text-[var(--color-ink-secondary)] hover:bg-slate-100 hover:text-[var(--color-trust-navy)]"
                   }`}
                 >
-                  <span>{item.label}</span>
+                  <span>{isEn ? item.labelEn : item.label}</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform duration-150 ${
                       isOpen ? "rotate-180 text-[var(--color-trust-navy)]" : "text-slate-400"
@@ -110,14 +115,16 @@ export function MainNavbar() {
             className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--color-alert-crimson)] px-3.5 py-2 text-sm font-semibold text-[var(--color-alert-crimson)] hover:bg-[var(--color-alert-crimson-soft)] transition-colors"
           >
             <ShieldAlert className="w-4 h-4" aria-hidden="true" />
-            <span>{HEADER_CTAS.reportScam.label}</span>
+            <span>{isEn ? HEADER_CTAS.reportScam.labelEn : HEADER_CTAS.reportScam.label}</span>
           </Link>
           <Link
             href={HEADER_CTAS.joinVolunteer.href}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-action-coral)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-action-coral-hover)] shadow-xs transition-colors"
           >
             <HeartHandshake className="w-4 h-4" aria-hidden="true" />
-            <span>{HEADER_CTAS.joinVolunteer.label}</span>
+            <span>
+              {isEn ? HEADER_CTAS.joinVolunteer.labelEn : HEADER_CTAS.joinVolunteer.label}
+            </span>
           </Link>
         </div>
 
@@ -128,13 +135,23 @@ export function MainNavbar() {
             className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-[var(--color-alert-crimson)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-alert-crimson)]"
           >
             <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>通報詐騙</span>
+            <span>
+              {isEn ? HEADER_CTAS.reportScam.labelShortEn : HEADER_CTAS.reportScam.labelShort}
+            </span>
           </Link>
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             className="p-2 rounded-lg border border-[var(--color-border-subtle)] text-[var(--color-trust-navy)] hover:bg-slate-100 cursor-pointer"
-            aria-label={mobileOpen ? "關閉導覽選單" : "開啟導覽選單"}
+            aria-label={
+              mobileOpen
+                ? isEn
+                  ? "Close navigation menu"
+                  : "關閉導覽選單"
+                : isEn
+                  ? "Open navigation menu"
+                  : "開啟導覽選單"
+            }
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -155,13 +172,14 @@ export function MainNavbar() {
             >
               {activeNavItem.children.map((sub) => {
                 const isExternal = sub.href.startsWith("http") || sub.href.startsWith("mailto:");
+                const badgeText = isEn ? sub.badgeEn : sub.badge;
                 const content = (
                   <div className="h-full rounded-xl p-3.5 border border-transparent hover:border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-canvas)] transition-colors">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-[15px] text-[var(--color-trust-navy)]">
-                        {sub.label}
+                        {isEn ? sub.labelEn : sub.label}
                       </span>
-                      {sub.badge && (
+                      {badgeText && (
                         <span
                           className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                             sub.badge === "緊急" || sub.badge === "本期聚焦"
@@ -169,7 +187,7 @@ export function MainNavbar() {
                               : "bg-[var(--color-action-coral-soft)] text-[var(--color-action-coral)]"
                           }`}
                         >
-                          {sub.badge}
+                          {badgeText}
                         </span>
                       )}
                       {isExternal && (
@@ -177,7 +195,7 @@ export function MainNavbar() {
                       )}
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-                      {sub.description}
+                      {isEn ? sub.descriptionEn : sub.description}
                     </p>
                   </div>
                 );
@@ -204,13 +222,15 @@ export function MainNavbar() {
               <div className="col-span-4 rounded-xl bg-[var(--color-trust-navy-soft)] p-5 flex flex-col justify-between border border-[var(--color-trust-navy)]/10">
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-trust-navy)]">
-                    聯盟焦點指引
+                    {isEn ? "Alliance Spotlight" : "聯盟焦點指引"}
                   </div>
                   <h3 className="mt-2 text-base font-bold text-[var(--color-trust-navy-deep)]">
-                    {activeNavItem.featuredNote.title}
+                    {isEn ? activeNavItem.featuredNote.titleEn : activeNavItem.featuredNote.title}
                   </h3>
                   <p className="mt-2 text-sm text-[var(--color-ink-secondary)] leading-relaxed">
-                    {activeNavItem.featuredNote.description}
+                    {isEn
+                      ? activeNavItem.featuredNote.descriptionEn
+                      : activeNavItem.featuredNote.description}
                   </p>
                 </div>
                 <Link
@@ -218,7 +238,11 @@ export function MainNavbar() {
                   onClick={() => setOpenMenuId(null)}
                   className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-trust-navy)] hover:text-[var(--color-action-coral)] transition-colors"
                 >
-                  <span>{activeNavItem.featuredNote.ctaLabel}</span>
+                  <span>
+                    {isEn
+                      ? activeNavItem.featuredNote.ctaLabelEn
+                      : activeNavItem.featuredNote.ctaLabel}
+                  </span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -243,33 +267,36 @@ export function MainNavbar() {
                     onClick={() => setMobileExpandedId(expanded ? null : item.id)}
                     className="w-full px-4 py-3 flex items-center justify-between text-left font-semibold text-[var(--color-trust-navy)] bg-slate-50/70"
                   >
-                    <span>{item.label}</span>
+                    <span>{isEn ? item.labelEn : item.label}</span>
                     <ChevronDown
                       className={`w-4 h-4 transition-transform ${expanded ? "rotate-180" : ""}`}
                     />
                   </button>
                   {expanded && (
                     <div className="px-3 py-2 space-y-1 bg-white">
-                      {item.children.map((sub) => (
-                        <Link
-                          key={sub.href}
-                          href={sub.href}
-                          onClick={() => setMobileOpen(false)}
-                          className="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50"
-                        >
-                          <div className="font-semibold text-[var(--color-ink-primary)] flex items-center gap-2">
-                            <span>{sub.label}</span>
-                            {sub.badge && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-alert-crimson-soft)] text-[var(--color-alert-crimson)]">
-                                {sub.badge}
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-xs text-[var(--color-ink-muted)] mt-0.5">
-                            {sub.description}
-                          </div>
-                        </Link>
-                      ))}
+                      {item.children.map((sub) => {
+                        const badgeText = isEn ? sub.badgeEn : sub.badge;
+                        return (
+                          <Link
+                            key={sub.href}
+                            href={sub.href}
+                            onClick={() => setMobileOpen(false)}
+                            className="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50"
+                          >
+                            <div className="font-semibold text-[var(--color-ink-primary)] flex items-center gap-2">
+                              <span>{isEn ? sub.labelEn : sub.label}</span>
+                              {badgeText && (
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-alert-crimson-soft)] text-[var(--color-alert-crimson)]">
+                                  {badgeText}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs text-[var(--color-ink-muted)] mt-0.5">
+                              {isEn ? sub.descriptionEn : sub.description}
+                            </div>
+                          </Link>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -283,7 +310,9 @@ export function MainNavbar() {
                 className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-action-coral)] px-4 py-3 text-sm font-bold text-white"
               >
                 <HeartHandshake className="w-4 h-4" />
-                <span>{HEADER_CTAS.joinVolunteer.label}</span>
+                <span>
+                  {isEn ? HEADER_CTAS.joinVolunteer.labelEn : HEADER_CTAS.joinVolunteer.label}
+                </span>
               </Link>
               <Link
                 href={HEADER_CTAS.reportScam.href}
@@ -291,7 +320,9 @@ export function MainNavbar() {
                 className="w-full inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[var(--color-alert-crimson)] px-4 py-2.5 text-sm font-bold text-[var(--color-alert-crimson)]"
               >
                 <ShieldAlert className="w-4 h-4" />
-                <span>{HEADER_CTAS.reportScam.label}</span>
+                <span>
+                  {isEn ? HEADER_CTAS.reportScam.labelEn : HEADER_CTAS.reportScam.label}
+                </span>
               </Link>
             </div>
           </div>

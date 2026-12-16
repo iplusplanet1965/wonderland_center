@@ -3,42 +3,54 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, FileEdit, MessageSquarePlus, Send, ShieldAlert, Vote } from "lucide-react";
 import { sanitizePiiText } from "@/lib/security/piiSanitizer";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { ForumPostType } from "@/types/forum";
 import type { ForumPostItem } from "@/app/api/forum/posts/route";
 
 const POST_TYPE_OPTIONS: {
   value: ForumPostType;
   label: string;
+  labelEn: string;
   hint: string;
+  hintEn: string;
   icon: typeof MessageSquarePlus;
 }[] = [
   {
     value: "discussion",
     label: "一般討論",
+    labelEn: "Discussion",
     hint: "實務交流與經驗分享",
+    hintEn: "Field notes & insights",
     icon: MessageSquarePlus,
   },
   {
     value: "scam_report",
     label: "詐騙樣本通報",
+    labelEn: "Scam Report",
     hint: "去識別話術與破綻分析",
+    hintEn: "De-identified red flags",
     icon: ShieldAlert,
   },
   {
     value: "poll",
     label: "議題投票",
+    labelEn: "Poll",
     hint: "社群優先順序與共識表決",
+    hintEn: "Priority & consensus vote",
     icon: Vote,
   },
   {
     value: "co_edit",
     label: "共筆提案",
+    labelEn: "Co-Edit",
     hint: "教案、SOP 與白皮書協作",
+    hintEn: "SOPs & playbook drafts",
     icon: FileEdit,
   },
 ];
 
 export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) => void }) {
+  const { locale, isEn } = useLocale();
   const [open, setOpen] = useState(false);
   const [postType, setPostType] = useState<ForumPostType>("discussion");
   const [board, setBoard] = useState<"ai_security" | "privacy_needs" | "co_action" | "policy">(
@@ -51,7 +63,7 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const piiScan = useMemo(() => sanitizePiiText(`${title}\n${body}`), [title, body]);
+  const piiScan = useMemo(() => sanitizePiiText(`${title}\n${body}`, locale), [title, body, locale]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,17 +74,21 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          locale,
           board,
           postType,
           title,
           body,
-          authorName: authorName.trim() || "匿名夥伴",
+          authorName: authorName.trim() || (isEn ? "Anonymous Member" : "匿名夥伴"),
           consent,
         }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; post?: ForumPostItem };
       if (!res.ok || !data.ok || !data.post) {
-        setError(data.error ?? "發文失敗，請檢查欄位後再試。");
+        setError(
+          data.error ??
+            (isEn ? "Failed to publish post. Please check all fields." : "發文失敗，請檢查欄位後再試。")
+        );
         return;
       }
       onCreated(data.post);
@@ -80,7 +96,7 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
       setBody("");
       setOpen(false);
     } catch {
-      setError("連線失敗，請稍後再試。");
+      setError(isEn ? "Network error. Please try again later." : "連線失敗，請稍後再試。");
     } finally {
       setSubmitting(false);
     }
@@ -91,10 +107,12 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-extrabold text-[var(--color-trust-navy)]">
-            發起結構化討論或共筆提案
+            {isEn ? "Start a Structured Thread or Co-Edit Proposal" : "發起結構化討論或共筆提案"}
           </h2>
           <p className="text-xs text-[var(--color-ink-muted)]">
-            支援 4 種貼文類型，送出前自動檢查去識別化個資規範。
+            {isEn
+              ? "Supports 4 structured post types with automatic PII de-identification screening."
+              : "支援 4 種貼文類型，送出前自動檢查去識別化個資規範。"}
           </p>
         </div>
         <button
@@ -102,13 +120,15 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
           onClick={() => setOpen((prev) => !prev)}
           className="rounded-lg bg-[var(--color-action-coral)] hover:bg-[var(--color-action-coral-hover)] px-4 py-2 text-xs sm:text-sm font-bold text-white cursor-pointer transition-colors"
         >
-          {open ? "收合發文器" : "+ 撰寫新貼文"}
+          {open ? (isEn ? "Close Composer" : "收合發文器") : isEn ? "+ New Post" : "+ 撰寫新貼文"}
         </button>
       </div>
 
       {open && (
-        <form onSubmit={handleSubmit} className="space-y-4 pt-3 border-t border-[var(--color-border-subtle)]">
-          {/* 4 Structured Post Types */}
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4 pt-3 border-t border-[var(--color-border-subtle)]"
+        >
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {POST_TYPE_OPTIONS.map((opt) => {
               const Icon = opt.icon;
@@ -126,9 +146,11 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold">
                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{opt.label}</span>
+                    <span>{isEn ? opt.labelEn : opt.label}</span>
                   </div>
-                  <div className="text-[11px] opacity-80 mt-0.5">{opt.hint}</div>
+                  <div className="text-[11px] opacity-80 mt-0.5">
+                    {isEn ? opt.hintEn : opt.hint}
+                  </div>
                 </button>
               );
             })}
@@ -136,7 +158,7 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block space-y-1 text-xs font-semibold text-[var(--color-ink-primary)]">
-              <span>討論看板</span>
+              <span>{isEn ? "Discussion Board" : "討論看板"}</span>
               <select
                 value={board}
                 onChange={(e) =>
@@ -146,20 +168,28 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
                 }
                 className="w-full rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm font-normal"
               >
-                <option value="ai_security">AI 資安與防詐情資</option>
-                <option value="privacy_needs">NGO 隱私保護需求</option>
-                <option value="co_action">公益共創與義工協作</option>
-                <option value="policy">政策倡議與白皮書</option>
+                <option value="ai_security">
+                  {isEn ? "AI Security & Threat Intel" : "AI 資安與防詐情資"}
+                </option>
+                <option value="privacy_needs">
+                  {isEn ? "NGO Privacy Protection" : "NGO 隱私保護需求"}
+                </option>
+                <option value="co_action">
+                  {isEn ? "Civic Co-Action & Volunteering" : "公益共創與義工協作"}
+                </option>
+                <option value="policy">
+                  {isEn ? "Policy Advocacy & Whitepapers" : "政策倡議與白皮書"}
+                </option>
               </select>
             </label>
 
             <label className="block space-y-1 text-xs font-semibold text-[var(--color-ink-primary)]">
-              <span>發文稱呼（選填）</span>
+              <span>{isEn ? "Display Name (Optional)" : "發文稱呼（選填）"}</span>
               <input
                 type="text"
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="預設：匿名夥伴"
+                placeholder={isEn ? "Default: Anonymous Member" : "預設：匿名夥伴"}
                 maxLength={40}
                 className="w-full rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm font-normal"
               />
@@ -167,25 +197,37 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
           </div>
 
           <label className="block space-y-1 text-xs font-semibold text-[var(--color-ink-primary)]">
-            <span>標題 *</span>
+            <span>{isEn ? "Title *" : "標題 *"}</span>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="簡明描述議題、詐騙手法或共筆目的"
+              placeholder={
+                isEn
+                  ? "Concise summary of the issue, scam pattern, or co-edit goal"
+                  : "簡明描述議題、詐騙手法或共筆目的"
+              }
               className="w-full rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm font-normal"
             />
           </label>
 
           <label className="block space-y-1 text-xs font-semibold text-[var(--color-ink-primary)]">
-            <span>內容（嚴禁包含他人個資或病歷細節）*</span>
+            <span>
+              {isEn
+                ? "Body (Never include real personal data or case records) *"
+                : "內容（嚴禁包含他人個資或病歷細節）*"}
+            </span>
             <textarea
               rows={4}
               required
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="補充脈絡、可驗證線索、投票選項或共筆大綱..."
+              placeholder={
+                isEn
+                  ? "Share context, verifiable red flags, poll options, or playbook outline..."
+                  : "補充脈絡、可驗證線索、投票選項或共筆大綱..."
+              }
               className="w-full rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm font-normal"
             />
           </label>
@@ -194,7 +236,9 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
             <div className="rounded-lg border border-[var(--color-alert-crimson)] bg-[var(--color-alert-crimson-soft)] p-3 text-xs text-red-950 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-[var(--color-alert-crimson)] shrink-0 mt-0.5" />
               <span>
-                偵測到疑似個資（{piiScan.findings.map((f) => f.label).join("、")}），送出時系統將自動遮罩保護隱私。
+                {isEn
+                  ? `Potential PII detected (${piiScan.findings.map((f) => f.labelEn).join(", ")}). Sensitive fields will be auto-redacted on submission.`
+                  : `偵測到疑似個資（${piiScan.findings.map((f) => f.label).join("、")}），送出時系統將自動遮罩保護隱私。`}
               </span>
             </div>
           )}
@@ -206,7 +250,11 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
               onChange={(e) => setConsent(e.target.checked)}
               className="mt-0.5 h-4 w-4 accent-[var(--color-trust-navy)]"
             />
-            <span>我確認本貼文遵守聯盟去識別化討論公約，未揭露任何當事人真實個資。</span>
+            <span>
+              {isEn
+                ? "I confirm this post follows the Alliance De-Identification Charter and contains no personal data."
+                : "我確認本貼文遵守聯盟去識別化討論公約，未揭露任何當事人真實個資。"}
+            </span>
           </label>
 
           {error && (
@@ -220,7 +268,15 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
               className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-trust-navy)] hover:bg-[var(--color-trust-navy-deep)] disabled:opacity-60 px-4 py-2 text-sm font-bold text-white cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>{submitting ? "發布中..." : "發布貼文"}</span>
+              <span>
+                {submitting
+                  ? isEn
+                    ? "Publishing..."
+                    : "發布中..."
+                  : isEn
+                    ? "Publish Post"
+                    : "發布貼文"}
+              </span>
             </button>
           </div>
         </form>

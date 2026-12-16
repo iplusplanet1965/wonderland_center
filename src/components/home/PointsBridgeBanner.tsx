@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Coins, Lock, Repeat } from "lucide-react";
 import { POINTS_BRIDGE_STEPS } from "@/config/homeData";
 import { FEATURE_FLAGS } from "@/config/featureFlags";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export function PointsBridgeBanner() {
+  const { isEn } = useLocale();
+
   return (
     <section
       aria-labelledby="points-bridge-heading"
@@ -20,10 +25,14 @@ export function PointsBridgeBanner() {
               id="points-bridge-heading"
               className="text-2xl sm:text-3xl font-extrabold tracking-tight"
             >
-              雙邊共用點數生態與不可竄改複式帳本
+              {isEn
+                ? "Bilateral Civic Points & Immutable Double-Entry Ledger"
+                : "雙邊共用點數生態與不可竄改複式帳本"}
             </h2>
             <p className="text-sm sm:text-base text-slate-100/90 leading-relaxed">
-              讓每一次防詐通報、研究共筆與義工投入都有透明紀錄：區分「不可轉讓聲譽值」與「雙邊流通公益點數」，並預留未來與台美幣（TaiUS Coin）合規互通橋接介面。
+              {isEn
+                ? "Every verified scam report, playbook co-edit, and volunteer hour is transparently recorded—separating non-transferable Reputation from bilateral WonderPoints, with a feature-flagged boundary reserved for future TaiUS Coin interoperability."
+                : "讓每一次防詐通報、研究共筆與義工投入都有透明紀錄：區分「不可轉讓聲譽值」與「雙邊流通公益點數」，並預留未來與台美幣（TaiUS Coin）合規互通橋接介面。"}
             </p>
           </div>
 
@@ -33,13 +42,12 @@ export function PointsBridgeBanner() {
               className="inline-flex items-center gap-2 rounded-lg bg-white text-[var(--color-trust-navy-deep)] hover:bg-slate-100 px-5 py-2.5 text-sm font-bold shadow-xs transition-colors"
             >
               <Coins className="w-4 h-4 text-[var(--color-eco-teal-deep)]" aria-hidden="true" />
-              <span>前往點數中心與帳本</span>
+              <span>{isEn ? "Open Points Hub & Ledger" : "前往點數中心與帳本"}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
 
-        {/* 3-Step Flow */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-8">
           {POINTS_BRIDGE_STEPS.map((item) => (
             <div
@@ -54,18 +62,23 @@ export function PointsBridgeBanner() {
                   {item.subtitle}
                 </span>
               </div>
-              <h3 className="text-lg font-bold text-white">{item.title}</h3>
-              <p className="text-sm text-slate-200 leading-relaxed">{item.description}</p>
+              <h3 className="text-lg font-bold text-white">
+                {isEn ? item.titleEn : item.title}
+              </h3>
+              <p className="text-sm text-slate-200 leading-relaxed">
+                {isEn ? item.descriptionEn : item.description}
+              </p>
             </div>
           ))}
         </div>
 
-        {/* Compliance & Feature Flag Isolation Status */}
         <div className="mt-6 rounded-xl bg-black/20 border border-white/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-200">
           <div className="flex items-center gap-2">
             <Lock className="w-4 h-4 text-teal-300 shrink-0" aria-hidden="true" />
             <span>
-              合規安全隔離：Phase 1 採純鏈下複式記帳，核心網站絕不生成、儲存或經手任何區塊鏈私鑰。
+              {isEn
+                ? "Compliance Isolation: Phase 1 operates strictly off-chain. The core site never generates, stores, or handles any blockchain private keys."
+                : "合規安全隔離：Phase 1 採純鏈下複式記帳，核心網站絕不生成、儲存或經手任何區塊鏈私鑰。"}
             </span>
           </div>
           <span className="shrink-0 font-mono text-[11px] rounded bg-white/10 px-2 py-0.5 text-teal-200">

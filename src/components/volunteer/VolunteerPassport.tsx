@@ -1,10 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { Award, CheckCircle2, Clock, Coins } from "lucide-react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export interface PassportAssignment {
   id: string;
   taskTitle: string;
+  taskTitleEn?: string;
   organization: string;
+  organizationEn?: string;
   status: "CLAIMED" | "COMPLETED" | "VERIFIED";
   hours: number;
   points: number;
@@ -12,6 +17,7 @@ export interface PassportAssignment {
 }
 
 export function VolunteerPassport({ assignments }: { assignments: PassportAssignment[] }) {
+  const { isEn } = useLocale();
   const totalHours = assignments.reduce((sum, a) => sum + a.hours, 0);
   const verifiedPoints = assignments
     .filter((a) => a.status === "VERIFIED")
@@ -36,7 +42,7 @@ export function VolunteerPassport({ assignments }: { assignments: PassportAssign
             id="volunteer-passport-heading"
             className="text-xl font-extrabold text-[var(--color-trust-navy)] mt-0.5"
           >
-            我的義工護照與貢獻紀錄
+            {isEn ? "My Volunteer Passport & Impact Log" : "我的義工護照與貢獻紀錄"}
           </h2>
         </div>
 
@@ -45,19 +51,25 @@ export function VolunteerPassport({ assignments }: { assignments: PassportAssign
             <div className="tabular-nums-strict text-lg font-extrabold text-[var(--color-trust-navy)]">
               {totalHours.toFixed(1)} hr
             </div>
-            <div className="text-[11px] text-[var(--color-ink-muted)]">累計投入時數</div>
+            <div className="text-[11px] text-[var(--color-ink-muted)]">
+              {isEn ? "Total Hours" : "累計投入時數"}
+            </div>
           </div>
           <div className="rounded-xl bg-[var(--color-eco-teal-soft)] px-3.5 py-2 text-center">
             <div className="tabular-nums-strict text-lg font-extrabold text-[var(--color-eco-teal-deep)]">
               {verifiedPoints} WP
             </div>
-            <div className="text-[11px] text-[var(--color-eco-teal-deep)]">已核實點數</div>
+            <div className="text-[11px] text-[var(--color-eco-teal-deep)]">
+              {isEn ? "Verified Points" : "已核實點數"}
+            </div>
           </div>
           <div className="rounded-xl bg-amber-50 px-3.5 py-2 text-center">
             <div className="tabular-nums-strict text-lg font-extrabold text-amber-800">
               +{pendingPoints} WP
             </div>
-            <div className="text-[11px] text-amber-800">進行／審核中</div>
+            <div className="text-[11px] text-amber-800">
+              {isEn ? "In Progress" : "進行／審核中"}
+            </div>
           </div>
         </div>
       </div>
@@ -80,27 +92,31 @@ export function VolunteerPassport({ assignments }: { assignments: PassportAssign
                   {item.status === "VERIFIED" ? (
                     <>
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      已核實結算
+                      {isEn ? "Verified & Settled" : "已核實結算"}
                     </>
                   ) : (
                     <>
                       <Clock className="w-3.5 h-3.5" />
-                      已認領進行中
+                      {isEn ? "Claimed · In Progress" : "已認領進行中"}
                     </>
                   )}
                 </span>
-                <span className="text-[var(--color-ink-muted)]">{item.organization}</span>
+                <span className="text-[var(--color-ink-muted)]">
+                  {isEn ? item.organizationEn ?? item.organization : item.organization}
+                </span>
                 <span className="tabular-nums-strict text-[var(--color-ink-muted)]">
                   · {item.date}
                 </span>
               </div>
               <div className="text-sm font-bold text-[var(--color-ink-primary)]">
-                {item.taskTitle}
+                {isEn ? item.taskTitleEn ?? item.taskTitle : item.taskTitle}
               </div>
             </div>
 
             <div className="flex items-center gap-3 shrink-0 text-xs font-bold tabular-nums-strict">
-              <span className="text-[var(--color-ink-secondary)]">{item.hours} 小時</span>
+              <span className="text-[var(--color-ink-secondary)]">
+                {isEn ? `${item.hours} hrs` : `${item.hours} 小時`}
+              </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-white border border-[var(--color-border-subtle)] px-2.5 py-1 text-[var(--color-eco-teal-deep)]">
                 <Coins className="w-3.5 h-3.5" />+{item.points} WP
               </span>
@@ -114,7 +130,9 @@ export function VolunteerPassport({ assignments }: { assignments: PassportAssign
           href="/points"
           className="text-xs font-bold text-[var(--color-trust-navy)] hover:text-[var(--color-action-coral)] underline"
         >
-          前往雙邊點數中心查看完整複式帳本 →
+          {isEn
+            ? "View full double-entry ledger in Bilateral Points Hub →"
+            : "前往雙邊點數中心查看完整複式帳本 →"}
         </Link>
       </div>
     </section>

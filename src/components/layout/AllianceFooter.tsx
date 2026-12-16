@@ -1,8 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { ExternalLink, FileText, Lock, Mail, ShieldCheck } from "lucide-react";
 import { ALLIANCE_PARTNERS } from "@/config/homeData";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export function AllianceFooter() {
+  const { isEn } = useLocale();
+
   return (
     <footer
       id="alliance-governance"
@@ -13,13 +18,13 @@ export function AllianceFooter() {
         <div className="border-b border-white/10 pb-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
             <h2 className="text-sm font-bold uppercase tracking-wider text-teal-300">
-              聯盟協作夥伴與支持網絡
+              {isEn ? "Alliance Partners & Support Network" : "聯盟協作夥伴與支持網絡"}
             </h2>
             <a
-              href="mailto:contact@wonderland.ngo?subject=NGO%E8%81%AF%E7%9B%9F%E5%A4%A5%E4%BC%B4%E7%B5%90%E7%9B%9F%E6%B4%BD%E8%A9%A2"
+              href="mailto:contact@wonderland.ngo?subject=NGO%20Alliance%20Partnership%20Inquiry"
               className="text-xs font-medium text-slate-300 hover:text-white underline underline-offset-4"
             >
-              申請成為 NGO 聯盟夥伴 →
+              {isEn ? "Apply to become an NGO Alliance Partner →" : "申請成為 NGO 聯盟夥伴 →"}
             </a>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -28,8 +33,12 @@ export function AllianceFooter() {
                 key={partner.name}
                 className="rounded-xl bg-white/5 border border-white/10 px-3.5 py-3 flex flex-col justify-between"
               >
-                <div className="text-sm font-bold text-white leading-snug">{partner.name}</div>
-                <div className="mt-1 text-[11px] text-slate-300">{partner.role}</div>
+                <div className="text-sm font-bold text-white leading-snug">
+                  {isEn ? partner.nameEn : partner.name}
+                </div>
+                <div className="mt-1 text-[11px] text-slate-300">
+                  {isEn ? partner.roleEn : partner.role}
+                </div>
               </div>
             ))}
           </div>
@@ -43,78 +52,102 @@ export function AllianceFooter() {
                 HH
               </span>
               <div>
-                <div className="font-bold text-white text-base">水月道場・希望之園</div>
-                <div className="text-xs text-slate-300">Haven of Hope Alliance · wonderland.ngo</div>
+                <div className="font-bold text-white text-base">
+                  {isEn ? "Haven of Hope" : "水月道場・希望之園"}
+                </div>
+                <div className="text-xs text-slate-300">
+                  {isEn
+                    ? "Global Civil Society Alliance · wonderland.ngo"
+                    : "Haven of Hope Alliance · wonderland.ngo"}
+                </div>
               </div>
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
-              國際標準公民社會與 NGO 聯盟平台。結合 AI 資訊安全防詐情資、跨組織工作小組、遠端義工任務與透明複式點數帳本，用隱私優先的科技守護脆弱族群與公共信任。
+              {isEn
+                ? "An international-standard civil society and NGO coalition platform combining AI anti-fraud threat intelligence, thematic working groups, remote micro-volunteering, and an auditable double-entry civic points ledger."
+                : "國際標準公民社會與 NGO 聯盟平台。結合 AI 資訊安全防詐情資、跨組織工作小組、遠端義工任務與透明複式點數帳本，用隱私優先的科技守護脆弱族群與公共信任。"}
             </p>
             <div className="rounded-xl bg-white/5 border border-teal-400/25 p-4 text-xs text-slate-200 space-y-2">
               <div className="flex items-center gap-2 font-bold text-teal-300">
                 <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>隱私保護、個資去識別與合規隔離宣告</span>
+                <span>
+                  {isEn
+                    ? "Privacy, PII De-Identification & Non-Custodial Pledge"
+                    : "隱私保護、個資去識別與合規隔離宣告"}
+                </span>
               </div>
               <p className="leading-relaxed text-slate-300">
-                所有詐騙通報與論壇貼文均採去識別化原則，嚴禁張貼真實姓名、病歷、身分證字號與銀行帳戶。點數系統採鏈下複式記帳，本網站絕不生成、儲存或經手任何區塊鏈私鑰。
+                {isEn
+                  ? "All scam reports and forum posts follow strict de-identification standards—never submit real names, national IDs, medical records, or bank numbers. Our points system runs on an off-chain double-entry ledger and never generates, stores, or touches any blockchain private keys."
+                  : "所有詐騙通報與論壇貼文均採去識別化原則，嚴禁張貼真實姓名、病歷、身分證字號與銀行帳戶。點數系統採鏈下複式記帳，本網站絕不生成、儲存或經手任何區塊鏈私鑰。"}
               </p>
             </div>
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">核心功能</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+              {isEn ? "Platform" : "核心功能"}
+            </h3>
             <ul className="space-y-2 text-sm text-slate-300">
               <li>
                 <Link href="/issues/ai-security-anti-fraud" className="hover:text-white">
-                  AI 資安與防詐專題
+                  {isEn ? "AI Security & Anti-Fraud" : "AI 資安與防詐專題"}
                 </Link>
               </li>
               <li>
                 <Link href="/issues" className="hover:text-white">
-                  社會議題總覽
+                  {isEn ? "All Advocacy Issues" : "社會議題總覽"}
                 </Link>
               </li>
               <li>
                 <Link href="/forum" className="hover:text-white">
-                  聯盟論壇
+                  {isEn ? "Alliance Forum" : "聯盟論壇"}
                 </Link>
               </li>
               <li>
                 <Link href="/forum/groups" className="hover:text-white">
-                  專題工作小組
+                  {isEn ? "Working Groups" : "專題工作小組"}
                 </Link>
               </li>
               <li>
                 <Link href="/volunteer" className="hover:text-white">
-                  義工任務牆
+                  {isEn ? "Volunteer Task Wall" : "義工任務牆"}
                 </Link>
               </li>
               <li>
                 <Link href="/points" className="hover:text-white">
-                  雙邊點數中心
+                  {isEn ? "Bilateral Points Hub" : "雙邊點數中心"}
                 </Link>
               </li>
             </ul>
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">透明治理</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+              {isEn ? "Governance" : "透明治理"}
+            </h3>
             <ul className="space-y-2 text-sm text-slate-300">
               <li>
-                <Link href="/points#ledger" className="inline-flex items-center gap-1.5 hover:text-white">
+                <Link
+                  href="/points#ledger"
+                  className="inline-flex items-center gap-1.5 hover:text-white"
+                >
                   <ShieldCheck className="w-3.5 h-3.5 text-teal-300" />
-                  <span>公開點數帳本</span>
+                  <span>{isEn ? "Public Points Ledger" : "公開點數帳本"}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/issues/ai-security-anti-fraud#toolkit" className="inline-flex items-center gap-1.5 hover:text-white">
+                <Link
+                  href="/issues/ai-security-anti-fraud#toolkit"
+                  className="inline-flex items-center gap-1.5 hover:text-white"
+                >
                   <FileText className="w-3.5 h-3.5 text-teal-300" />
-                  <span>防詐急救包與教案</span>
+                  <span>{isEn ? "Anti-Fraud Toolkit" : "防詐急救包與教案"}</span>
                 </Link>
               </li>
               <li>
                 <Link href="/report-scam" className="hover:text-white">
-                  匿名詐騙樣本通報
+                  {isEn ? "Anonymous Scam Report" : "匿名詐騙樣本通報"}
                 </Link>
               </li>
               <li>
@@ -124,7 +157,7 @@ export function AllianceFooter() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 hover:text-white"
                 >
-                  <span>合作商城 wonderland.expert</span>
+                  <span>{isEn ? "Partner Store wonderland.expert" : "合作商城 wonderland.expert"}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </li>
@@ -132,19 +165,25 @@ export function AllianceFooter() {
           </div>
 
           <div className="md:col-span-2 lg:col-span-3 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">聯絡與年度報告</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+              {isEn ? "Contact & Annual Reports" : "聯絡與年度報告"}
+            </h3>
             <p className="text-sm text-slate-300">
-              NGO 結盟、資安事件協助、媒體查證或年度治理報告索取：
+              {isEn
+                ? "NGO partnerships, incident assistance, press verification, or governance reports:"
+                : "NGO 結盟、資安事件協助、媒體查證或年度治理報告索取："}
             </p>
             <a
               href="mailto:contact@wonderland.ngo"
               className="inline-flex items-center gap-2 max-w-full rounded-lg bg-white/10 hover:bg-white/15 px-3.5 py-2 text-sm font-semibold text-white transition-colors break-all"
             >
-              <Mail className="w-4 h-4 text-teal-300" aria-hidden="true" />
+              <Mail className="w-4 h-4 text-teal-300 shrink-0" aria-hidden="true" />
               <span>contact@wonderland.ngo</span>
             </a>
             <p className="text-xs text-slate-400 pt-1">
-              年度影響力報告（2026 創始年報）將於每年 Q1 以 CC BY-SA 4.0 開放授權公開。
+              {isEn
+                ? "The Inaugural 2026 Annual Impact Report is published every Q1 under CC BY-SA 4.0."
+                : "年度影響力報告（2026 創始年報）將於每年 Q1 以 CC BY-SA 4.0 開放授權公開。"}
             </p>
           </div>
         </div>
@@ -152,12 +191,14 @@ export function AllianceFooter() {
         {/* Bottom Copyright */}
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-400">
           <div>
-            © {new Date().getFullYear()} 水月道場・希望之園（Haven of Hope · wonderland.ngo）. 開放公益倡議內容採 CC BY-SA 4.0 授權。
+            {isEn
+              ? `© ${new Date().getFullYear()} Haven of Hope Alliance (wonderland.ngo). Open civic advocacy content licensed under CC BY-SA 4.0.`
+              : `© ${new Date().getFullYear()} 水月道場・希望之園（Haven of Hope · wonderland.ngo）. 開放公益倡議內容採 CC BY-SA 4.0 授權。`}
           </div>
           <div className="flex items-center gap-4">
-            <span>WCAG 2.1 AA 無障礙標準</span>
+            <span>{isEn ? "WCAG 2.1 AA Accessible" : "WCAG 2.1 AA 無障礙標準"}</span>
             <span>·</span>
-            <span>部署於 Cloudflare Workers</span>
+            <span>{isEn ? "Powered by Cloudflare Workers" : "部署於 Cloudflare Workers"}</span>
           </div>
         </div>
       </div>

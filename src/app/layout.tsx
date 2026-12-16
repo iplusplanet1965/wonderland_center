@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { LocaleProvider, type Locale } from "@/components/i18n/LocaleProvider";
 import { TopUtilityBar } from "@/components/layout/TopUtilityBar";
 import { MainNavbar } from "@/components/layout/MainNavbar";
 import { AllianceFooter } from "@/components/layout/AllianceFooter";
@@ -7,25 +9,34 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: {
     default: "水月道場・希望之園（Haven of Hope）｜國際 NGO 聯盟與 AI 防詐平台",
-    template: "%s｜水月道場・希望之園 wonderland.ngo",
+    template: "%s｜Haven of Hope · wonderland.ngo",
   },
   description:
-    "國際標準公民社會與 NGO 聯盟平台（wonderland.ngo）：聚焦 AI 資訊安全與 AI 詐騙防禦、聯盟論壇工作小組、遠端義工招募與透明複式點數生態。",
+    "International civil society & NGO alliance platform (wonderland.ngo): AI cybersecurity & anti-fraud defense, collaborative forum, remote volunteering, and double-entry civic points.",
   metadataBase: new URL("https://wonderland.ngo"),
   openGraph: {
     type: "website",
     locale: "zh_TW",
-    siteName: "水月道場・希望之園 wonderland.ngo",
+    siteName: "Haven of Hope · wonderland.ngo",
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let initialLocale: Locale = "zh-TW";
+  try {
+    const cookieStore = await cookies();
+    const raw = cookieStore.get("wonderland_locale")?.value;
+    if (raw === "en") initialLocale = "en";
+  } catch {
+    // Static fallback uses zh-TW and client hydrates saved preference
+  }
+
   return (
-    <html lang="zh-Hant-TW">
+    <html lang={initialLocale === "en" ? "en" : "zh-Hant-TW"}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -35,15 +46,17 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col">
-        <a href="#main" className="skip-link">
-          跳至主要內容
-        </a>
-        <TopUtilityBar />
-        <MainNavbar />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <AllianceFooter />
+        <LocaleProvider initialLocale={initialLocale}>
+          <a href="#main" className="skip-link">
+            {initialLocale === "en" ? "Skip to main content" : "跳至主要內容"}
+          </a>
+          <TopUtilityBar />
+          <MainNavbar />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <AllianceFooter />
+        </LocaleProvider>
       </body>
     </html>
   );

@@ -17,6 +17,7 @@ export interface AppendLedgerInput {
   sourceType: string;
   referenceId: string;
   memo: string;
+  memoEn?: string;
   status?: LedgerStatus;
   settlementRail?: SettlementRail;
   reputationDelta?: number;
@@ -50,6 +51,7 @@ const initialEntries: PointsLedgerEntry[] = [
     sourceType: "VOLUNTEER_TASK_VERIFIED",
     referenceId: "task-ngo-dmarc-clinic",
     memo: "完成 2 家社福團體 SPF/DKIM/DMARC 防釣魚健檢（工作小組核實）",
+    memoEn: "Completed SPF/DKIM/DMARC anti-spoofing audit for 2 grassroots NGOs (Verified)",
     status: "SETTLED",
     settlementRail: "INTERNAL_LEDGER",
     externalTxHash: null,
@@ -64,6 +66,7 @@ const initialEntries: PointsLedgerEntry[] = [
     sourceType: "SCAM_REPORT_VERIFIED",
     referenceId: "scam-rep-8841",
     memo: "匿名通報 AI 語音克隆假勸募樣本，通過情資組 Verified 審核",
+    memoEn: "Verified anonymous report of an AI voice-cloning spoofed charity appeal",
     status: "SETTLED",
     settlementRail: "INTERNAL_LEDGER",
     externalTxHash: null,
@@ -78,6 +81,7 @@ const initialEntries: PointsLedgerEntry[] = [
     sourceType: "CO_EDIT_PLAYBOOK",
     referenceId: "thread-ngo-phishing-sop",
     memo: "參與《中小型 NGO 釣魚應變 SOP v1.2》共筆定稿",
+    memoEn: "Co-edited and finalized NGO Phishing Incident Response SOP v1.2",
     status: "SETTLED",
     settlementRail: "INTERNAL_LEDGER",
     externalTxHash: null,
@@ -92,6 +96,7 @@ const initialEntries: PointsLedgerEntry[] = [
     sourceType: "GRANT_VOTE_ALLOCATION",
     referenceId: "grant-2026-q4-senior-audio",
     memo: "投票分配公益點數支持「高齡台語／客語防詐有聲教案錄製計畫」",
+    memoEn: "Civic grant vote supporting multilingual senior anti-fraud audio kits",
     status: "SETTLED",
     settlementRail: "INTERNAL_LEDGER",
     externalTxHash: null,
@@ -106,6 +111,7 @@ const initialEntries: PointsLedgerEntry[] = [
     sourceType: "VOLUNTEER_TASK_SUBMITTED",
     referenceId: "task-ai-script-audit",
     memo: "提交 5 則去識別化 AI 投資詐騙對話拆解（待情資組複核結算）",
+    memoEn: "Submitted 5 de-identified AI investment scam transcript annotations (Pending review)",
     status: "PENDING",
     settlementRail: "INTERNAL_LEDGER",
     externalTxHash: null,
@@ -113,7 +119,6 @@ const initialEntries: PointsLedgerEntry[] = [
   },
 ];
 
-// Persist across hot reloads in dev/preview worker isolate
 const globalStore = globalThis as unknown as { __wonderlandLedgerStore?: MemoryLedgerStore };
 
 function getMemoryStore(): MemoryLedgerStore {
@@ -122,6 +127,7 @@ function getMemoryStore(): MemoryLedgerStore {
       wallet: {
         userId: DEFAULT_USER_ID,
         displayName: "希望之園義工夥伴（示範帳戶）",
+        displayNameEn: "Haven of Hope Volunteer (Demo Account)",
         reputationScore: 920,
         pointsBalance: 1250,
         pendingPoints: 180,
@@ -193,6 +199,7 @@ export async function getWalletAndLedger(userId = DEFAULT_USER_ID): Promise<{
           wallet: {
             userId: String(profileRow.user_id),
             displayName: String(profileRow.display_name),
+            displayNameEn: "Haven of Hope Volunteer",
             reputationScore: Number(profileRow.reputation_score),
             pointsBalance: Number(profileRow.points_balance),
             pendingPoints: Number(profileRow.pending_points),
@@ -210,7 +217,7 @@ export async function getWalletAndLedger(userId = DEFAULT_USER_ID): Promise<{
         };
       }
     } catch {
-      // Fall back cleanly if migration 001 has not been applied to this D1 instance yet
+      // Fall back cleanly if migration 001 is not present locally
     }
   }
 
@@ -223,14 +230,9 @@ export async function getWalletAndLedger(userId = DEFAULT_USER_ID): Promise<{
   };
 }
 
-/**
- * Append-only double-entry ledger write.
- * Never directly overwrites balances without creating an immutable ledger entry.
- */
 export async function appendLedgerEntry(input: AppendLedgerInput): Promise<AppendLedgerResult> {
   const rail: SettlementRail = input.settlementRail ?? "INTERNAL_LEDGER";
 
-  // Hard compliance gate: block any token bridge rail while feature flag is locked
   if (
     (rail === "TAIUS_COIN_BRIDGE" || input.side === "FUTURE_TOKEN_BRIDGE") &&
     !FEATURE_FLAGS.ENABLE_TAIUS_COIN_BRIDGE
@@ -247,7 +249,7 @@ export async function appendLedgerEntry(input: AppendLedgerInput): Promise<Appen
     return {
       ok: false,
       statusCode: 400,
-      error: "異動點數必須為 1 至 100,000 之間的正整數。",
+      error: "Amount must be a positive integer between 1 and 100,000.",
     };
   }
 
@@ -269,7 +271,7 @@ export async function appendLedgerEntry(input: AppendLedgerInput): Promise<Appen
     return {
       ok: false,
       statusCode: 409,
-      error: `可用點數不足（目前餘額 ${store.wallet.pointsBalance} WP，需扣除 ${amount} WP）。`,
+      error: `Insufficient WonderPoints balance (${store.wallet.pointsBalance} WP available, ${amount} WP required).`,
     };
   }
 
@@ -283,6 +285,7 @@ export async function appendLedgerEntry(input: AppendLedgerInput): Promise<Appen
     sourceType: input.sourceType.trim().slice(0, 64),
     referenceId: input.referenceId.trim().slice(0, 80),
     memo: input.memo.trim().slice(0, 240),
+    memoEn: (input.memoEn ?? input.memo).trim().slice(0, 240),
     status,
     settlementRail: rail,
     externalTxHash: null,
@@ -298,7 +301,6 @@ export async function appendLedgerEntry(input: AppendLedgerInput): Promise<Appen
   }
   recomputeWalletBalances(store.wallet, store.entries);
 
-  // Best-effort mirror to D1 when tables exist (atomic batch)
   const env = await getCloudflareEnv();
   if (env.DB) {
     try {

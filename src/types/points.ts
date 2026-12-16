@@ -6,6 +6,7 @@ export type SettlementRail = "INTERNAL_LEDGER" | "TAIUS_COIN_BRIDGE";
 export interface UserWalletProfile {
   userId: string;
   displayName: string;
+  displayNameEn?: string;
   reputationScore: number;
   pointsBalance: number;
   pendingPoints: number;
@@ -24,6 +25,7 @@ export interface PointsLedgerEntry {
   sourceType: string;
   referenceId: string;
   memo: string;
+  memoEn?: string;
   status: LedgerStatus;
   settlementRail: SettlementRail;
   externalTxHash: string | null;

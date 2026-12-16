@@ -8,7 +8,9 @@ export interface ForumReplyItem {
   id: string;
   postId: string;
   authorName: string;
+  authorNameEn?: string;
   body: string;
+  bodyEn?: string;
   createdAt: string;
 }
 
@@ -17,10 +19,15 @@ export interface ForumPostItem {
   board: "privacy_needs" | "co_action" | "ai_security" | "policy";
   postType: ForumPostType;
   title: string;
+  titleEn?: string;
   body: string;
+  bodyEn?: string;
   authorName: string;
+  authorNameEn?: string;
   authorOrg?: string;
+  authorOrgEn?: string;
   tags: string[];
+  tagsEn?: string[];
   issueSlug: string;
   bountyPoints?: number;
   verified: boolean;
@@ -41,10 +48,15 @@ export function getForumStore(): ForumPostItem[] {
       board: t.board,
       postType: t.postType,
       title: t.title,
+      titleEn: t.titleEn,
       body: t.excerpt,
+      bodyEn: t.excerptEn,
       authorName: t.authorName,
+      authorNameEn: t.authorNameEn,
       authorOrg: t.authorOrg,
+      authorOrgEn: t.authorOrgEn,
       tags: t.tags,
+      tagsEn: t.tagsEn,
       issueSlug: t.issueSlug,
       bountyPoints: t.bountyPoints,
       verified: t.verified,
@@ -55,7 +67,10 @@ export function getForumStore(): ForumPostItem[] {
           id: `rep-init-${t.id}`,
           postId: t.id,
           authorName: "公民資安協防網・值班審核員",
+          authorNameEn: "Civic Cyber Defense · Duty Reviewer",
           body: "感謝分享！本串已納入本週聯盟防詐與隱私摘要，提醒回覆請務必維持去識別化原則。",
+          bodyEn:
+            "Thanks for sharing! This thread has been indexed in this week's alliance threat brief. Please keep all replies strictly de-identified.",
           createdAt: "2026-12-15T12:00:00Z",
         },
       ],
@@ -92,18 +107,21 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as Record<string, unknown>;
   } catch {
-    return NextResponse.json({ ok: false, error: "無效的請求格式" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Invalid request payload" }, { status: 400 });
   }
 
   if (String(body.website ?? "").trim()) {
     return NextResponse.json({ ok: true, post: null }, { status: 201 });
   }
 
+  const locale = body.locale === "en" ? "en" : "zh-TW";
   const boardRaw = String(body.board ?? "ai_security").trim();
   const postTypeRaw = String(body.postType ?? "discussion").trim() as ForumPostType;
   const rawTitle = String(body.title ?? "").trim().slice(0, 120);
   const rawBody = String(body.body ?? "").trim().slice(0, 2000);
-  const authorName = String(body.author_name ?? body.authorName ?? "").trim().slice(0, 40) || "匿名夥伴";
+  const authorName =
+    String(body.author_name ?? body.authorName ?? "").trim().slice(0, 40) ||
+    (locale === "en" ? "Anonymous Member" : "匿名夥伴");
   const issueSlug = String(body.issueSlug ?? "ai-security-anti-fraud").trim().slice(0, 80);
   const consent = body.consent === true;
 
@@ -113,31 +131,46 @@ export async function POST(request: Request) {
   const postType = VALID_POST_TYPES.includes(postTypeRaw) ? postTypeRaw : "discussion";
 
   if (rawTitle.length < 2) {
-    return NextResponse.json({ ok: false, error: "標題請至少輸入 2 個字" }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: locale === "en" ? "Title must be at least 2 characters." : "標題請至少輸入 2 個字" },
+      { status: 400 }
+    );
   }
   if (rawBody.length < 5) {
-    return NextResponse.json({ ok: false, error: "內容請至少輸入 5 個字" }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: locale === "en" ? "Body must be at least 5 characters." : "內容請至少輸入 5 個字" },
+      { status: 400 }
+    );
   }
   if (!consent) {
     return NextResponse.json(
-      { ok: false, error: "請確認貼文未包含任何他人個資、病歷或案情細節" },
+      {
+        ok: false,
+        error:
+          locale === "en"
+            ? "Please confirm this post omits all personal data."
+            : "請確認貼文未包含任何他人個資、病歷或案情細節",
+      },
       { status: 400 }
     );
   }
 
-  const sanitizedTitle = sanitizePiiText(rawTitle);
-  const sanitizedBody = sanitizePiiText(rawBody);
+  const sanitizedTitle = sanitizePiiText(rawTitle, locale);
+  const sanitizedBody = sanitizePiiText(rawBody, locale);
+  const sanitizedAuthor = sanitizePiiText(authorName, locale).sanitizedText;
 
   const post: ForumPostItem = {
     id: `post-${crypto.randomUUID().slice(0, 8)}`,
     board,
     postType,
     title: sanitizedTitle.sanitizedText,
+    titleEn: sanitizedTitle.sanitizedText,
     body: sanitizedBody.sanitizedText,
-    authorName: sanitizePiiText(authorName).sanitizedText,
-    tags: Array.isArray(body.tags)
-      ? body.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 4)
-      : [postType === "scam_report" ? "AI 詐騙通報" : "社群討論"],
+    bodyEn: sanitizedBody.sanitizedText,
+    authorName: sanitizedAuthor,
+    authorNameEn: sanitizedAuthor,
+    tags: [postType === "scam_report" ? "AI 詐騙通報" : "社群討論"],
+    tagsEn: [postType === "scam_report" ? "AI Scam Report" : "Community"],
     issueSlug,
     verified: false,
     pinned: false,
@@ -147,7 +180,6 @@ export async function POST(request: Request) {
 
   getForumStore().unshift(post);
 
-  // Best-effort write to existing production D1 `forum_posts` table
   const env = await getCloudflareEnv();
   if (env.DB) {
     try {
@@ -158,7 +190,7 @@ export async function POST(request: Request) {
         .bind(post.id, legacyBoard, post.title, post.body, post.authorName, post.createdAt)
         .run();
     } catch {
-      // Continue cleanly if local D1 table isn't initialized
+      // Fallback cleanly if local D1 is unmigrated
     }
   }
 

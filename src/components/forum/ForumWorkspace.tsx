@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   Award,
   BadgeCheck,
   Coins,
@@ -13,52 +14,140 @@ import {
   Users,
 } from "lucide-react";
 import { PostComposer } from "@/components/forum/PostComposer";
+import { WorkingGroupCard } from "@/components/forum/WorkingGroupCard";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { ForumPostItem } from "@/app/api/forum/posts/route";
-import type { ForumPostType } from "@/types/forum";
+import type { ForumPostType, WorkingGroupSummary } from "@/types/forum";
 
 const BOARDS = [
-  { id: "all", label: "全部討論看板" },
-  { id: "ai_security", label: "AI 資安與防詐情資" },
-  { id: "privacy_needs", label: "NGO 隱私保護需求" },
-  { id: "co_action", label: "公益共創與義工協作" },
-  { id: "policy", label: "政策倡議與白皮書" },
+  { id: "all", label: "全部討論看板", labelEn: "All Boards" },
+  { id: "ai_security", label: "AI 資安與防詐情資", labelEn: "AI Security & Threat Intel" },
+  { id: "privacy_needs", label: "NGO 隱私保護需求", labelEn: "NGO Privacy Needs" },
+  { id: "co_action", label: "公益共創與義工協作", labelEn: "Civic Co-Action" },
+  { id: "policy", label: "政策倡議與白皮書", labelEn: "Policy & Whitepapers" },
 ] as const;
 
-const POST_TYPES: { id: "all" | ForumPostType; label: string }[] = [
-  { id: "all", label: "所有類型" },
-  { id: "discussion", label: "一般討論" },
-  { id: "scam_report", label: "詐騙樣本通報" },
-  { id: "poll", label: "議題投票" },
-  { id: "co_edit", label: "共筆提案" },
+const POST_TYPES: { id: "all" | ForumPostType; label: string; labelEn: string }[] = [
+  { id: "all", label: "所有類型", labelEn: "All Types" },
+  { id: "discussion", label: "一般討論", labelEn: "Discussion" },
+  { id: "scam_report", label: "詐騙樣本通報", labelEn: "Scam Report" },
+  { id: "poll", label: "議題投票", labelEn: "Poll" },
+  { id: "co_edit", label: "共筆提案", labelEn: "Co-Edit" },
 ];
 
-const POST_TYPE_BADGE: Record<ForumPostType, { label: string; cls: string }> = {
+const POST_TYPE_BADGE: Record<
+  ForumPostType,
+  { label: string; labelEn: string; cls: string }
+> = {
   discussion: {
     label: "一般討論",
+    labelEn: "Discussion",
     cls: "bg-[var(--color-trust-navy-soft)] text-[var(--color-trust-navy)]",
   },
   scam_report: {
     label: "詐騙樣本通報",
+    labelEn: "Scam Report",
     cls: "bg-[var(--color-alert-crimson-soft)] text-[var(--color-alert-crimson)]",
   },
   poll: {
     label: "議題投票",
+    labelEn: "Poll",
     cls: "bg-[var(--color-action-coral-soft)] text-[var(--color-action-coral)]",
   },
   co_edit: {
     label: "共筆提案",
+    labelEn: "Co-Edit",
     cls: "bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)]",
   },
 };
 
 const VERIFIED_CONTRIBUTORS = [
-  { name: "林致遠", org: "AI 防詐情資實驗室", verifiedCount: 28, reputation: 1420 },
-  { name: "陳品潔", org: "公民資安協防網", verifiedCount: 19, reputation: 1180 },
-  { name: "黃雅婷", org: "高齡社區防詐教案組", verifiedCount: 15, reputation: 940 },
-  { name: "張育誠", org: "開放隱私研究小組", verifiedCount: 12, reputation: 810 },
+  {
+    name: "林致遠",
+    nameEn: "Chih-Yuan Lin",
+    org: "AI 防詐情資實驗室",
+    orgEn: "AI Fraud Intel Lab",
+    verifiedCount: 28,
+    reputation: 1420,
+  },
+  {
+    name: "陳品潔",
+    nameEn: "Pin-Chieh Chen",
+    org: "公民資安協防網",
+    orgEn: "Civic Cyber Defense",
+    verifiedCount: 19,
+    reputation: 1180,
+  },
+  {
+    name: "黃雅婷",
+    nameEn: "Ya-Ting Huang",
+    org: "高齡社區防詐教案組",
+    orgEn: "Senior Safety Guild",
+    verifiedCount: 15,
+    reputation: 940,
+  },
+  {
+    name: "張育誠",
+    nameEn: "Yu-Cheng Chang",
+    org: "開放隱私研究小組",
+    orgEn: "Open Privacy Lab",
+    verifiedCount: 12,
+    reputation: 810,
+  },
 ];
 
+export function ForumPageHeader() {
+  const { isEn } = useLocale();
+  return (
+    <div className="border-b border-[var(--color-border-subtle)] pb-5 space-y-1.5">
+      <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-eco-teal-deep)]">
+        Alliance Discussion & Threat Intelligence Forum
+      </span>
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
+        {isEn ? "Alliance Discussion Plaza" : "聯盟論壇討論廣場"}
+      </h1>
+      <p className="text-sm text-[var(--color-ink-secondary)]">
+        {isEn
+          ? "Connecting security researchers, frontline NGOs, and global volunteers for de-identified scam analysis, playbook co-editing, and community polls."
+          : "串聯資安專家、社福前線與跨國志工，以去識別化原則進行防詐拆解、文件共筆與政策表決。"}
+      </p>
+    </div>
+  );
+}
+
+export function WorkingGroupsClient({ groups }: { groups: WorkingGroupSummary[] }) {
+  const { isEn } = useLocale();
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+      <div className="space-y-2 border-b border-[var(--color-border-subtle)] pb-5">
+        <Link
+          href="/forum"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-trust-navy)] hover:underline"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>{isEn ? "Back to Alliance Forum" : "返回聯盟論壇"}</span>
+        </Link>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
+          {isEn ? "Thematic Working Groups" : "專題工作小組（Working Groups）"}
+        </h1>
+        <p className="text-sm text-[var(--color-ink-secondary)] max-w-3xl">
+          {isEn
+            ? "Standing cross-organizational teams publishing open anti-fraud threat intelligence, privacy audit tools, and community curricula—with verified impact recorded on our double-entry ledger."
+            : "工作小組為本聯盟常設協作單位，每組定期產出開源防詐情資、隱私健檢工具與社區教案，成員貢獻皆記入雙邊點數與不可轉讓聲譽值。"}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {groups.map((group) => (
+          <WorkingGroupCard key={group.id} group={group} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[] }) {
+  const { isEn } = useLocale();
   const [posts, setPosts] = useState<ForumPostItem[]>(initialPosts);
   const [selectedBoard, setSelectedBoard] = useState<string>("all");
   const [selectedType, setSelectedType] = useState<"all" | ForumPostType>("all");
@@ -97,7 +186,7 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
         body: JSON.stringify({
           postId,
           body: text,
-          authorName: "希望之園義工夥伴",
+          authorName: isEn ? "Haven of Hope Volunteer" : "希望之園義工夥伴",
           consent: true,
         }),
       });
@@ -124,9 +213,9 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
       <aside className="lg:col-span-3 space-y-4">
         <div className="ngo-card p-4 space-y-3">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--color-trust-navy)]">
-            討論看板
+            {isEn ? "Boards" : "討論看板"}
           </h2>
-          <nav className="space-y-1" aria-label="論壇看板篩選">
+          <nav className="space-y-1" aria-label={isEn ? "Forum boards" : "論壇看板篩選"}>
             {BOARDS.map((b) => (
               <button
                 key={b.id}
@@ -138,7 +227,7 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                     : "text-[var(--color-ink-secondary)] hover:bg-slate-100"
                 }`}
               >
-                {b.label}
+                {isEn ? b.labelEn : b.label}
               </button>
             ))}
           </nav>
@@ -146,7 +235,7 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
 
         <div className="ngo-card p-4 space-y-3">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--color-trust-navy)]">
-            貼文類型與品質篩選
+            {isEn ? "Post Type & Verification" : "貼文類型與品質篩選"}
           </h2>
           <div className="flex flex-wrap gap-1.5">
             {POST_TYPES.map((t) => (
@@ -160,7 +249,7 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                     : "bg-slate-100 text-[var(--color-ink-secondary)] hover:bg-slate-200"
                 }`}
               >
-                {t.label}
+                {isEn ? t.labelEn : t.label}
               </button>
             ))}
           </div>
@@ -172,7 +261,7 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
               onChange={(e) => setOnlyVerified(e.target.checked)}
               className="h-4 w-4 accent-[var(--color-eco-teal-deep)]"
             />
-            <span>僅顯示 Verified（已驗證解析）</span>
+            <span>{isEn ? "Verified Analyses Only" : "僅顯示 Verified（已驗證解析）"}</span>
           </label>
         </div>
 
@@ -183,8 +272,12 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
           <div className="flex items-center gap-2.5">
             <Users className="w-5 h-5 text-[var(--color-eco-teal)]" />
             <div>
-              <div className="text-sm font-bold text-[var(--color-trust-navy)]">專題工作小組</div>
-              <div className="text-xs text-[var(--color-ink-muted)]">加入常設跨組織編組</div>
+              <div className="text-sm font-bold text-[var(--color-trust-navy)]">
+                {isEn ? "Working Groups" : "專題工作小組"}
+              </div>
+              <div className="text-xs text-[var(--color-ink-muted)]">
+                {isEn ? "Join standing cross-org teams" : "加入常設跨組織編組"}
+              </div>
             </div>
           </div>
           <span className="text-xs font-bold text-[var(--color-trust-navy)]">→</span>
@@ -197,31 +290,33 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
 
         <div className="flex items-center justify-between text-xs text-[var(--color-ink-muted)] px-1">
           <span className="tabular-nums-strict font-semibold">
-            共 {filteredPosts.length} 則討論串
+            {isEn ? `${filteredPosts.length} threads` : `共 ${filteredPosts.length} 則討論串`}
           </span>
-          <span>預設依置頂與最新回覆排序</span>
+          <span>{isEn ? "Sorted by pinned & latest activity" : "預設依置頂與最新回覆排序"}</span>
         </div>
 
         <div className="space-y-4">
           {filteredPosts.map((post) => {
             const typeMeta = POST_TYPE_BADGE[post.postType];
             const isExpanded = expandedPostId === post.id;
+            const tags = isEn ? post.tagsEn ?? post.tags : post.tags;
+            const authorOrg = isEn ? post.authorOrgEn ?? post.authorOrg : post.authorOrg;
             return (
               <article key={post.id} className="ngo-card p-5 space-y-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   {post.pinned && (
                     <span className="inline-flex items-center gap-1 font-bold text-[var(--color-trust-navy)]">
                       <Pin className="w-3.5 h-3.5" />
-                      置頂
+                      {isEn ? "Pinned" : "置頂"}
                     </span>
                   )}
                   <span className={`rounded-full px-2.5 py-0.5 font-bold ${typeMeta.cls}`}>
-                    {typeMeta.label}
+                    {isEn ? typeMeta.labelEn : typeMeta.label}
                   </span>
                   {post.verified && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-2.5 py-0.5 font-bold">
                       <BadgeCheck className="w-3.5 h-3.5" />
-                      Verified 已驗證解析
+                      {isEn ? "Verified Analysis" : "Verified 已驗證解析"}
                     </span>
                   )}
                   {post.bountyPoints && (
@@ -232,19 +327,19 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                 </div>
 
                 <h3 className="text-base sm:text-lg font-bold text-[var(--color-ink-primary)] leading-snug">
-                  {post.title}
+                  {isEn ? post.titleEn ?? post.title : post.title}
                 </h3>
                 <p className="text-sm text-[var(--color-ink-secondary)] leading-relaxed whitespace-pre-line">
-                  {post.body}
+                  {isEn ? post.bodyEn ?? post.body : post.body}
                 </p>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-ink-muted)]">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-semibold text-[var(--color-ink-primary)]">
-                      {post.authorName}
+                      {isEn ? post.authorNameEn ?? post.authorName : post.authorName}
                     </span>
-                    {post.authorOrg && <span>· {post.authorOrg}</span>}
-                    {post.tags.map((tag) => (
+                    {authorOrg && <span>· {authorOrg}</span>}
+                    {tags.map((tag) => (
                       <span
                         key={tag}
                         className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium"
@@ -260,7 +355,9 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                     className="tabular-nums-strict inline-flex items-center gap-1 font-bold text-[var(--color-trust-navy)] hover:text-[var(--color-action-coral)] cursor-pointer"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
-                    <span>{post.replies.length} 則回覆</span>
+                    <span>
+                      {isEn ? `${post.replies.length} replies` : `${post.replies.length} 則回覆`}
+                    </span>
                   </button>
                 </div>
 
@@ -273,10 +370,10 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                           className="rounded-lg bg-slate-50 border border-[var(--color-border-subtle)] p-3 text-xs space-y-1"
                         >
                           <div className="font-bold text-[var(--color-trust-navy)]">
-                            {r.authorName}
+                            {isEn ? r.authorNameEn ?? r.authorName : r.authorName}
                           </div>
                           <p className="text-[var(--color-ink-secondary)] leading-relaxed">
-                            {r.body}
+                            {isEn ? r.bodyEn ?? r.body : r.body}
                           </p>
                         </div>
                       ))}
@@ -292,7 +389,11 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                         onChange={(e) =>
                           setReplyDraft((prev) => ({ ...prev, [post.id]: e.target.value }))
                         }
-                        placeholder="新增去識別化回覆或補充查核線索..."
+                        placeholder={
+                          isEn
+                            ? "Add a de-identified reply or verification note..."
+                            : "新增去識別化回覆或補充查核線索..."
+                        }
                         className="flex-1 rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs"
                       />
                       <button
@@ -301,7 +402,7 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                         className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-trust-navy)] px-3 py-2 text-xs font-bold text-white cursor-pointer"
                       >
                         <Send className="w-3.5 h-3.5" />
-                        <span>回覆</span>
+                        <span>{isEn ? "Reply" : "回覆"}</span>
                       </button>
                     </form>
                   </div>
@@ -318,7 +419,7 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
           <div className="flex items-center gap-2">
             <Award className="w-5 h-5 text-[var(--color-eco-teal-deep)]" />
             <h2 className="text-sm font-extrabold text-[var(--color-trust-navy)]">
-              已驗證貢獻榜（聲譽值）
+              {isEn ? "Verified Contributors (REP)" : "已驗證貢獻榜（聲譽值）"}
             </h2>
           </div>
           <ul className="space-y-3">
@@ -329,16 +430,18 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
               >
                 <div className="min-w-0">
                   <div className="font-bold text-[var(--color-ink-primary)] truncate">
-                    {idx + 1}. {c.name}
+                    {idx + 1}. {isEn ? c.nameEn : c.name}
                   </div>
-                  <div className="text-[11px] text-[var(--color-ink-muted)] truncate">{c.org}</div>
+                  <div className="text-[11px] text-[var(--color-ink-muted)] truncate">
+                    {isEn ? c.orgEn : c.org}
+                  </div>
                 </div>
                 <div className="text-right shrink-0">
                   <div className="tabular-nums-strict font-extrabold text-[var(--color-eco-teal-deep)]">
                     {c.reputation} REP
                   </div>
                   <div className="tabular-nums-strict text-[11px] text-[var(--color-ink-muted)]">
-                    {c.verifiedCount} 次 Verified
+                    {isEn ? `${c.verifiedCount} verified` : `${c.verifiedCount} 次 Verified`}
                   </div>
                 </div>
               </li>
@@ -349,12 +452,22 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
         <div className="rounded-xl bg-[var(--color-trust-navy-soft)] border border-[var(--color-trust-navy)]/15 p-5 space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-extrabold text-[var(--color-trust-navy)]">
             <Lock className="w-4 h-4 text-[var(--color-eco-teal-deep)]" />
-            <span>去識別化安全討論公約</span>
+            <span>{isEn ? "De-Identification Charter" : "去識別化安全討論公約"}</span>
           </div>
           <ul className="space-y-1.5 text-xs text-[var(--color-ink-secondary)] leading-relaxed list-disc pl-4">
-            <li>嚴禁張貼真實姓名、身分證字號、手機號碼、銀行帳號或病歷截圖。</li>
-            <li>所有發文與回覆皆經 `piiSanitizer` 自動偵測並強制遮罩敏感欄位。</li>
-            <li>若發現高急迫性詐騙案，請優先前往「AI 詐騙通報站」或撥打 165。</li>
+            {isEn ? (
+              <>
+                <li>Never post real names, national IDs, phone numbers, bank accounts, or medical records.</li>
+                <li>All posts and replies pass through automatic `piiSanitizer` redaction before storage.</li>
+                <li>For active fraud emergencies, use the AI Scam Report Portal or dial local emergency hotlines.</li>
+              </>
+            ) : (
+              <>
+                <li>嚴禁張貼真實姓名、身分證字號、手機號碼、銀行帳號或病歷截圖。</li>
+                <li>所有發文與回覆皆經 `piiSanitizer` 自動偵測並強制遮罩敏感欄位。</li>
+                <li>若發現高急迫性詐騙案，請優先前往「AI 詐騙通報站」或撥打 165。</li>
+              </>
+            )}
           </ul>
         </div>
       </aside>

@@ -9,9 +9,9 @@
     "title": "AI 資訊安全與 AI 詐騙防禦行動",
     "titleEn": "AI Cybersecurity & Anti-Fraud Defense Alliance",
     "subtitle": "拆解 Deepfake 深偽視訊、語音克隆與生成式釣魚，打造一般民眾與 NGO 組織都能即時上手的公民防線。",
-    "subtitleEn": "Dismantling deepfake calls, voice cloning, and generative phishing with open civic toolkits for citizens and NGOs.",
+    "subtitleEn": "Dismantling deepfake calls, voice cloning, and generative phishing with open civic toolkits for both citizens and NGOs.",
     "summary": "生成式 AI 讓詐騙腳本量產化、擬真化，跨國偽冒親友與假冒公益勸募案件激增。本聯盟整合資安專家、法律志工與社福前線，建立去識別化樣本情資庫與雙受眾急救手冊。",
-    "summaryEn": "Generative AI scales social engineering and impersonation attacks. Our alliance unites security researchers, legal volunteers, and frontline NGOs around de-identified threat intelligence.",
+    "summaryEn": "Generative AI scales social engineering and impersonation attacks globally. Our alliance unites security researchers, legal volunteers, and frontline NGOs around de-identified threat intelligence and dual-audience playbooks.",
     "riskLevel": "CRITICAL",
     "accentTone": "crimson",
     "stats": {
@@ -23,6 +23,11 @@
       "3 分鐘辨識 AI 語音克隆與深偽視訊檢核表",
       "NGO 組織防釣魚與案主資料去識別化 SOP",
       "通報可疑詐騙樣本並通過驗證，獲頒 150 WonderPoints"
+    ],
+    "highlightsEn": [
+      "3-minute checklist to spot AI voice cloning & deepfake video calls",
+      "Anti-phishing & beneficiary PII redaction SOP for NGOs",
+      "Earn 150 WonderPoints for verified de-identified scam reports"
     ],
     "primaryCta": {
       "label": "進入專題核心",
@@ -48,9 +53,9 @@
     "title": "數位隱私保護與案主資料主權",
     "titleEn": "Digital Privacy & Beneficiary Data Sovereignty",
     "subtitle": "協助社福、人權與醫療倡議團體在導入 AI 與雲端協作時，守住脆弱族群的個資與隱私底線。",
-    "subtitleEn": "Helping civil society organizations protect vulnerable populations' data while adopting cloud and AI workflows.",
+    "subtitleEn": "Helping civil society, human rights, and healthcare advocacy groups protect vulnerable beneficiaries while adopting cloud and AI tools.",
     "summary": "許多中小型 NGO 在志工交接、外部表單與 AI 會議摘要流程中面臨個資外洩風險。我們提供開源去識別工具、資料最小化指引與跨組織隱私稽核協助。",
-    "summaryEn": "Frontline NGOs face accidental exposure risks in volunteer handoffs and AI transcription. We provide open-source redaction tools and privacy audit playbooks.",
+    "summaryEn": "Grassroots NGOs face accidental data exposure during volunteer handoffs, intake forms, and AI meeting transcription. We provide open-source redaction tools and privacy audit clinics.",
     "riskLevel": "HIGH",
     "accentTone": "navy",
     "stats": {
@@ -62,6 +67,11 @@
       "NGO 外部表單與志工交接隱私健檢模板",
       "AI 會議紀錄去識別前處理標準流程",
       "開源加密通訊與低門檻零信任導入指南"
+    ],
+    "highlightsEn": [
+      "Privacy audit templates for NGO intake forms & volunteer offboarding",
+      "Pre-processing PII redaction SOP for AI meeting transcripts",
+      "Low-barrier open-source encrypted messaging & zero-trust guides"
     ],
     "primaryCta": {
       "label": "查看隱私指引",
@@ -87,9 +97,9 @@
     "title": "高齡長輩防詐守護與社區教案網",
     "titleEn": "Senior Anti-Fraud Protection & Community Education",
     "subtitle": "將複雜的 AI 詐騙手法轉譯為大字體、低焦慮、可演練的社區關懷據點教材與家庭通關密語。",
-    "subtitleEn": "Translating AI scam patterns into large-print, low-anxiety community workshops and family verification routines.",
+    "subtitleEn": "Translating complex AI scam tactics into large-print, low-anxiety community center workshops and family safe-word routines.",
     "summary": "針對假投資群組、冒充孫子女急難借錢與假檢警視訊，結合全台社區據點與跨齡義工，推動「停、查、問」實體工作坊與長輩友善查證熱線指南。",
-    "summaryEn": "Combating impersonation and fake investment rings targeting seniors through community workshops and family safe-word protocols.",
+    "summaryEn": "Combating impersonation calls and fake investment rings targeting older adults through hands-on Stop-Verify-Ask community workshops and senior-friendly verification cards.",
     "riskLevel": "HIGH",
     "accentTone": "coral",
     "stats": {
@@ -101,6 +111,11 @@
       "社區據點 30 分鐘高齡防詐教案（可列印大字版）",
       "家庭緊急視訊驗證「三步驟通關密語卡」",
       "徵求台語／客語／多語防詐有聲衛教配音義工"
+    ],
+    "highlightsEn": [
+      "30-minute printable large-print senior anti-fraud workshop deck",
+      "3-step family safe-word card for emergency video/voice calls",
+      "Recruiting multilingual voice volunteers for audio safety briefs"
     ],
     "primaryCta": {
       "label": "下載社區教案",
@@ -126,9 +141,9 @@
     "title": "假訊息查核與生成式媒體識讀",
     "titleEn": "Disinformation Verification & Generative Media Literacy",
     "subtitle": "建立跨社群的合成影像溯源、來源交叉查核與公共事件謠言澄清共筆機制。",
-    "subtitleEn": "Building collaborative provenance checks, source verification, and rapid rumor-response briefs across civil society.",
+    "subtitleEn": "Building collaborative synthetic-media provenance checks, source cross-verification, and rapid public rumor-response briefs.",
     "summary": "AI 生成新聞圖片、斷章取義影片與機器人水軍正在侵蝕公共信任。聯盟串聯查核志工與研究團隊，提供開放式查核筆記與可轉傳的圖卡懶人包。",
-    "summaryEn": "Synthetic imagery and coordinated inauthentic networks erode public trust. Our verification fellows publish open-source debunk cards.",
+    "summaryEn": "AI-fabricated news visuals and coordinated inauthentic networks erode civic trust. Our verification fellows publish open-source provenance notes and shareable debunk cards.",
     "riskLevel": "MEDIUM",
     "accentTone": "teal",
     "stats": {
@@ -140,6 +155,11 @@
       "AI 合成圖片與影片浮水印／細節快速檢驗流程",
       "重大災難與公衛事件謠言快速澄清協作牆",
       "校園與社群媒體識讀開源簡報套件"
+    ],
+    "highlightsEn": [
+      "Rapid inspection workflow for AI-generated images & video artifacts",
+      "Collaborative debunk wall for disaster & public-health rumors",
+      "Open-licensed media literacy slide kits for schools & communities"
     ],
     "primaryCta": {
       "label": "進入查核專區",
@@ -165,9 +185,9 @@
     "title": "跨國公民科技與開放協作網絡",
     "titleEn": "Cross-Border Civic Tech & Open Collaboration",
     "subtitle": "串聯亞太與歐美 NGO、開源工程師與研究者，共享防詐情資標準與透明治理基礎設施。",
-    "subtitleEn": "Connecting Asia-Pacific and global NGOs, open-source builders, and researchers around shared digital safety standards.",
+    "subtitleEn": "Connecting Asia-Pacific and global NGOs, open-source engineers, and researchers around shared digital-safety standards and transparent governance.",
     "summary": "數位風險不分國界。我們對齊國際公民社會標準，推動多語開源共筆、跨組織微任務認領，並以透明可稽核的雙邊點數帳本紀錄每一次公益貢獻。",
-    "summaryEn": "Digital threats cross borders. We align with international civil society practices to support multilingual open playbooks and verifiable contribution ledgers.",
+    "summaryEn": "Digital threats cross borders. We align with international civil society practices to support multilingual open playbooks, micro-volunteering, and auditable double-entry contribution ledgers.",
     "riskLevel": "MEDIUM",
     "accentTone": "navy",
     "stats": {
@@ -179,6 +199,11 @@
       "跨國多語防詐情資格式對齊（STIX-lite 公民版）",
       "雙邊共用點數透明帳本與開源治理規範",
       "每月跨時區線上黑客松與工作小組同步會議"
+    ],
+    "highlightsEn": [
+      "Multilingual threat-intel schema alignment (Civic STIX-lite)",
+      "Transparent bilateral points ledger & open governance charter",
+      "Monthly cross-timezone hackathons & working group syncs"
     ],
     "primaryCta": {
       "label": "了解開放協作",

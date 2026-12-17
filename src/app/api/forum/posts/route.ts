@@ -66,8 +66,8 @@ export function getForumStore(): ForumPostItem[] {
         {
           id: `rep-init-${t.id}`,
           postId: t.id,
-          authorName: "公民資安協防網・值班審核員",
-          authorNameEn: "Civic Cyber Defense · Duty Reviewer",
+          authorName: "水月道場・聯盟秘書處（籌備試點）",
+          authorNameEn: "Haven of Hope · Secretariat (Founding Pilot)",
           body: "感謝分享！本串已納入本週聯盟防詐與隱私摘要，提醒回覆請務必維持去識別化原則。",
           bodyEn:
             "Thanks for sharing! This thread has been indexed in this week's alliance threat brief. Please keep all replies strictly de-identified.",

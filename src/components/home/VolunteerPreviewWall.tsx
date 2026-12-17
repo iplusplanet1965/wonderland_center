@@ -95,7 +95,9 @@ export function VolunteerPreviewWall() {
                     <span>{isEn ? task.estimatedHoursEn : task.estimatedHours}</span>
                   </div>
                   <div className="tabular-nums-strict">
-                    {isEn ? `${task.spotsLeft} spots left` : `尚餘 ${task.spotsLeft} 名額`}
+                    {isEn
+                      ? `${task.spotsLeft} slots · Applications in Review`
+                      : `預計招募 ${task.spotsLeft} 名（核准申請中）`}
                   </div>
                 </div>
 
@@ -103,7 +105,7 @@ export function VolunteerPreviewWall() {
                   href={`/volunteer?task=${task.id}`}
                   className="rounded-lg bg-[var(--color-action-coral)] hover:bg-[var(--color-action-coral-hover)] px-3.5 py-2 text-xs font-bold text-white transition-colors"
                 >
-                  {isEn ? "Claim Task" : "認領任務"}
+                  {isEn ? "Apply for Task" : "申請認領"}
                 </Link>
               </div>
             </article>

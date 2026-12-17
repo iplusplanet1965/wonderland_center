@@ -93,8 +93,8 @@ export function IssuesOverviewClient({ issues }: { issues: HeroIssueItem[] }) {
                 </span>
                 <span className="tabular-nums-strict text-xs font-semibold text-[var(--color-ink-muted)]">
                   {isEn
-                    ? `${issue.stats.verifiedReports} verified intel · ${issue.stats.activeTasks} open tasks`
-                    : `已驗證情資 ${issue.stats.verifiedReports} 件 · 開放任務 ${issue.stats.activeTasks} 項`}
+                    ? `Threat intake open · ${issue.stats.activeTasks} tasks open (applications in review)`
+                    : `情資收件驗證中 · 開放任務 ${issue.stats.activeTasks} 項（核准申請中）`}
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-[var(--color-trust-navy)]">
@@ -145,7 +145,9 @@ export function AiSecurityHubClient() {
             {isEn ? "FEATURED ISSUE" : "【本期聚焦議題】"}
           </span>
           <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-teal-200 tabular-nums-strict">
-            {isEn ? "342 Verified Intel · 18 Open Tasks" : "已驗證情資 342 件 · 開放任務 18 項"}
+            {isEn
+              ? "Founding Pilot Open · 18 Tasks Recruiting (Applications in Review)"
+              : "創始試點收件中 · 開放 18 項任務（義工核准申請中）"}
           </span>
         </div>
 
@@ -305,8 +307,8 @@ export function IssueDetailClient({ issue }: { issue: HeroIssueItem }) {
       date: "2026-Q4",
       title: "開放共筆指引與遠端義工微任務上線",
       titleEn: "Open Playbooks & Remote Micro-Tasks Live",
-      description: `目前已匯聚 ${issue.stats.workingGroups} 個工作小組與 ${issue.stats.activeTasks} 項待認領任務。`,
-      descriptionEn: `Currently mobilizing ${issue.stats.workingGroups} working groups and ${issue.stats.activeTasks} open missions.`,
+      description: `正籌組 ${issue.stats.workingGroups} 個工作小組並開放 ${issue.stats.activeTasks} 項任務受理義工報名與核准申請中。`,
+      descriptionEn: `Forming ${issue.stats.workingGroups} working groups with ${issue.stats.activeTasks} volunteer missions open for application review.`,
       status: "active",
     },
     {

@@ -79,22 +79,22 @@ const FULL_VOLUNTEER_TASKS: VolunteerTaskSummary[] = [
 const INITIAL_PASSPORT: PassportAssignment[] = [
   {
     id: "asg-init-1",
-    taskTitle: "協助 2 家中小型社福團體檢視 SPF/DKIM/DMARC 防釣魚設定",
-    taskTitleEn: "Audit SPF/DKIM/DMARC Anti-Spoofing DNS for 2 Grassroots NGOs",
-    organization: "NGO 數位隱私義診團",
-    organizationEn: "NGO Digital Privacy Clinic",
-    status: "VERIFIED",
+    taskTitle: "【護照流程示範】協助社福團體檢視 SPF/DKIM/DMARC 防釣魚設定",
+    taskTitleEn: "[Passport Demo] Audit SPF/DKIM/DMARC Anti-Spoofing DNS for Grassroots NGOs",
+    organization: "NGO 數位隱私義診團（籌備組）",
+    organizationEn: "NGO Digital Privacy Clinic (Founding Track)",
+    status: "CLAIMED",
     hours: 2.5,
     points: 450,
     date: "2026-12-15",
   },
   {
     id: "asg-init-2",
-    taskTitle: "審閱《中小型 NGO 釣魚應變 SOP v1.2》第 3 節範本",
-    taskTitleEn: "Reviewed Section 3 of NGO Phishing Response SOP v1.2",
-    organization: "公民資安協防網",
-    organizationEn: "Civic Cyber Defense Network",
-    status: "VERIFIED",
+    taskTitle: "【護照流程示範】審閱《中小型 NGO 釣魚應變 SOP v1.2》第 3 節範本",
+    taskTitleEn: "[Passport Demo] Review Section 3 of NGO Phishing Response SOP v1.2",
+    organization: "水月道場資安籌備組（邀請共筆中）",
+    organizationEn: "Haven of Hope Security Track (Inviting Co-Editors)",
+    status: "CLAIMED",
     hours: 3.0,
     points: 300,
     date: "2026-12-13",
@@ -104,18 +104,23 @@ const INITIAL_PASSPORT: PassportAssignment[] = [
 export function VolunteerPageHeader() {
   const { isEn } = useLocale();
   return (
-    <div className="border-b border-[var(--color-border-subtle)] pb-5 space-y-1.5">
+    <div className="border-b border-[var(--color-border-subtle)] pb-5 space-y-2.5">
       <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-action-coral)]">
-        Volunteer Task Wall & Passport
+        Volunteer Task Wall & Passport · Founding Enrollment
       </span>
       <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
         {isEn ? "Volunteer Recruitment & Mission Filter Wall" : "義工招募與任務篩選牆"}
       </h1>
       <p className="text-sm text-[var(--color-ink-secondary)] max-w-3xl">
         {isEn
-          ? "From 30-minute remote micro-tasks to thematic working groups, every verified contribution is logged in your Volunteer Passport and rewarded on our immutable double-entry ledger."
-          : "從 30 分鐘遠端微任務到專題工作小組，每筆經驗證的投入皆會記錄於個人義工護照，並透過不可變複式帳本頒發 WonderPoints 與不可轉讓聲譽值。"}
+          ? "From 30-minute remote micro-tasks to thematic working groups, every approved contribution is logged in your Volunteer Passport and rewarded on our immutable double-entry ledger."
+          : "從 30 分鐘遠端微任務到專題工作小組，每筆經核准的投入皆會記錄於個人義工護照，並透過不可變複式帳本頒發 WonderPoints 與不可轉讓聲譽值。"}
       </p>
+      <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs text-amber-900 leading-relaxed max-w-3xl">
+        {isEn
+          ? "Enrollment Notice: All NGO alliance partnerships are currently in founding invitation / open application stage, and all volunteer registrations and task claims enter Pending Review for Secretariat approval."
+          : "招募與審核公告：本聯盟目前處於創始邀請締盟與開放招募期，所有義工報名人數與任務認領均為「核准申請中（Pending Review）」，經秘書處審核通知後正式啟用。"}
+      </div>
     </div>
   );
 }
@@ -292,8 +297,8 @@ export function VolunteerHub() {
                     </div>
                     <div className="tabular-nums-strict">
                       {isEn
-                        ? `${Math.max(0, task.spotsLeft - (isClaimed ? 1 : 0))} spots left`
-                        : `尚餘 ${Math.max(0, task.spotsLeft - (isClaimed ? 1 : 0))} 名額`}
+                        ? `${Math.max(0, task.spotsLeft - (isClaimed ? 1 : 0))} slots open (reviewing)`
+                        : `預計招募 ${Math.max(0, task.spotsLeft - (isClaimed ? 1 : 0))} 名（核准申請中）`}
                     </div>
                   </div>
 
@@ -310,7 +315,13 @@ export function VolunteerHub() {
                         : "bg-[var(--color-action-coral)] hover:bg-[var(--color-action-coral-hover)] text-white"
                     }`}
                   >
-                    {isClaimed ? (isEn ? "✓ Claimed" : "✓ 已認領") : isEn ? "Claim Task" : "認領任務"}
+                    {isClaimed
+                      ? isEn
+                        ? "✓ Pending Review"
+                        : "✓ 核准申請中"
+                      : isEn
+                        ? "Apply for Task"
+                        : "申請認領"}
                   </button>
                 </div>
               </article>

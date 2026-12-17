@@ -63,36 +63,36 @@ const POST_TYPE_BADGE: Record<
 
 const VERIFIED_CONTRIBUTORS = [
   {
-    name: "林致遠",
-    nameEn: "Chih-Yuan Lin",
-    org: "AI 防詐情資實驗室",
-    orgEn: "AI Fraud Intel Lab",
-    verifiedCount: 28,
-    reputation: 1420,
+    name: "AI 防詐情資實驗室",
+    nameEn: "AI Fraud Intel Lab",
+    org: "水月道場籌備工作小組（招募中）",
+    orgEn: "Haven of Hope Founding Track (Recruiting)",
+    status: "接受申請中",
+    statusEn: "Applications Open",
   },
   {
-    name: "陳品潔",
-    nameEn: "Pin-Chieh Chen",
-    org: "公民資安協防網",
-    orgEn: "Civic Cyber Defense",
-    verifiedCount: 19,
-    reputation: 1180,
+    name: "NGO 數位隱私義診團",
+    nameEn: "NGO Digital Privacy Clinic",
+    org: "水月道場籌備工作小組（招募中）",
+    orgEn: "Haven of Hope Founding Track (Recruiting)",
+    status: "邀請締盟中",
+    statusEn: "Inviting Partners",
   },
   {
-    name: "黃雅婷",
-    nameEn: "Ya-Ting Huang",
-    org: "高齡社區防詐教案組",
-    orgEn: "Senior Safety Guild",
-    verifiedCount: 15,
-    reputation: 940,
+    name: "高齡社區防詐教案組",
+    nameEn: "Senior Safety Curriculum Group",
+    org: "社區據點邀請與義工審核中",
+    orgEn: "Inviting Hubs & Reviewing Volunteers",
+    status: "核准申請中",
+    statusEn: "In Review",
   },
   {
-    name: "張育誠",
-    nameEn: "Yu-Cheng Chang",
-    org: "開放隱私研究小組",
-    orgEn: "Open Privacy Lab",
-    verifiedCount: 12,
-    reputation: 810,
+    name: "跨國公民科技共筆組",
+    nameEn: "Cross-Border Civic Tech Track",
+    org: "開放國際志工與團體申請",
+    orgEn: "Open to Global Volunteers & NGOs",
+    status: "接受申請中",
+    statusEn: "Applications Open",
   },
 ];
 
@@ -419,9 +419,14 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
           <div className="flex items-center gap-2">
             <Award className="w-5 h-5 text-[var(--color-eco-teal-deep)]" />
             <h2 className="text-sm font-extrabold text-[var(--color-trust-navy)]">
-              {isEn ? "Verified Contributors (REP)" : "已驗證貢獻榜（聲譽值）"}
+              {isEn ? "Founding Tracks (Applications Open)" : "創始籌組軌道（邀請與審核中）"}
             </h2>
           </div>
+          <p className="text-[11px] text-[var(--color-ink-muted)] leading-relaxed">
+            {isEn
+              ? "Verified contributor leaderboard activates once founding NGOs complete MOU onboarding and volunteer applications are approved."
+              : "目前處於創始籌組期，待受邀公益團體完成締盟與義工核准後，正式公開累計聲譽值（REP）貢獻榜。"}
+          </p>
           <ul className="space-y-3">
             {VERIFIED_CONTRIBUTORS.map((c, idx) => (
               <li
@@ -437,12 +442,9 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="tabular-nums-strict font-extrabold text-[var(--color-eco-teal-deep)]">
-                    {c.reputation} REP
-                  </div>
-                  <div className="tabular-nums-strict text-[11px] text-[var(--color-ink-muted)]">
-                    {isEn ? `${c.verifiedCount} verified` : `${c.verifiedCount} 次 Verified`}
-                  </div>
+                  <span className="inline-flex rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                    {isEn ? c.statusEn : c.status}
+                  </span>
                 </div>
               </li>
             ))}

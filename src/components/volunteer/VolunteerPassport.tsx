@@ -97,7 +97,7 @@ export function VolunteerPassport({ assignments }: { assignments: PassportAssign
                   ) : (
                     <>
                       <Clock className="w-3.5 h-3.5" />
-                      {isEn ? "Claimed · In Progress" : "已認領進行中"}
+                      {isEn ? "Applied · Pending Review" : "已送出・核准申請中"}
                     </>
                   )}
                 </span>

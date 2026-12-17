@@ -181,13 +181,7 @@ export function ForumGroupsPreview() {
                   </h3>
                 </div>
                 <span className="shrink-0 rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-2.5 py-0.5 text-[11px] font-bold">
-                  {group.status === "RECRUITING"
-                    ? isEn
-                      ? "Recruiting"
-                      : "招募中"
-                    : isEn
-                      ? "Active"
-                      : "運作中"}
+                  {isEn ? "Recruiting · Reviewing" : "籌組招募・審核中"}
                 </span>
               </div>
 
@@ -199,12 +193,12 @@ export function ForumGroupsPreview() {
                 <div className="space-y-0.5 text-[var(--color-ink-muted)]">
                   <div className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-ink-primary)]">
                     <Users className="w-3.5 h-3.5 text-[var(--color-eco-teal)]" aria-hidden="true" />
-                    <span className="tabular-nums-strict">
-                      {isEn ? `${group.memberCount} members` : `${group.memberCount} 位成員`}
+                    <span>
+                      {isEn ? "Applications in Review" : "報名核准申請中"}
                     </span>
                     <span>·</span>
                     <span className="tabular-nums-strict">
-                      {isEn ? `${group.openTasks} open tasks` : `${group.openTasks} 項待認領`}
+                      {isEn ? `${group.openTasks} open tasks` : `${group.openTasks} 項開放任務`}
                     </span>
                   </div>
                   <div>{isEn ? group.cadenceEn : group.cadence}</div>

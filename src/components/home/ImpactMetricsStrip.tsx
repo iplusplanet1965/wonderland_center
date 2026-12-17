@@ -40,9 +40,9 @@ export function ImpactMetricsStrip() {
                 <Icon className="w-5 h-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-baseline gap-1">
-                  <span className="tabular-nums-strict text-2xl font-extrabold text-[var(--color-trust-navy)]">
-                    {metric.value}
+                <div className="flex items-baseline gap-1.5 flex-wrap">
+                  <span className="tabular-nums-strict text-xl font-extrabold text-[var(--color-trust-navy)]">
+                    {isEn ? metric.valueEn : metric.value}
                   </span>
                   <span className="text-xs font-bold text-[var(--color-ink-muted)]">
                     {isEn ? metric.unitEn : metric.unit}

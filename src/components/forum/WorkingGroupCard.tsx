@@ -20,13 +20,7 @@ export function WorkingGroupCard({ group }: { group: WorkingGroupSummary }) {
             {isEn ? group.focusAreaEn : group.focusArea}
           </span>
           <span className="rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-2.5 py-0.5 text-[11px] font-bold">
-            {group.status === "RECRUITING"
-              ? isEn
-                ? "Recruiting"
-                : "招募中"
-              : isEn
-                ? "Active"
-                : "常設運作"}
+            {isEn ? "Recruiting · In Review" : "籌組招募・審核中"}
           </span>
         </div>
 
@@ -42,10 +36,10 @@ export function WorkingGroupCard({ group }: { group: WorkingGroupSummary }) {
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-ink-muted)]">
           <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-ink-primary)]">
             <Users className="w-3.5 h-3.5 text-[var(--color-eco-teal)]" />
-            <span className="tabular-nums-strict">
+            <span>
               {isEn
-                ? `${group.memberCount + (joined ? 1 : 0)} members · ${group.openTasks} open tasks`
-                : `${group.memberCount + (joined ? 1 : 0)} 位成員 · ${group.openTasks} 項開放任務`}
+                ? `Enrollment in Review · ${group.openTasks} open tasks`
+                : `報名核准申請中 · ${group.openTasks} 項開放任務`}
             </span>
           </span>
           <span className="inline-flex items-center gap-1">
@@ -67,11 +61,13 @@ export function WorkingGroupCard({ group }: { group: WorkingGroupSummary }) {
             <>
               <CheckCircle2 className="w-4 h-4" />
               <span>
-                {isEn ? "Joined Working Group (Sync Invite Queued)" : "已加入工作小組（待同步會議通知）"}
+                {isEn
+                  ? "Application Submitted (Pending Approval)"
+                  : "已送出加入申請（核准審核中）"}
               </span>
             </>
           ) : (
-            <span>{isEn ? "Join This Working Group" : "加入本專題工作小組"}</span>
+            <span>{isEn ? "Apply to Join Working Group" : "申請加入本專題工作小組"}</span>
           )}
         </button>
       </div>

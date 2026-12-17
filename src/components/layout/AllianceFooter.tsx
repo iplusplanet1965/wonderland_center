@@ -16,27 +16,42 @@ export function AllianceFooter() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
         {/* Partner Wall */}
         <div className="border-b border-white/10 pb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
             <h2 className="text-sm font-bold uppercase tracking-wider text-teal-300">
-              {isEn ? "Alliance Partners & Support Network" : "聯盟協作夥伴與支持網絡"}
+              {isEn
+                ? "Founding Platforms & Open Coalition Tracks (Inviting Partners)"
+                : "聯盟發起方與締盟邀請網絡（正在邀請與接受申請中）"}
             </h2>
             <a
               href="mailto:contact@wonderland.ngo?subject=NGO%20Alliance%20Partnership%20Inquiry"
               className="text-xs font-medium text-slate-300 hover:text-white underline underline-offset-4"
             >
-              {isEn ? "Apply to become an NGO Alliance Partner →" : "申請成為 NGO 聯盟夥伴 →"}
+              {isEn ? "Apply to become an NGO Alliance Partner →" : "申請成為 NGO 聯盟締盟夥伴 →"}
             </a>
           </div>
+          <p className="text-xs text-slate-400 mb-5 leading-relaxed">
+            {isEn
+              ? "Transparency notice: Beyond founding platform Haven of Hope and tech supporter wonderland.expert, all external NGO coalition tracks below are currently in founding invitation and open application review—no external NGOs are claimed as formally signed partners yet."
+              : "誠實揭露：除發起與營運平台「水月道場・希望之園」與技術支持夥伴「wonderland.expert」已就位外，其餘公益領域夥伴目前均處於創始邀請締盟與接受申請階段，尚未完成正式簽約掛名。"}
+          </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {ALLIANCE_PARTNERS.map((partner) => (
               <div
                 key={partner.name}
-                className="rounded-xl bg-white/5 border border-white/10 px-3.5 py-3 flex flex-col justify-between"
+                className={`rounded-xl px-3.5 py-3 flex flex-col justify-between ${
+                  partner.established
+                    ? "bg-white/10 border border-teal-400/35"
+                    : "bg-white/5 border border-dashed border-white/20"
+                }`}
               >
                 <div className="text-sm font-bold text-white leading-snug">
                   {isEn ? partner.nameEn : partner.name}
                 </div>
-                <div className="mt-1 text-[11px] text-slate-300">
+                <div
+                  className={`mt-1 text-[11px] ${
+                    partner.established ? "text-teal-300 font-semibold" : "text-amber-200/90"
+                  }`}
+                >
                   {isEn ? partner.roleEn : partner.role}
                 </div>
               </div>

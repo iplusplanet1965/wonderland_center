@@ -104,23 +104,18 @@ const INITIAL_PASSPORT: PassportAssignment[] = [
 export function VolunteerPageHeader() {
   const { isEn } = useLocale();
   return (
-    <div className="border-b border-[var(--color-border-subtle)] pb-5 space-y-2.5">
+    <div className="border-b border-[var(--color-border-subtle)] pb-5 space-y-2">
       <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-action-coral)]">
-        Volunteer Task Wall & Passport · Founding Enrollment
+        Volunteer Task Wall & Passport
       </span>
       <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
-        {isEn ? "Volunteer Recruitment & Mission Filter Wall" : "義工招募與任務篩選牆"}
+        {isEn ? "Volunteer Recruitment & Mission Wall" : "義工招募與任務篩選牆"}
       </h1>
-      <p className="text-sm text-[var(--color-ink-secondary)] max-w-3xl">
+      <p className="text-sm text-[var(--color-ink-secondary)] max-w-3xl leading-relaxed">
         {isEn
-          ? "From 30-minute remote micro-tasks to thematic working groups, every approved contribution is logged in your Volunteer Passport and rewarded on our immutable double-entry ledger."
-          : "從 30 分鐘遠端微任務到專題工作小組，每筆經核准的投入皆會記錄於個人義工護照，並透過不可變複式帳本頒發 WonderPoints 與不可轉讓聲譽值。"}
+          ? "We welcome mission-aligned volunteers and NGOs to join us—applications open. Pick a 30-minute remote micro-task or apply for a thematic working group; once your account is approved, every verified contribution is logged in your Volunteer Passport and double-entry points ledger."
+          : "我們歡迎理念相同的義工與公益團體加入，接受申請中。可依專長挑選 30 分鐘遠端微任務或申請加入專題工作小組；帳號經審核通過後，每筆貢獻皆透明記錄於義工護照與複式點數帳本。"}
       </p>
-      <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs text-amber-900 leading-relaxed max-w-3xl">
-        {isEn
-          ? "Enrollment Notice: All NGO alliance partnerships are currently in founding invitation / open application stage, and all volunteer registrations and task claims enter Pending Review for Secretariat approval."
-          : "招募與審核公告：本聯盟目前處於創始邀請締盟與開放招募期，所有義工報名人數與任務認領均為「核准申請中（Pending Review）」，經秘書處審核通知後正式啟用。"}
-      </div>
     </div>
   );
 }
@@ -295,10 +290,8 @@ export function VolunteerHub() {
                       <Clock className="w-3.5 h-3.5" />
                       <span>{isEn ? task.estimatedHoursEn : task.estimatedHours}</span>
                     </div>
-                    <div className="tabular-nums-strict">
-                      {isEn
-                        ? `${Math.max(0, task.spotsLeft - (isClaimed ? 1 : 0))} slots open (reviewing)`
-                        : `預計招募 ${Math.max(0, task.spotsLeft - (isClaimed ? 1 : 0))} 名（核准申請中）`}
+                    <div>
+                      {isEn ? "Applications Open" : "接受申請中"}
                     </div>
                   </div>
 
@@ -317,11 +310,11 @@ export function VolunteerHub() {
                   >
                     {isClaimed
                       ? isEn
-                        ? "✓ Pending Review"
-                        : "✓ 核准申請中"
+                        ? "✓ Applied"
+                        : "✓ 已送出申請"
                       : isEn
-                        ? "Apply for Task"
-                        : "申請認領"}
+                        ? "Apply to Join"
+                        : "申請加入"}
                   </button>
                 </div>
               </article>

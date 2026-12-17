@@ -219,14 +219,14 @@ export function HeroIssueCarousel() {
                   </div>
                   <div className="text-sm font-bold text-white mt-0.5">
                     {isEn
-                      ? `${activeIssue.shortTabLabelEn} · Open Enrollment`
-                      : `${activeIssue.shortTabLabel}・籌組招募與審核中`}
+                      ? `${activeIssue.shortTabLabelEn} · Open Collaboration`
+                      : `${activeIssue.shortTabLabel}・開放協作與申請中`}
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-teal-200">
                   <Users className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
-                    {isEn ? "Inviting & Reviewing" : "邀請締盟・核准申請中"}
+                    {isEn ? "Applications Open" : "歡迎加入・接受申請中"}
                   </span>
                 </span>
               </div>
@@ -234,7 +234,7 @@ export function HeroIssueCarousel() {
               <div className="grid grid-cols-3 gap-2.5 text-center">
                 <div className="rounded-lg bg-white/10 px-2 py-3">
                   <div className="text-sm sm:text-base font-extrabold text-white leading-tight pt-1">
-                    {isEn ? "Intake Open" : "收件驗證中"}
+                    {isEn ? "Open Intake" : "開放通報"}
                   </div>
                   <div className="text-[11px] text-slate-200 mt-1">
                     {isEn ? "Threat Intel" : "去識別情資庫"}
@@ -245,7 +245,7 @@ export function HeroIssueCarousel() {
                     {activeIssue.stats.activeTasks}
                   </div>
                   <div className="text-[11px] text-slate-200 mt-0.5">
-                    {isEn ? "Tasks (In Review)" : "開放任務（核准中）"}
+                    {isEn ? "Open Missions" : "開放認領任務"}
                   </div>
                 </div>
                 <div className="rounded-lg bg-white/10 px-2 py-3">
@@ -253,7 +253,7 @@ export function HeroIssueCarousel() {
                     {activeIssue.stats.workingGroups}
                   </div>
                   <div className="text-[11px] text-slate-200 mt-0.5">
-                    {isEn ? "Forming Groups" : "籌組中工作小組"}
+                    {isEn ? "Working Groups" : "專題工作小組"}
                   </div>
                 </div>
               </div>

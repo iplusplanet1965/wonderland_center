@@ -93,8 +93,8 @@ export function IssuesOverviewClient({ issues }: { issues: HeroIssueItem[] }) {
                 </span>
                 <span className="tabular-nums-strict text-xs font-semibold text-[var(--color-ink-muted)]">
                   {isEn
-                    ? `Threat intake open · ${issue.stats.activeTasks} tasks open (applications in review)`
-                    : `情資收件驗證中 · 開放任務 ${issue.stats.activeTasks} 項（核准申請中）`}
+                    ? `Open Intake · ${issue.stats.activeTasks} missions open for application`
+                    : `開放情資通報 · ${issue.stats.activeTasks} 項任務接受申請中`}
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-[var(--color-trust-navy)]">
@@ -146,8 +146,8 @@ export function AiSecurityHubClient() {
           </span>
           <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-teal-200 tabular-nums-strict">
             {isEn
-              ? "Founding Pilot Open · 18 Tasks Recruiting (Applications in Review)"
-              : "創始試點收件中 · 開放 18 項任務（義工核准申請中）"}
+              ? "Open Threat Intake · Volunteer & NGO Applications Open"
+              : "開放防詐通報 · 歡迎義工與公益團體申請加入"}
           </span>
         </div>
 
@@ -307,8 +307,8 @@ export function IssueDetailClient({ issue }: { issue: HeroIssueItem }) {
       date: "2026-Q4",
       title: "開放共筆指引與遠端義工微任務上線",
       titleEn: "Open Playbooks & Remote Micro-Tasks Live",
-      description: `正籌組 ${issue.stats.workingGroups} 個工作小組並開放 ${issue.stats.activeTasks} 項任務受理義工報名與核准申請中。`,
-      descriptionEn: `Forming ${issue.stats.workingGroups} working groups with ${issue.stats.activeTasks} volunteer missions open for application review.`,
+      description: `開放 ${issue.stats.workingGroups} 個專題工作小組與 ${issue.stats.activeTasks} 項遠端義工微任務，歡迎理念相同的夥伴申請加入。`,
+      descriptionEn: `Opening ${issue.stats.workingGroups} thematic working groups and ${issue.stats.activeTasks} remote volunteer missions—welcoming mission-aligned contributors to apply.`,
       status: "active",
     },
     {

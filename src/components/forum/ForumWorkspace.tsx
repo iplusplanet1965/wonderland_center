@@ -65,52 +65,57 @@ const VERIFIED_CONTRIBUTORS = [
   {
     name: "AI 防詐情資實驗室",
     nameEn: "AI Fraud Intel Lab",
-    org: "水月道場籌備工作小組（招募中）",
-    orgEn: "Haven of Hope Founding Track (Recruiting)",
-    status: "接受申請中",
-    statusEn: "Applications Open",
+    org: "深偽辨識、話術拆解與雙受眾警示",
+    orgEn: "Deepfake checks, scam scripts & dual alerts",
+    status: "開放申請",
+    statusEn: "Open",
   },
   {
     name: "NGO 數位隱私義診團",
     nameEn: "NGO Digital Privacy Clinic",
-    org: "水月道場籌備工作小組（招募中）",
-    orgEn: "Haven of Hope Founding Track (Recruiting)",
-    status: "邀請締盟中",
-    statusEn: "Inviting Partners",
+    org: "DMARC 防偽、表單去識別與權限健檢",
+    orgEn: "DMARC, intake redaction & access clinics",
+    status: "開放申請",
+    statusEn: "Open",
   },
   {
     name: "高齡社區防詐教案組",
     nameEn: "Senior Safety Curriculum Group",
-    org: "社區據點邀請與義工審核中",
-    orgEn: "Inviting Hubs & Reviewing Volunteers",
-    status: "核准申請中",
-    statusEn: "In Review",
+    org: "大字體折頁、家庭通關密語與多語音檔",
+    orgEn: "Large-print kits, safe-word cards & audio",
+    status: "開放申請",
+    statusEn: "Open",
   },
   {
     name: "跨國公民科技共筆組",
     nameEn: "Cross-Border Civic Tech Track",
-    org: "開放國際志工與團體申請",
-    orgEn: "Open to Global Volunteers & NGOs",
-    status: "接受申請中",
-    statusEn: "Applications Open",
+    org: "多語開源共筆與標準情資格式協作",
+    orgEn: "Multilingual playbooks & open schemas",
+    status: "開放申請",
+    statusEn: "Open",
   },
 ];
 
 export function ForumPageHeader() {
   const { isEn } = useLocale();
   return (
-    <div className="border-b border-[var(--color-border-subtle)] pb-5 space-y-1.5">
+    <div className="border-b border-[var(--color-border-subtle)] pb-5 space-y-2.5">
       <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-eco-teal-deep)]">
         Alliance Discussion & Threat Intelligence Forum
       </span>
       <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
         {isEn ? "Alliance Discussion Plaza" : "聯盟論壇討論廣場"}
       </h1>
-      <p className="text-sm text-[var(--color-ink-secondary)]">
+      <p className="text-sm text-[var(--color-ink-secondary)] max-w-3xl">
         {isEn
-          ? "Connecting security researchers, frontline NGOs, and global volunteers for de-identified scam analysis, playbook co-editing, and community polls."
-          : "串聯資安專家、社福前線與跨國志工，以去識別化原則進行防詐拆解、文件共筆與政策表決。"}
+          ? "A structured three-column hub for de-identified scam breakdowns, policy polls, and open playbook co-editing. We welcome mission-aligned volunteers and NGOs—applications open."
+          : "採三欄式看板架構，聚焦去識別化防詐拆解、議題投票與指南共筆。我們歡迎理念相同的義工與公益團體加入，接受申請中。"}
       </p>
+      <div className="rounded-xl bg-[var(--color-trust-navy-soft)] border border-[var(--color-trust-navy)]/15 px-4 py-2.5 text-xs text-[var(--color-trust-navy)] leading-relaxed max-w-4xl">
+        {isEn
+          ? "Multi-Channel Community Onboarding: Official communities are rolling out across Facebook, Instagram, YouTube, and X (x.com). Joining a community or signing up online submits your Alliance account application—once approved, you unlock full Forum posting, voting, and Working Group access."
+          : "多管道社群導流與帳號機制：聯盟將於 Facebook、Instagram、YouTube 與 X（x.com）陸續推出公開社群；加入社群或線上報名時即可同步申請聯盟帳號，經審核通過後正式加入論壇發文、共筆與工作小組協作。"}
+      </div>
     </div>
   );
 }
@@ -419,13 +424,13 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
           <div className="flex items-center gap-2">
             <Award className="w-5 h-5 text-[var(--color-eco-teal-deep)]" />
             <h2 className="text-sm font-extrabold text-[var(--color-trust-navy)]">
-              {isEn ? "Founding Tracks (Applications Open)" : "創始籌組軌道（邀請與審核中）"}
+              {isEn ? "Working Group Tracks" : "專題工作小組軌道"}
             </h2>
           </div>
           <p className="text-[11px] text-[var(--color-ink-muted)] leading-relaxed">
             {isEn
-              ? "Verified contributor leaderboard activates once founding NGOs complete MOU onboarding and volunteer applications are approved."
-              : "目前處於創始籌組期，待受邀公益團體完成締盟與義工核准後，正式公開累計聲譽值（REP）貢獻榜。"}
+              ? "Welcome mission-aligned volunteers and NGOs—apply via our site or Facebook, Instagram, YouTube & X communities."
+              : "歡迎認同理念的義工與公益團體申請加入，亦可透過 Facebook、IG、YouTube 與 X 社群同步申請論壇帳號。"}
           </p>
           <ul className="space-y-3">
             {VERIFIED_CONTRIBUTORS.map((c, idx) => (

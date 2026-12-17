@@ -19,20 +19,20 @@ export function AllianceFooter() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
             <h2 className="text-sm font-bold uppercase tracking-wider text-teal-300">
               {isEn
-                ? "Founding Platforms & Open Coalition Tracks (Inviting Partners)"
-                : "聯盟發起方與締盟邀請網絡（正在邀請與接受申請中）"}
+                ? "Alliance Partners & Open Coalition Tracks"
+                : "聯盟夥伴與開放合作領域"}
             </h2>
             <a
               href="mailto:contact@wonderland.ngo?subject=NGO%20Alliance%20Partnership%20Inquiry"
               className="text-xs font-medium text-slate-300 hover:text-white underline underline-offset-4"
             >
-              {isEn ? "Apply to become an NGO Alliance Partner →" : "申請成為 NGO 聯盟締盟夥伴 →"}
+              {isEn ? "Apply to become an NGO Partner →" : "申請加入成為公益夥伴 →"}
             </a>
           </div>
           <p className="text-xs text-slate-400 mb-5 leading-relaxed">
             {isEn
-              ? "Transparency notice: Beyond founding platform Haven of Hope and tech supporter wonderland.expert, all external NGO coalition tracks below are currently in founding invitation and open application review—no external NGOs are claimed as formally signed partners yet."
-              : "誠實揭露：除發起與營運平台「水月道場・希望之園」與技術支持夥伴「wonderland.expert」已就位外，其餘公益領域夥伴目前均處於創始邀請締盟與接受申請階段，尚未完成正式簽約掛名。"}
+              ? "We welcome mission-aligned NGOs, community hubs, and volunteers who share our vision for AI safety and digital privacy—applications open. Official communities are also launching across Facebook, Instagram, YouTube, and X (x.com) with unified forum account onboarding."
+              : "我們歡迎認同 AI 防詐與數位隱私理念的公益團體與義工夥伴一起加入，接受申請中。聯盟亦將陸續於 Facebook、Instagram、YouTube 與 X（x.com）推出公開社群，同步提供論壇帳號申請與審核加入機制。"}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {ALLIANCE_PARTNERS.map((partner) => (

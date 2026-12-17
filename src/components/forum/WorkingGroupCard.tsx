@@ -20,7 +20,7 @@ export function WorkingGroupCard({ group }: { group: WorkingGroupSummary }) {
             {isEn ? group.focusAreaEn : group.focusArea}
           </span>
           <span className="rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-2.5 py-0.5 text-[11px] font-bold">
-            {isEn ? "Recruiting · In Review" : "籌組招募・審核中"}
+            {isEn ? "Open to Join" : "歡迎申請加入"}
           </span>
         </div>
 
@@ -38,8 +38,8 @@ export function WorkingGroupCard({ group }: { group: WorkingGroupSummary }) {
             <Users className="w-3.5 h-3.5 text-[var(--color-eco-teal)]" />
             <span>
               {isEn
-                ? `Enrollment in Review · ${group.openTasks} open tasks`
-                : `報名核准申請中 · ${group.openTasks} 項開放任務`}
+                ? `Applications Open · ${group.openTasks} missions`
+                : `接受申請中 · ${group.openTasks} 項任務`}
             </span>
           </span>
           <span className="inline-flex items-center gap-1">
@@ -62,12 +62,12 @@ export function WorkingGroupCard({ group }: { group: WorkingGroupSummary }) {
               <CheckCircle2 className="w-4 h-4" />
               <span>
                 {isEn
-                  ? "Application Submitted (Pending Approval)"
-                  : "已送出加入申請（核准審核中）"}
+                  ? "Application Received — Review in Progress"
+                  : "已送出申請，審核通過後正式加入"}
               </span>
             </>
           ) : (
-            <span>{isEn ? "Apply to Join Working Group" : "申請加入本專題工作小組"}</span>
+            <span>{isEn ? "Apply to Join Group" : "申請加入本工作小組"}</span>
           )}
         </button>
       </div>

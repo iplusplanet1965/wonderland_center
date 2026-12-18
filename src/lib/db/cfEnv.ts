@@ -15,6 +15,7 @@ export interface CloudflareWorkerEnv {
   EMAIL?: { send(message: unknown): Promise<unknown> };
   NOTIFY_FROM?: string;
   NOTIFY_TO?: string;
+  ADMIN_API_TOKEN?: string;
 }
 
 /**

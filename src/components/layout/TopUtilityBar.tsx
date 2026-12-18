@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   AlertTriangle,
   Coins,
   Globe,
   LogIn,
   Search,
+  Type,
   UserCheck,
   X,
 } from "lucide-react";
@@ -62,9 +64,22 @@ const QUICK_ROUTES = [
 
 export function TopUtilityBar() {
   const { isEn, toggleLocale } = useLocale();
+  const pathname = usePathname();
+  const isHomeDark = pathname === "/";
   const [signedIn, setSignedIn] = useState(true);
+  const [seniorMode, setSeniorMode] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+
+  function toggleSeniorMode() {
+    setSeniorMode((prev) => {
+      const next = !prev;
+      if (typeof document !== "undefined") {
+        document.documentElement.classList.toggle("senior-mode", next);
+      }
+      return next;
+    });
+  }
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -112,7 +127,13 @@ export function TopUtilityBar() {
 
   return (
     <>
-      <div className="bg-[var(--color-trust-navy-deep)] text-white text-xs border-b border-white/10">
+      <div
+        className={`text-white text-xs border-b ${
+          isHomeDark
+            ? "bg-[#07111C] border-[#C8B182]/20"
+            : "bg-[var(--color-trust-navy-deep)] border-white/10"
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[36px] py-1.5 flex items-center justify-between gap-3">
           {/* Left: Breaking Focus Ticker */}
           <Link
@@ -130,8 +151,23 @@ export function TopUtilityBar() {
             </span>
           </Link>
 
-          {/* Right: Search, Locale, Points Preview, Auth */}
+          {/* Right: Search, Senior Mode, Locale, Points Preview, Auth */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={toggleSeniorMode}
+              aria-pressed={seniorMode}
+              className={`hidden md:inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 border transition-colors cursor-pointer ${
+                seniorMode
+                  ? "bg-[#C8B182]/25 border-[#F5E9C8] text-[#F5E9C8] font-semibold"
+                  : "border-[#C8B182]/35 text-[#F5E9C8]/90 hover:bg-white/10"
+              }`}
+              title={isEn ? "Toggle 118% large readable text" : "切換 118% 長者友善大字模式"}
+            >
+              <Type className="w-3 h-3" aria-hidden="true" />
+              <span>{isEn ? (seniorMode ? "Large Text On" : "Large Text") : seniorMode ? "大字已開" : "長者大字"}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setSearchOpen(true)}

@@ -29,6 +29,97 @@ html {
   font-size: 16px;
 }
 
+html.senior-mode {
+  font-size: 118%;
+}
+
+.font-serif-tc {
+  font-family: var(--font-serif-tc);
+}
+
+/* Water-Moon Hero Atmospheric Background */
+.wm-hero-bg {
+  background:
+    radial-gradient(circle at 46% 14%, rgba(245, 233, 200, 0.13) 0%, rgba(200, 177, 130, 0.04) 24%, transparent 55%),
+    linear-gradient(180deg, #07131f 0%, #0a1929 60%, #0e3138 88%, #103a40 100%);
+}
+
+.wm-glass-panel {
+  background: rgba(16, 36, 56, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(200, 177, 130, 0.24);
+}
+
+/* Marquee Animation for Dual-Track Avatar Wall */
+.wm-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.7rem;
+  will-change: transform;
+}
+
+.wm-marquee-left {
+  animation: wmScrollLeft 48s linear infinite;
+}
+
+.wm-marquee-right {
+  animation: wmScrollRight 54s linear infinite;
+}
+
+.wm-marquee-left-slow {
+  animation: wmScrollLeft 60s linear infinite;
+}
+
+.wm-marquee-container:hover .wm-marquee-track,
+.wm-marquee-container.is-paused .wm-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes wmScrollLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes wmScrollRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-marquee-track {
+    animation: none !important;
+  }
+}
+
+.wm-marquee-mask {
+  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+}
+
+.wm-slide-fade {
+  animation: wmSlideFadeIn 0.35s ease;
+}
+
+@keyframes wmSlideFadeIn {
+  from {
+    opacity: 0.25;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 body {
   margin: 0;
   background-color: var(--color-surface-canvas);

@@ -41,5 +41,19 @@
 
   /* Font Stacks */
   --font-sans-tc: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  --font-serif-tc: "Noto Serif TC", Georgia, "Times New Roman", serif;
   --font-numeric: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Water-Moon Dark Sanctuary Palette (Homepage Theme — WCAG 2.1 AA) */
+  --wm-navy-deep: #0a1929;
+  --wm-navy-card: #0f2438;
+  --wm-navy-light: #102438;
+  --wm-jade-dark: #103a40;
+  --wm-jade-light: #19535b;
+  --wm-gold: #c8b182;
+  --wm-gold-light: #f5e9c8;
+  --wm-moon-white: #f5f2eb;
+  --wm-cta-orange: #d97736;
+  --wm-cta-orange-hover: #bf6425;
+  --wm-alert-red: #dc2626;
 }

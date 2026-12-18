@@ -10,3 +10,7 @@ next-env.d.ts
 .cloudflare/
 .wrangler/
 *.tsbuildinfo
+
+# Local handoff archive
+_handoff/
+

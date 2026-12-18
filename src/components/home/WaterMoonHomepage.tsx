@@ -85,7 +85,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [toolkitOpen, setToolkitOpen] = useState(false);
   const [toolkitChecked, setToolkitChecked] = useState<number[]>([]);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ zh: string; en: string } | null>(null);
 
   const galleryRef = useRef<HTMLElement | null>(null);
 
@@ -119,10 +119,10 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
     });
   }, [templates, activeMode, activeIssue, searchQuery]);
 
-  function showToast(msg: string) {
-    setToastMsg(msg);
+  function showToast(msg: { zh: string; en: string }) {
+    setToast(msg);
     window.setTimeout(() => {
-      setToastMsg((curr) => (curr === msg ? null : curr));
+      setToast((curr) => (curr === msg ? null : curr));
     }, 4500);
   }
 
@@ -148,11 +148,10 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
     );
     setMyClaims((prev) => [claim, ...prev]);
     const enTitle = updatedTemplate.extra_metadata?.i18n?.en?.title;
-    showToast(
-      isEn
-        ? `Claimed "${enTitle ?? updatedTemplate.title}"! Track it anytime in My Claims.`
-        : `已送出「${updatedTemplate.title}」認領申請！可隨時於「我的已認領」檢視。`
-    );
+    showToast({
+      en: `Claimed "${enTitle ?? updatedTemplate.title}"! Track it anytime in My Claims.`,
+      zh: `已送出「${updatedTemplate.title}」認領申請！可隨時於「我的已認領」檢視。`,
+    });
   }
 
   function toggleToolkitItem(idx: number) {
@@ -875,13 +874,13 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
       )}
 
       {/* Toast Notification */}
-      {toastMsg && (
+      {toast && (
         <div
           role="status"
           className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl bg-[#103A40] border border-[#C8B182]/60 text-[#F5F2EB] px-4 py-3 shadow-2xl flex items-start gap-2.5 text-xs sm:text-sm"
         >
           <CheckCircle2 className="w-4 h-4 text-[#F5E9C8] shrink-0 mt-0.5" />
-          <span>{toastMsg}</span>
+          <span>{isEn ? toast.en : toast.zh}</span>
         </div>
       )}
     </div>

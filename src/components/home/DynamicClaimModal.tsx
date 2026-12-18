@@ -27,7 +27,7 @@ export function DynamicClaimModal({
   const [actorType, setActorType] = useState<ActorType>("individual_volunteer");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [piiHits, setPiiHits] = useState<string[]>([]);
+  const [piiHits, setPiiHits] = useState<{ zh: string; en: string }[]>([]);
 
   useEffect(() => {
     if (!template) return;
@@ -60,19 +60,19 @@ export function DynamicClaimModal({
     setValues((prev) => {
       const updated = { ...prev, [field.key]: nextVal };
       // Check non-sensitive text/textarea fields for accidental PII
-      const found: string[] = [];
+      const foundMap = new Map<string, { zh: string; en: string }>();
       for (const f of template!.claim_form_fields) {
         if ((f.type === "text" || f.type === "textarea") && !f.pii_sensitive) {
           const txt = String(updated[f.key] ?? "");
           if (txt.trim()) {
-            const scan = sanitizePiiText(txt, isEn ? "en" : "zh-TW");
+            const scan = sanitizePiiText(txt, "zh-TW");
             for (const fnd of scan.findings) {
-              found.push(isEn ? fnd.labelEn : fnd.label);
+              foundMap.set(fnd.category, { zh: fnd.label, en: fnd.labelEn });
             }
           }
         }
       }
-      setPiiHits(Array.from(new Set(found)));
+      setPiiHits(Array.from(foundMap.values()));
       return updated;
     });
   }
@@ -96,6 +96,7 @@ export function DynamicClaimModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           actor_type: actorType,
+          locale: isEn ? "en" : "zh-TW",
           claim_payload: values,
         }),
       });
@@ -362,8 +363,8 @@ export function DynamicClaimModal({
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-red-300" />
                 <span>
                   {isEn
-                    ? `Potential PII detected in public field (${piiHits.join(", ")}). It will be automatically masked before storage.`
-                    : `公開欄位偵測到疑似個資（${piiHits.join("、")}），送出時系統將自動遮罩保護。`}
+                    ? `Potential PII detected in public field (${piiHits.map((h) => h.en).join(", ")}). It will be automatically masked before storage.`
+                    : `公開欄位偵測到疑似個資（${piiHits.map((h) => h.zh).join("、")}），送出時系統將自動遮罩保護。`}
                 </span>
               </div>
             )}

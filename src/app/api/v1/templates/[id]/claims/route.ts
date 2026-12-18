@@ -25,6 +25,7 @@ export async function POST(
     actorDisplayName:
       typeof body.actor_display_name === "string" ? body.actor_display_name : undefined,
     orgName: typeof body.org_name === "string" ? body.org_name : undefined,
+    locale: body.locale === "en" ? "en" : "zh-TW",
     claimPayload,
   });
 

@@ -327,6 +327,7 @@ export interface CreateClaimInput {
   actorType?: ActorType;
   actorDisplayName?: string;
   orgName?: string;
+  locale?: "zh-TW" | "en";
   claimPayload: Record<string, unknown>;
 }
 
@@ -347,7 +348,11 @@ export async function createTemplateClaim(input: CreateClaimInput): Promise<{
     return { ok: false, statusCode: 409, error: "Template is not currently open for claims" };
   }
 
-  const validation = validateDynamicPayload(template.claim_form_fields, input.claimPayload);
+  const validation = validateDynamicPayload(
+    template.claim_form_fields,
+    input.claimPayload,
+    input.locale ?? "zh-TW"
+  );
   if (!validation.ok) {
     return {
       ok: false,

@@ -311,7 +311,8 @@ export interface DynamicPayloadResult {
  */
 export function validateDynamicPayload(
   fields: DynamicFieldDefinition[],
-  rawPayload: unknown
+  rawPayload: unknown,
+  locale: "zh-TW" | "en" = "zh-TW"
 ): DynamicPayloadResult {
   const errors: string[] = [];
   const sanitizedPayload: Record<string, unknown> = {};
@@ -320,13 +321,14 @@ export function validateDynamicPayload(
   if (!isPlainObject(rawPayload)) {
     return {
       ok: false,
-      errors: ["Payload must be a JSON object"],
+      errors: [locale === "en" ? "Payload must be a JSON object" : "提交格式必須為 JSON 物件"],
       sanitizedPayload: {},
       piiRedactedCount: 0,
     };
   }
 
   for (const field of fields) {
+    const fieldLabel = locale === "en" && field.label_en ? field.label_en : field.label;
     const val = rawPayload[field.key];
     const isEmpty =
       val === undefined ||
@@ -337,11 +339,19 @@ export function validateDynamicPayload(
     if (field.required) {
       if (field.type === "checkbox") {
         if (val !== true) {
-          errors.push(`Field "${field.label}" (${field.key}) must be checked`);
+          errors.push(
+            locale === "en"
+              ? `Field "${fieldLabel}" must be checked`
+              : `請勾選必填項目「${fieldLabel}」`
+          );
           continue;
         }
       } else if (isEmpty) {
-        errors.push(`Field "${field.label}" (${field.key}) is required`);
+        errors.push(
+          locale === "en"
+            ? `Field "${fieldLabel}" is required`
+            : `請填寫必填欄位「${fieldLabel}」`
+        );
         continue;
       }
     }
@@ -360,19 +370,23 @@ export function validateDynamicPayload(
         const trimmed = val.trim();
         if (field.validation?.min_length && trimmed.length < field.validation.min_length) {
           errors.push(
-            `Field "${field.label}" requires at least ${field.validation.min_length} characters`
+            locale === "en"
+              ? `Field "${fieldLabel}" requires at least ${field.validation.min_length} characters`
+              : `欄位「${fieldLabel}」至少需填寫 ${field.validation.min_length} 字`
           );
         }
         if (field.validation?.max_length && trimmed.length > field.validation.max_length) {
           errors.push(
-            `Field "${field.label}" exceeds max length of ${field.validation.max_length}`
+            locale === "en"
+              ? `Field "${fieldLabel}" exceeds max length of ${field.validation.max_length}`
+              : `欄位「${fieldLabel}」超過上限 ${field.validation.max_length} 字`
           );
         }
         if (field.pii_sensitive) {
           // Retain privately for coordinator notification; excluded from public responses
           sanitizedPayload[field.key] = trimmed;
         } else {
-          const pii = sanitizePiiText(trimmed);
+          const pii = sanitizePiiText(trimmed, locale);
           piiRedactedCount += pii.totalMatches;
           sanitizedPayload[field.key] = pii.sanitizedText;
         }
@@ -404,7 +418,11 @@ export function validateDynamicPayload(
         const allowed = new Set(field.options?.map((o) => o.value) ?? []);
         const cleaned = val.filter((v): v is string => typeof v === "string" && (allowed.size === 0 || allowed.has(v)));
         if (field.required && cleaned.length === 0) {
-          errors.push(`Field "${field.label}" requires at least one valid selection`);
+          errors.push(
+            locale === "en"
+              ? `Field "${fieldLabel}" requires at least one valid selection`
+              : `欄位「${fieldLabel}」請至少選擇一項`
+          );
         } else {
           sanitizedPayload[field.key] = cleaned;
         }
@@ -431,7 +449,11 @@ export function validateDynamicPayload(
             sanitizedPayload[field.key] = str;
           }
         } catch {
-          errors.push(`Field "${field.label}" must be a valid URL`);
+          errors.push(
+            locale === "en"
+              ? `Field "${fieldLabel}" must be a valid URL`
+              : `欄位「${fieldLabel}」必須為有效的網址`
+          );
         }
         break;
       }
@@ -454,7 +476,11 @@ export function validateDynamicPayload(
           const maxMb = field.validation?.max_file_mb ?? 20;
           const sizeBytes = typeof val.size_bytes === "number" ? val.size_bytes : 0;
           if (sizeBytes > maxMb * 1024 * 1024) {
-            errors.push(`Field "${field.label}" exceeds ${maxMb}MB limit`);
+            errors.push(
+              locale === "en"
+                ? `Field "${fieldLabel}" exceeds ${maxMb}MB limit`
+                : `欄位「${fieldLabel}」超過 ${maxMb}MB 檔案上限`
+            );
           } else {
             sanitizedPayload[field.key] = {
               name: val.name.slice(0, 180),
@@ -463,7 +489,11 @@ export function validateDynamicPayload(
             };
           }
         } else {
-          errors.push(`Field "${field.label}" must provide a valid file reference`);
+          errors.push(
+            locale === "en"
+              ? `Field "${fieldLabel}" must provide a valid file reference`
+              : `欄位「${fieldLabel}」請提供有效的檔案`
+          );
         }
         break;
       }

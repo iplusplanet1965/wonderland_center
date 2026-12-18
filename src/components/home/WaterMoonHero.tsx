@@ -104,7 +104,7 @@ export function WaterMoonHero({
   const [activeIdx, setActiveIdx] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isMarqueePaused, setIsMarqueePaused] = useState(false);
-  const [spotlightText, setSpotlightText] = useState<string | null>(null);
+  const [selectedActor, setSelectedActor] = useState<MosaicActor | null>(null);
   const touchStartX = useRef<number | null>(null);
 
   const total = issues.length;
@@ -135,13 +135,17 @@ export function WaterMoonHero({
   function handleSelectActor(actor: MosaicActor) {
     const idx = issues.findIndex((i) => i.slug === actor.issue);
     if (idx >= 0) setActiveIdx(idx);
-    setSpotlightText(
-      isEn
-        ? `${actor.nameEn} · ${actor.roleEn} (${actor.regionEn}) — filtered templates below`
-        : `${actor.name}・${actor.role}（${actor.region}）— 已同步切換主題並篩選下方模板`
-    );
+    setSelectedActor(actor);
     onFilterByIssue(actor.issue);
   }
+
+  const spotlightReadout = selectedActor
+    ? isEn
+      ? `${selectedActor.nameEn} · ${selectedActor.roleEn} (${selectedActor.regionEn}) — filtered templates below`
+      : `${selectedActor.name}・${selectedActor.role}（${selectedActor.region}）— 已同步切換主題並篩選下方模板`
+    : isEn
+      ? "Welcoming mission-aligned volunteers & NGOs (applications open). Click any tile to filter templates."
+      : "歡迎理念相同的義工與公益團體加入（接受申請中）；點擊任一角色可同步切換主題並篩選模板";
 
   return (
     <section
@@ -400,10 +404,7 @@ export function WaterMoonHero({
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />
                 <span className="text-[#F5F2EB]/90 truncate">
-                  {spotlightText ??
-                    (isEn
-                      ? "Welcoming mission-aligned volunteers & NGOs (applications open). Click any tile to filter templates."
-                      : "歡迎理念相同的義工與公益團體加入（接受申請中）；點擊任一角色可同步切換主題並篩選模板")}
+                  {spotlightReadout}
                 </span>
               </div>
             </div>

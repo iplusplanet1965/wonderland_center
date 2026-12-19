@@ -1,88 +1,105 @@
-# wonderland.ngo（水月道場・希望之園 / Haven of Hope）全站架構與雙軌生態 Briefing
+# wonderland.ngo（水月道場・希望之園 / Haven of Hope）v2.5 全站架構、治理閉環與雙軌生態 Briefing
 
-> **定位一句話**：以國際公民社會標準（對標 CIVICUS、InterAction、Access Now）打造的 **AI 資訊安全與防詐 NGO 聯盟平台**——把「一般民眾自保」、「NGO 組織防禦」、「聯盟論壇與社群協作」、「跨國遠端義工」與「不可竄改雙邊公益點數」整合成一個隱私優先、繁中／英文雙語運作的開放基礎設施。  
-> **開放參與**：我們歡迎理念相同的公益團體與義工夥伴加入，接受申請中。  
+> **定位一句話**：以國際公民社會標準（對標 CIVICUS、InterAction、Access Now）打造的 **AI 資訊安全與防詐 NGO 聯盟平台**——結合全新「**水月道場・希望之園**」深色沉靜視覺、12 套可認領任務模板、雙 OAuth 會員治理、信用加權議題提案、D1 論壇持久化與不可竄改雙邊點數帳本。  
+> **開放參與**：我們歡迎理念相同的公益團體與義工夥伴加入，接受申請中（不虛報或強調初期人數，聚焦理念與協作架構）。  
 > **正式網址**：`https://wonderland.ngo`（英文直達：`https://wonderland.ngo/?lang=en`）  
-> **商業科技夥伴雙軌**：`https://wonderland.expert`
+> **商業科技夥伴雙軌**：`https://wonderland.expert`  
+> **版本更新日期**：`2026-12-19`（v2.5 完整生產環境閉環版）
 
 ---
 
 ## 1. 為什麼需要 wonderland.ngo？（核心痛點與解方）
 
-1. **生成式 AI 讓詐騙工業化**：語音克隆（5–10 秒公開聲音就能偽冒親友急難借錢）、Deepfake 深偽視訊、假冒公益組織緊急勸募的釣魚信激增，傳統單向宣導海報已跟不上手法演進速度。
-2. **中小型 NGO 缺乏資安與個資防護資源**：社福、人權與長照團體常在志工交接、外部表單或使用公有 AI 摘要會議紀錄時，面臨案主個資外洩或遭冒名募款的危機。
-3. **跨領域熱心人才缺乏「30 分鐘可投入」的微任務入口與透明激勵**：工程師、律師、設計師、翻譯想幫忙，卻沒有低摩擦的協作管道，也沒有可稽核的公益貢獻紀錄。
+1. **生成式 AI 讓詐騙工業化**：語音克隆（5–10 秒公開聲音就能偽冒親友急難借錢）、Deepfake 深偽視訊、假冒公益組織緊急勸募釣魚信激增，傳統單向宣導海報已跟不上手法演進速度。
+2. **中小型 NGO 缺乏資安與個資防護資源**：社福、人權與長照團體常在志工交接、外部表單或使用公有 AI 摘要會議紀錄時，面臨案主個資外洩或遭冒名募款風險。
+3. **跨領域熱心人才缺乏低摩擦的微任務入口與可稽核激勵**：工程師、律師、設計師、翻譯想貢獻，卻缺乏 30 分鐘即可啟動的任務模板與透明貢獻紀錄。
 
-**wonderland.ngo 的解方**：「**情報共享 → 雙受眾工具 → 微任務行動 → 複式點數正循環**」四合一平台。
+**wonderland.ngo 的解方**：「**水月入口 → 雙 OAuth 身分 → 12 模板認領 → 信用加權治理 → 複式帳本結算**」五段式正循環。
 
 ---
 
-## 2. 雙軌共生架構：wonderland.ngo × wonderland.expert
+## 2. 品牌視覺升級：Scheme A 雙語識別 × 水月道場首頁
 
-本生態刻意將「公益倡議核心」與「商業隱私科技產品」拆為雙網域、雙軌協作（兩者共用理念、嚴格分帳與合規隔離）：
+### 2.1 Scheme A 統一雙語 Logo（Header & Footer 一致，移除 Header 網域字串）
+- **圖標**：深海軍藍圓角方塊（`#0D3B56`）+ 翡翠綠角飾（`#0F9D8A`）+ 白色粗體 `HH`（Haven of Hope）。
+- **中文識別**：`水月道場・希望之園`／副標 `以幻修真・以界為度・以人為本`
+- **英文識別**：`Haven of Hope`／副標 `Grounded in Truth · People First`
+- **排版紀律**：Header 專注品牌與行動，不再顯示 `wonderland.ngo` 網域字串（網域統一保留於 Footer 版權宣告）。
+
+### 2.2 全新深色「水月道場」首頁架構（`color-scheme: dark`）
+- ** atmospheric 背景**：深海夜空漸層（`#07131F → #0A1929 → #103A40`），搭配金琥珀（`#C8B182`）與玉綠（`#0F9D8A`）視覺層次，支援中英文即時切換（`EN` 模式實測 Zero-CJK 零中文殘留）與桌面 `1280px` / 手機 `375px` 零水平溢位（`overflow-x: clip`）。
+- **雙欄 Hero 焦點區**：
+  - **左側**：5 大焦點議題輪播（`01 / 05` 單行不孤字斷行），第 1 順位鎖定「**AI 資訊安全與 AI 詐騙防禦行動**」，其餘涵蓋`數位隱私與資料主權`、`高齡防詐守護`、`假訊息查核與媒體識讀`、`跨國公民科技與開放協作`。
+  - **右側（升級版純圖片動態牆）**：4 排「圓形義工頭像（`v01.jpg`–`v12.jpg`）× 圓角方形 NGO 識別徽章」交錯雙軌跑馬燈，搭配漸層遮罩；滑鼠懸停顯示單行即時狀態，點擊彈出**浮動微名片 Popover**（顯示角色、參與方式與一鍵篩選對應議題模板）。
+- **12 套可認領任務模板牆（4 大參與模式 × 視覺差異化標籤）**：
+  - `microtask`（30 分鐘遠端微任務）、`ngo`（NGO 團體共創／健檢支持）、`forum`（論壇深度拆解／懸賞）、`group`（常設專題工作小組）。
+  - 模板與議題由 Cloudflare D1 `issue_tracks`（5 軌）與 `task_templates`（12 筆）動態驅動（`GET /api/v1/homepage`）。
+
+---
+
+## 3. 雙軌共生架構：wonderland.ngo × wonderland.expert
 
 | 維度 | **wonderland.ngo（公益聯盟前台）** | **wonderland.expert（隱私科技商城）** |
 | --- | --- | --- |
 | **角色定位** | 水月道場・希望之園（Haven of Hope）國際 NGO 聯盟平台 | 隱私安全科技商業商城與技術支持夥伴 |
-| **核心內容** | AI 防詐情資庫、雙受眾急救包、聯盟論壇與工作小組、遠端義工任務牆、雙邊點數複式帳本 | 承接 10 大隱私／數位守護產品線（`OrbiLocale`, `CipherCircle`, `VeilProof`, `HEShell`, `Encrymind`, `Slash123`, `Slash104`, `EternalMemory`, `AdvanceCare`, `SeniorTravel`） |
-| **技術與導流銜接** | `wonderland.ngo` 入口層保留全部 10 個舊產品路徑 HTTP `301` 永久導向 `wonderland.expert/<Product>/`，確保歷史連結零斷鏈；導覽與頁尾均設有跨軌入口 | 作為「隱私安全科技支持夥伴」，提供技術底層與公益生態資源，支撐聯盟點數雙邊兌換與長期永續營運 |
-| **合規與信任邊界** | 公益內容採 CC BY-SA 4.0 開放授權，通報強制去識別化，點數採鏈下複式記帳且絕不託管區塊鏈私鑰 | 獨立處理商業產品展示、結帳與企業服務交付，不與公益資料混用 |
+| **核心內容** | 水月首頁、12 任務模板牆、AI 防詐雙受眾急救包、D1 論壇與信用加權治理、複式點數帳本、秘書處 `/admin` 審核台 | 承接 10 大隱私／數位守護產品線（`OrbiLocale`, `CipherCircle`, `VeilProof`, `HEShell`, `Encrymind`, `Slash123`, `Slash104`, `EternalMemory`, `AdvanceCare`, `SeniorTravel`） |
+| **導流與邊界** | 保留歷史產品路徑 HTTP `301` 導向 `wonderland.expert`；公益內容採 `CC BY-SA 4.0`，點數採鏈下複式記帳且絕不託管區塊鏈私鑰 | 獨立處理商業產品展示、結帳與企業服務交付，與公益資料嚴格分帳與隔離 |
 
 ---
 
-## 3. 全站版面結構與資訊架構（Information Architecture）
+## 4. Phase 1 生產級閉環架構（2026-12-19 全面上線）
 
-### 3.1 雙層無障礙 Header（WCAG 2.1 AA）
-- **Top Utility Bar（36px，Trust Navy 深藍）**：
-  - 左側：即時「本期快訊」跑馬燈（直達 AI 語音克隆與深偽防詐急救包 v2.1）。
-  - 右側：`Ctrl+K` 全站快速搜尋彈窗、`繁中 / EN` 全站即時雙語切換（Cookie + LocalStorage + `?lang=en` SSR 零閃爍）、義工點數餘額快覽（`WonderPoints`）、帳戶狀態切換。
-- **Primary Sticky Navbar（72px，固定置頂）**：
-  - 5 大主選單 Mega Menu（懸停／鍵盤可展開，含焦點指引卡）：`焦點議題 (Issues)`、`聯盟論壇 (Forum)`、`義工招募 (Volunteer)`、`點數生態 (Points)`、`關於聯盟 (About)`。
-  - 右側雙高轉換 CTA：描邊警示紅「**通報可疑 AI 詐騙**（`/report-scam`）」＋實心行動珊瑚橘「**加入義工**（`/volunteer`）」。
+### 4.1 雙 OAuth 2.0 / OIDC 真實登入 + HS256 JWT HttpOnly Cookie
+- **完全隔離內部辦公雲授權**：前台會員登入僅要求最小權限（`openid email profile`），不儲存密碼、不要求採購 Google Workspace 或 M365 授權。
+- **Google OAuth（`External / In production`）**：已上線並綁定 `/privacy`（含 Google API **Limited Use** 聲明）與 `/terms`，Data access 驗證 **Not required**，任何外部 Gmail / Google 帳號皆可直接登入。
+- **Microsoft Entra ID OAuth（`common`）**：已於 `wonderlandngo.onmicrosoft.com` 建立 `wonderland-ngo-portal`，支援任何個人 Microsoft 帳戶與 NGO M365 組織帳號。
+- **安全性實作**：純 Web Crypto API 實作 PKCE S256、`state` + `nonce` 防偽 Cookie（10 分鐘效期）、`wonderland_member` **HS256 JWT HttpOnly Session Cookie**（`SameSite=Lax`、`Secure`、30 天效期），正式環境停用未授權 `POST` 登入（回傳 `405`），未簽章 raw cookie 一律拒收。
 
-### 3.2 首頁 7 大標準模組（由上至下，30 秒讀懂全局）
-1. **HeroIssueCarousel（核心焦點議題輪播）**：
-   - 資料驅動自 `src/config/hero-issues.json`，**Slide 1 鎖定「AI 資訊安全與 AI 詐騙防禦行動」**，右側搭配議題行動卡（開放情資通報、開放認領任務、專題工作小組）。
-   - Slide 2–5 涵蓋：`數位隱私與資料主權`、`高齡防詐守護`、`假訊息查核與媒體識讀`、`跨國公民科技與開放協作`。
-   - 支援底部 5 顆互動頁籤、左右切換、鍵盤方向鍵、滑鼠懸停暫停與手機滑動；日後切換「本期聚焦議題」只需調整 JSON 順序，無須改程式。
-2. **ImpactMetricsStrip（核心參與入口帶）**：4 欄入口卡聚焦四大開放機制——**公益團體夥伴（歡迎加入・開放申請）**、**跨領域義工（接受申請中）**、**AI 詐騙情資庫（匿名通報・PII 自動遮罩）**、**雙邊共用點數系統（D1 複式帳本）**。
-3. **AiFraudQuickStation（AI 防詐快篩與緊急通報站）**：3 欄分流卡——最新高風險警報、3 分鐘防詐自測與急救包、30 秒匿名提供可疑案例。
-4. **ForumGroupsPreview（聯盟論壇熱議 × 專題工作小組）**：左 7 欄顯示置頂討論、防詐拆解與點數懸賞；右 5 欄顯示 3 大專題工作小組與申請加入入口。
-5. **VolunteerPreviewWall（遠端微任務義工牆）**：3 欄任務卡標註線上／實體、預估工時、技能標籤、接受申請中狀態與完成可得點數。
-6. **PointsBridgeBanner（雙邊點數 3 步驟飛輪）**：公益貢獻 → 複式帳本驗證累點 → 生態兌換／專案投票與未來台美幣合規預留。
-7. **AllianceFooter（夥伴與開放合作領域）**：由發起平台 `水月道場・希望之園` 與技術支持夥伴 `wonderland.expert` 領銜，歡迎認同理念的公益團體申請成為夥伴，並串聯 Facebook、Instagram、YouTube 與 X 社群、個資去識別宣告與 CC BY-SA 4.0 年報。
+### 4.2 站內動態申請表單（清零 `mailto:`）+ Cloudflare Email Sending 通知管線
+- **全站移除所有 `mailto:` 動作連結**（僅於 Footer 保留純文字備用信箱 `contact@wonderland.ngo`）。
+- 統一改由動態表單引擎（D1 `form_definitions` + `intake_submissions`）驅動 3 大表單：`individual_join`（個人義工加入）、`ngo_onboarding`（NGO 整團進駐）、`issue_proposal`（新議題提案）。
+- 送出即產生唯一追蹤碼（`WL-2026-XXXX`），並透過 **Cloudflare Email Sending**（`env.EMAIL.send()`，寄件人 **`noreply@wonderland.ngo`**）自動寄送：
+  - **申請者**：中英雙語確認信（含追蹤碼、狀態與論壇／首頁連結）。
+  - **秘書處（`NOTIFY_TO`）**：進件通知信（HTML 全面跳脫、`pii_sensitive` 欄位強制遮罩不外洩原始個資）。
 
-### 3.3 全站 9 大核心頁面與互動亮點
-| 路由 | 核心價值與互動設計 |
+### 4.3 D1 論壇持久化與信用加權治理（`/forum`）
+- **D1 Additive Sidecar 持久化（Migration `004`）**：`forum_posts` / `forum_post_meta` / `forum_post_ext` / `forum_replies` / `forum_reply_meta`，SSR 動態直讀 D1，Worker 重啟零資料遺失。
+- **未登入唯讀、登入實名／組織綁定**：未登入發文或回覆回傳 `401`；登入後作者名稱、`org_name` 與 `verified` 徽章（僅認 `is_verified_ngo`）皆由後端 Session 強制綁定。
+- **信用加權新議題治理（動態讀取 `governance_config`）**：
+  - `min_credit_to_propose = 200`（發起新議題提案門檻）
+  - `min_credit_to_endorse = 50`（論壇連署門檻，每人每提案限 1 次）
+  - `promotion_weight_threshold = 1500`（達標後轉為 `ready_for_review` 待升格複核）
+- **多管道社群導流**：同步於 **Facebook、Instagram、YouTube、X（x.com）** 陸續推出公開社群，結合官網 OAuth 申請加入。
+
+### 4.4 完整數據閉環：12 模板認領 → 帳本結算 → `/admin` 三頁籤審核工作台
+- **端對端資料流**：
+  1. 會員 OAuth 登入 → 認領 12 任務模板 → 自動寫入 `task_claims`（綁定 `member_id`）並同步 **`member_issue_interests`**。
+  2. 提交成果交付（`/api/v1/claims/[claim_id]/submit`）。
+  3. 秘書處進入 **`/admin`（`noindex`、純記憶體 `ADMIN_API_TOKEN` 解鎖）** 三頁籤審核工作台：
+     - **Tab 1｜進件與 NGO 認證**：查閱 `intake_submissions`，核准 `ngo_onboarding` 時**自動授予 `is_verified_ngo = 1` 與 `ngo_initial_credit`（300 Credit，限一次）**並寄出結果信。
+     - **Tab 2｜12 模板認領與點數核發**：核准後以冪等鍵 `claim-approve:<id>` 寫入 **`points_ledger_entry`**（`NGO_CORE / CREDIT / VOLUNTEER_TASK_VERIFIED`），同步累加 **`members.effective_credit`**，顯示帳本憑證並直連 `/points#ledger`。退回時設為 `revision_requested`。
+     - **Tab 3｜議題提案升格**：查看加權進度條，一鍵將提案升格寫入 **`issue_tracks`**（`status = promoted`）並寄送結果通知給提案人。
+
+---
+
+## 5. 全站路由一覽（含法務與後台）
+
+| 路由 | 核心定位 |
 | --- | --- |
-| `/` | 7 大標準模組首頁，一眼掌握聯盟焦點與四大行動入口 |
-| `/issues` | 五大公民倡議總覽目錄 |
-| `/issues/ai-security-anti-fraud` | **雙受眾切換器（AudienceSwitcher）**：Tab 1「一般民眾自保專區」提供 6 題即時風險計分自測＋詐騙話術庫＋165「停、查、問」口訣；Tab 2「NGO／企業決策者專區」提供資安檢核進度條＋15 分鐘冒名勸募應變 SOP＋白皮書；底部自動聚合關聯論壇與任務 |
-| `/issues/[slug]` | 通用議題詳情模板（推動時間軸＋關聯討論與任務） |
-| `/forum` | **三欄式聯盟論壇**：左欄 4 大主題看板與 Verified 篩選、中欄 4 類結構化發文器（一般討論／詐騙通報／議題投票／共筆提案）與即時回覆、右欄專題工作小組軌道與去識別討論公約 |
-| `/forum/groups` | 專題工作小組（AI 詐騙拆解實驗室、NGO 隱私義診團、高齡防詐教案組、跨國公民科技共筆組），歡迎理念相同夥伴申請加入 |
-| `/volunteer` | **多維度即時篩選牆**（遠端／實體／混合 × 30 分鐘微任務／每週 2–4 小時／專案制 × 5 大專長）＋ **Volunteer Passport（義工護照）**，歡迎義工與公益團體申請加入 |
-| `/report-scam` | **匿名去識別 AI 詐騙通報站**：前後端雙層 `piiSanitizer` 即時偵測台灣身分證、手機、市話、銀行帳號與 Email，主動警示並支援「一鍵自動遮罩」，送出同步寫入 `+150 WP (PENDING)` 帳本分錄 |
-| `/points` | **雙邊共用點數中心**：區分「可用 WonderPoints」、「審核中點數」與「永不可轉讓聲譽值（REP）」；支援 Earn / Redeem 專案投票分配、不可變複式帳本明細與台美幣 `ENABLE_TAIUS_COIN_BRIDGE = false` 安全隔離探針（實測回傳 `HTTP 501 FEATURE_DISABLED`） |
+| `/` | 水月道場・希望之園深色首頁（Scheme A Logo + 5 議題輪播 + 4 排動態牆 + 12 模板牆） |
+| `/issues`、`/issues/ai-security-anti-fraud`、`/issues/[slug]` | 5 大議題總覽與 AI 資安雙受眾自測／NGO 應變 SOP 專題 |
+| `/forum`、`/forum/groups` | D1 持久化三欄式論壇、信用加權議題提案與連署、專題工作小組 |
+| `/volunteer` | 遠端微任務篩選牆與義工護照 |
+| `/report-scam` | 匿名去識別 AI 詐騙通報站（雙層 `piiSanitizer` 自動遮罩） |
+| `/points` | 雙邊共用點數中心、不可變複式帳本明細與台美幣隔離端點（Feature Flag 鎖定 `501`） |
+| `/privacy`、`/terms` | 雙語隱私權政策（含 Google Limited Use）與服務條款（`CC BY-SA 4.0`） |
+| `/admin` | 秘書處三頁籤閉環審核工作台（`noindex` + `ADMIN_API_TOKEN` 純記憶體驗證） |
 
 ---
 
-## 4. 聯盟論壇架構 × 多管道社群導流（Facebook · IG · YouTube · X）
-
-論壇是 `wonderland.ngo` 將「單向宣導」轉化為「群體防禦與共筆協作」的中樞：
-
-1. **三欄式結構化討論架構（`/forum`）**：
-   - **左欄（看板與篩選）**：四大主題看板（`AI 資安與防詐情資`、`NGO 隱私保護需求`、`公益共創與義工協作`、`政策倡議與白皮書`），搭配貼文類型與 `Verified（已驗證解析）` 篩選器。
-   - **中欄（4 種結構化發文器＋即時討論串）**：支援「一般討論」、「詐騙樣本通報」、「議題投票」、「共筆提案」四種結構化格式，內建 `piiSanitizer` 防止貼文外洩敏感個資，並可附帶點數懸賞（Bounty）鼓勵專業拆解。
-   - **右欄（專題工作小組軌道＋去識別公約）**：直接串接四大專題工作小組，將熱議討論沉澱為可重複使用的 SOP、開源教案與防詐急救包。
-2. **多平台公開社群 × 統一帳號審核加入機制**：
-   - 聯盟將陸續於 **Facebook、Instagram（IG）、YouTube、X（x.com）** 推出公開社群，以短影音、圖卡與即時警報觸及一般民眾與跨界專業人士。
-   - 認同理念的民眾、義工與公益團體在加入任一社群平台或於官網報名時，即可**同步送出聯盟論壇帳號申請**，經審核通過後正式加入 `/forum` 與專題工作小組，兼顧「外部社群高擴散」與「站內論壇高品質、無灌水討論」的雙重優勢。
-
----
-
-## 5. 視覺系統與工程底層亮點（一句話讓專業人士放心）
-
-- **色彩與可讀性**：Trust Navy (`#0F3D5E`) 建立機構公信力、Action Coral (`#D95D39`) 引導公益轉換、Alert Crimson (`#B91C1C`) 專用於詐騙風險警示、Eco Teal (`#0D9488`) 標記點數與 Verified 徽章；全站通過 WCAG 2.1 AA 對比與 375px／768px／1440px 零水平溢位實測。
-- **全站原生雙語**：繁中／英文 100% 同步（全 9 條路由英文模式實測 Zero-CJK 零殘留中文字）。
-- **雲端與帳本安全**：建構於 Next.js App Router + `vinext` + Cloudflare Workers + Cloudflare D1（SQLite Trigger 鎖死 `points_ledger_entry` 禁止刪除與竄改核心金額）；核心站點採**非託管硬性邊界**，絕不生成、儲存或經手任何區塊鏈私鑰。
+## 6. 技術底座與驗證狀態
+- **部署平台**：Next.js App Router + `vinext` + Cloudflare Workers（`wonderlandcenter`）+ Cloudflare D1（`wonderland-ngo-community`，23 張資料表，Migration `001`–`004`）+ Cloudflare Email Sending（`wonderland.ngo` / `wonderland.expert` 皆已啟用）。
+- **品質與合規**：
+  - 全站中英雙語零中文殘留（EN 實測 `cjkLeakCount = 0`）。
+  - 桌面 `1280×800` 與手機 `375×812` 全主要頁面 `0px` 水平溢位。
+  - 核心網站採**非託管硬性邊界**，絕不生成、儲存或經手任何區塊鏈私鑰。

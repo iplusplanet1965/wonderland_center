@@ -53,6 +53,7 @@ export async function POST(
       tracking_code: result.trackingCode,
       submission_id: result.submissionId,
       proposal: result.proposal ?? null,
+      notifications: result.notifications ?? null,
     },
     { status: 201 }
   );

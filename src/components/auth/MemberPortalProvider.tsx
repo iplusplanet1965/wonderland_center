@@ -95,6 +95,9 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [intakeErr, setIntakeErr] = useState<string | null>(null);
   const [trackingResult, setTrackingResult] = useState<string | null>(null);
+  const [applicantEmailStatus, setApplicantEmailStatus] = useState<
+    "sent" | "skipped" | "failed" | null
+  >(null);
 
   const mapAuthErrorReason = useCallback(
     (reason: string | null): string => {
@@ -156,6 +159,7 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
 
   const loadIntakeForm = useCallback(async (key: IntakeFormKey) => {
     setTrackingResult(null);
+    setApplicantEmailStatus(null);
     setIntakeErr(null);
     let def = SEED_FORM_DEFINITIONS.find((f) => f.form_key === key) ?? null;
     try {
@@ -340,12 +344,16 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
         ok?: boolean;
         error?: string;
         tracking_code?: string;
+        notifications?: {
+          applicant?: { status?: "sent" | "skipped" | "failed" };
+        } | null;
       };
       if (!resp.ok || !data.ok) {
         setIntakeErr(data.error || (isEn ? "Submission failed" : "送出失敗"));
         return;
       }
       setTrackingResult(data.tracking_code ?? "WL-2026-0001");
+      setApplicantEmailStatus(data.notifications?.applicant?.status ?? null);
       await refreshSession();
     } catch {
       setIntakeErr(isEn ? "Network error" : "網路連線錯誤");
@@ -733,6 +741,15 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
                 <div className="inline-block px-5 py-2.5 rounded-xl bg-[#0A1929] border border-[#C8B182]/50 font-mono text-lg font-bold text-[#F5E9C8]">
                   {trackingResult}
                 </div>
+                <p className="text-[11px] text-[#F5F2EB]/65">
+                  {applicantEmailStatus === "sent"
+                    ? isEn
+                      ? "A confirmation email with this tracking code has been sent to your verified address."
+                      : "追蹤碼確認信已寄送至您的驗證信箱。"
+                    : isEn
+                      ? "Saved securely in D1. Email delivery activates once Email Sending is enabled for the sender domain."
+                      : "已安全寫入 D1（寄信網域完成 Email Sending 開通後將同步自動寄出確認信）。"}
+                </p>
                 <div>
                   <button
                     type="button"

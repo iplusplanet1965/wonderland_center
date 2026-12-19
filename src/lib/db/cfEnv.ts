@@ -10,9 +10,26 @@ export interface D1DatabaseLike {
   batch?(statements: D1PreparedStatementLike[]): Promise<unknown[]>;
 }
 
+export type EmailAddressLike = string | { email: string; name?: string };
+
+export interface EmailSendMessageLike {
+  from: EmailAddressLike;
+  to: EmailAddressLike | EmailAddressLike[];
+  cc?: EmailAddressLike | EmailAddressLike[];
+  bcc?: EmailAddressLike | EmailAddressLike[];
+  replyTo?: EmailAddressLike;
+  subject: string;
+  html: string;
+  text: string;
+}
+
+export interface EmailSendBindingLike {
+  send(message: EmailSendMessageLike): Promise<{ messageId?: string } | unknown>;
+}
+
 export interface CloudflareWorkerEnv {
   DB?: D1DatabaseLike;
-  EMAIL?: { send(message: unknown): Promise<unknown> };
+  EMAIL?: EmailSendBindingLike;
   NOTIFY_FROM?: string;
   NOTIFY_TO?: string;
   ADMIN_API_TOKEN?: string;

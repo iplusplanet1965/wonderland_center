@@ -11,6 +11,12 @@ import {
   verifyMemberSessionToken,
 } from "@/lib/auth/sessionToken";
 import { getCloudflareEnv, type D1DatabaseLike } from "@/lib/db/cfEnv";
+import {
+  sendIntakeNotifications,
+  sendIntakeReviewEmail,
+  type EmailDispatchOutcome,
+  type IntakeNotificationReport,
+} from "@/lib/notifications/intakeEmail";
 import { sanitizePiiText } from "@/lib/security/piiSanitizer";
 import type {
   GovernanceConfigMap,
@@ -449,6 +455,7 @@ export async function submitIntakeForm(input: {
   trackingCode?: string;
   submissionId?: string;
   proposal?: IssueProposalRecord;
+  notifications?: IntakeNotificationReport;
 }> {
   const form = await getFormDefinition(input.formKey);
   if (!form) {
@@ -530,6 +537,9 @@ export async function submitIntakeForm(input: {
 
   let createdProposal: IssueProposalRecord | undefined;
 
+  const approvalStatus: "pending" | "in_forum_review" =
+    form.form_key === "issue_proposal" ? "in_forum_review" : "pending";
+
   if (env.DB) {
     const ready = await seedGovernanceD1IfEmpty(env.DB);
     if (ready) {
@@ -547,7 +557,7 @@ export async function submitIntakeForm(input: {
             form.schema_version,
             input.member?.member_id ?? null,
             JSON.stringify(sanitized),
-            form.form_key === "issue_proposal" ? "in_forum_review" : "pending"
+            approvalStatus
           )
           .run();
 
@@ -601,7 +611,24 @@ export async function submitIntakeForm(input: {
           };
         }
 
-        return { ok: true, statusCode: 201, trackingCode, submissionId, proposal: createdProposal };
+        const notifications = await sendIntakeNotifications({
+          form,
+          trackingCode,
+          submissionId,
+          member: input.member,
+          sanitizedPayload: sanitized,
+          approvalStatus,
+          locale: input.locale,
+        });
+
+        return {
+          ok: true,
+          statusCode: 201,
+          trackingCode,
+          submissionId,
+          proposal: createdProposal,
+          notifications,
+        };
       } catch {
         // fallback below
       }
@@ -613,7 +640,13 @@ export async function submitIntakeForm(input: {
     submissionId,
     trackingCode,
     formKey: form.form_key,
+    memberId: input.member?.member_id ?? null,
+    memberEmail: input.member?.email ?? null,
+    memberName: input.member?.display_name ?? null,
+    approvalStatus,
+    reviewerNotes: null,
     payload: sanitized,
+    createdAt: new Date().toISOString(),
   });
 
   if (form.form_key === "individual_join" && input.member && Array.isArray(sanitized.focus_issues)) {
@@ -641,7 +674,24 @@ export async function submitIntakeForm(input: {
     store.proposals.set(proposalId, createdProposal);
   }
 
-  return { ok: true, statusCode: 201, trackingCode, submissionId, proposal: createdProposal };
+  const notifications = await sendIntakeNotifications({
+    form,
+    trackingCode,
+    submissionId,
+    member: input.member,
+    sanitizedPayload: sanitized,
+    approvalStatus,
+    locale: input.locale,
+  });
+
+  return {
+    ok: true,
+    statusCode: 201,
+    trackingCode,
+    submissionId,
+    proposal: createdProposal,
+    notifications,
+  };
 }
 
 export async function listIssueProposals(viewerMemberId?: string | null): Promise<{
@@ -804,4 +854,212 @@ export async function endorseProposal(input: {
     statusCode: 200,
     proposal: { ...prop, endorsed_by_me: true },
   };
+}
+
+export interface IntakeSubmissionSummary {
+  submission_id: string;
+  tracking_code: string;
+  form_key: IntakeFormKey;
+  approval_status: "pending" | "in_forum_review" | "approved" | "needs_info" | "rejected";
+  reviewer_notes: string | null;
+  member_id: string | null;
+  member_email: string | null;
+  member_name: string | null;
+  member_actor_type: string | null;
+  payload: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function listIntakeSubmissions(filters?: {
+  formKey?: string;
+  status?: string;
+  limit?: number;
+}): Promise<IntakeSubmissionSummary[]> {
+  const limit = Math.min(200, Math.max(1, filters?.limit ?? 50));
+  const env = await getCloudflareEnv();
+
+  if (env.DB) {
+    const ready = await seedGovernanceD1IfEmpty(env.DB);
+    if (ready) {
+      try {
+        const clauses: string[] = [];
+        const binds: unknown[] = [];
+        if (filters?.formKey) {
+          clauses.push("s.form_key = ?");
+          binds.push(filters.formKey);
+        }
+        if (filters?.status) {
+          clauses.push("s.approval_status = ?");
+          binds.push(filters.status);
+        }
+        const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+        binds.push(limit);
+
+        const res = await env.DB.prepare(
+          `SELECT s.*, m.email AS member_email, m.display_name AS member_name, m.actor_type AS member_actor_type
+           FROM intake_submissions s
+           LEFT JOIN members m ON m.member_id = s.member_id
+           ${whereSql}
+           ORDER BY s.created_at DESC
+           LIMIT ?`
+        )
+          .bind(...binds)
+          .all<Record<string, unknown>>();
+
+        return (res.results ?? []).map((r) => ({
+          submission_id: String(r.submission_id),
+          tracking_code: String(r.tracking_code),
+          form_key: String(r.form_key) as IntakeFormKey,
+          approval_status: String(r.approval_status) as IntakeSubmissionSummary["approval_status"],
+          reviewer_notes: r.reviewer_notes ? String(r.reviewer_notes) : null,
+          member_id: r.member_id ? String(r.member_id) : null,
+          member_email: r.member_email ? String(r.member_email) : null,
+          member_name: r.member_name ? String(r.member_name) : null,
+          member_actor_type: r.member_actor_type ? String(r.member_actor_type) : null,
+          payload: (() => {
+            try {
+              return JSON.parse(String(r.payload_json ?? "{}")) as Record<string, unknown>;
+            } catch {
+              return {};
+            }
+          })(),
+          created_at: String(r.created_at),
+          updated_at: String(r.updated_at),
+        }));
+      } catch {
+        // fallback below
+      }
+    }
+  }
+
+  const store = getMemoryGovStore();
+  return Array.from(store.submissions.values())
+    .filter((s) => (!filters?.formKey || s.formKey === filters.formKey))
+    .filter((s) => (!filters?.status || s.approvalStatus === filters.status))
+    .slice(0, limit)
+    .map((s) => ({
+      submission_id: String(s.submissionId),
+      tracking_code: String(s.trackingCode),
+      form_key: String(s.formKey) as IntakeFormKey,
+      approval_status: String(s.approvalStatus ?? "pending") as IntakeSubmissionSummary["approval_status"],
+      reviewer_notes: s.reviewerNotes ? String(s.reviewerNotes) : null,
+      member_id: s.memberId ? String(s.memberId) : null,
+      member_email: s.memberEmail ? String(s.memberEmail) : null,
+      member_name: s.memberName ? String(s.memberName) : null,
+      member_actor_type: null,
+      payload: (s.payload as Record<string, unknown>) ?? {},
+      created_at: String(s.createdAt ?? new Date().toISOString()),
+      updated_at: String(s.updatedAt ?? s.createdAt ?? new Date().toISOString()),
+    }));
+}
+
+export async function reviewIntakeSubmission(input: {
+  submissionId: string;
+  newStatus: "approved" | "needs_info" | "rejected";
+  reviewerNotes?: string;
+}): Promise<{
+  ok: boolean;
+  statusCode: number;
+  error?: string;
+  submission?: {
+    submission_id: string;
+    tracking_code: string;
+    form_key: string;
+    approval_status: string;
+    reviewer_notes: string | null;
+    ngo_verified_granted?: boolean;
+  };
+  notification?: EmailDispatchOutcome;
+}> {
+  const env = await getCloudflareEnv();
+  const config = await getGovernanceConfig();
+  const nowIso = new Date().toISOString();
+  const notes = input.reviewerNotes?.trim().slice(0, 800) || null;
+
+  if (env.DB) {
+    const ready = await seedGovernanceD1IfEmpty(env.DB);
+    if (ready) {
+      try {
+        const row = await env.DB.prepare(
+          `SELECT s.submission_id, s.tracking_code, s.form_key, s.member_id, s.payload_json,
+                  m.email AS member_email, m.display_name AS member_name, m.is_verified_ngo
+           FROM intake_submissions s
+           LEFT JOIN members m ON m.member_id = s.member_id
+           WHERE s.submission_id = ? OR s.tracking_code = ?`
+        )
+          .bind(input.submissionId, input.submissionId)
+          .first<Record<string, unknown>>();
+
+        if (!row) {
+          return { ok: false, statusCode: 404, error: "Submission not found" };
+        }
+
+        const subId = String(row.submission_id);
+        const trackingCode = String(row.tracking_code);
+        const formKey = String(row.form_key);
+        const memberId = row.member_id ? String(row.member_id) : null;
+        const alreadyVerified = Number(row.is_verified_ngo ?? 0) === 1;
+
+        await env.DB.prepare(
+          `UPDATE intake_submissions
+           SET approval_status = ?, reviewer_notes = ?, updated_at = ?
+           WHERE submission_id = ?`
+        )
+          .bind(input.newStatus, notes, nowIso, subId)
+          .run();
+
+        let ngoVerifiedGranted = false;
+        if (formKey === "ngo_onboarding" && input.newStatus === "approved" && memberId && !alreadyVerified) {
+          const initialCredit = Number(config.ngo_initial_credit ?? 300);
+          await env.DB.prepare(
+            `UPDATE members
+             SET actor_type = 'ngo_organization',
+                 is_verified_ngo = 1,
+                 effective_credit = effective_credit + ?,
+                 updated_at = ?
+             WHERE member_id = ?`
+          )
+            .bind(initialCredit, nowIso, memberId)
+            .run();
+          ngoVerifiedGranted = true;
+        }
+
+        let notification: EmailDispatchOutcome | undefined;
+        const recipientEmail = row.member_email ? String(row.member_email) : "";
+        if (recipientEmail) {
+          notification = await sendIntakeReviewEmail({
+            recipientEmail,
+            recipientName: row.member_name ? String(row.member_name) : undefined,
+            trackingCode,
+            formKey,
+            newStatus: input.newStatus,
+            reviewerNotes: notes ?? undefined,
+          });
+        }
+
+        return {
+          ok: true,
+          statusCode: 200,
+          submission: {
+            submission_id: subId,
+            tracking_code: trackingCode,
+            form_key: formKey,
+            approval_status: input.newStatus,
+            reviewer_notes: notes,
+            ngo_verified_granted: ngoVerifiedGranted,
+          },
+          notification,
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          statusCode: 500,
+          error: err instanceof Error ? err.message : "Database update failed",
+        };
+      }
+    }
+  }
+
+  return { ok: false, statusCode: 503, error: "D1 database unavailable" };
 }

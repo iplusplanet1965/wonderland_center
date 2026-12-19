@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import { WaterMoonHero } from "@/components/home/WaterMoonHero";
 import { DynamicClaimModal } from "@/components/home/DynamicClaimModal";
 import type {
@@ -36,6 +37,19 @@ const MODE_TABS: { id: "all" | ParticipationMode; label: string; labelEn: string
   { id: "group", label: "專題工作小組", labelEn: "Working Groups" },
 ];
 
+const MODE_COVER_TINT: Record<ParticipationMode, string> = {
+  microtask: "from-[#0F2438] via-[#D97736]/20 to-transparent",
+  ngo: "from-[#0F2438] via-[#0F9D8A]/25 to-transparent",
+  forum: "from-[#0F2438] via-sky-500/20 to-transparent",
+  group: "from-[#0F2438] via-[#C8B182]/25 to-transparent",
+};
+
+const MODE_BADGE_STYLE: Record<ParticipationMode, string> = {
+  microtask: "bg-[#D97736]/85 border-orange-200/40 text-white",
+  ngo: "bg-[#0F9D8A]/90 border-teal-200/40 text-white",
+  forum: "bg-[#0D3B56]/90 border-sky-300/45 text-sky-100",
+  group: "bg-[#103A40]/95 border-[#C8B182]/60 text-[#F5E9C8]",
+};
 const MODE_LABELS: Record<ParticipationMode, { zh: string; en: string }> = {
   microtask: { zh: "個別義工模板", en: "Micro-Task" },
   ngo: { zh: "NGO 整團模板", en: "NGO Package" },
@@ -76,6 +90,7 @@ interface WaterMoonHomepageProps {
 
 export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
   const { isEn } = useLocale();
+  const { openIntakeModal } = useMemberPortal();
   const [templates, setTemplates] = useState<TaskTemplateRecord[]>(initialPayload.task_templates);
   const [activeMode, setActiveMode] = useState<"all" | ParticipationMode>("all");
   const [activeIssue, setActiveIssue] = useState<"all" | IssueTrackSlug>("all");
@@ -442,9 +457,17 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                         loading="lazy"
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0F2438] via-[#0F2438]/25 to-transparent" />
+                      <div
+                        className={`absolute inset-0 bg-gradient-to-t ${
+                          MODE_COVER_TINT[tpl.participation_mode]
+                        }`}
+                      />
                       <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[11px]">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#0A1929]/80 backdrop-blur-sm border border-[#C8B182]/40 text-[#F5E9C8] font-semibold">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full backdrop-blur-sm border font-semibold ${
+                            MODE_BADGE_STYLE[tpl.participation_mode]
+                          }`}
+                        >
                           {modeLabel}
                         </span>
                         <span className="tabular-nums-strict px-2.5 py-0.5 rounded-full bg-[#103A40]/90 backdrop-blur-sm border border-[#F5E9C8]/40 text-[#F5E9C8] font-bold">
@@ -606,14 +629,10 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveMode("microtask");
-                      setActiveIssue("all");
-                      scrollToGallery();
-                    }}
+                    onClick={() => openIntakeModal("individual_join")}
                     className="mt-4 w-full py-2 rounded-lg bg-[#D97736] hover:bg-[#BF6425] text-white text-xs font-semibold transition cursor-pointer"
                   >
-                    {isEn ? "Browse Volunteer Templates" : "挑選個別義工模板"}
+                    {isEn ? "Onboard as Volunteer" : "填寫義工加入設定"}
                   </button>
                 </div>
 
@@ -631,10 +650,10 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                   </div>
                   <button
                     type="button"
-                    onClick={handleHeroNgoMode}
+                    onClick={() => openIntakeModal("ngo_onboarding")}
                     className="mt-4 w-full py-2 rounded-lg bg-[#C8B182]/20 hover:bg-[#C8B182]/30 border border-[#C8B182]/60 text-[#F5E9C8] text-xs font-semibold transition cursor-pointer"
                   >
-                    {isEn ? "View NGO Partner Packages" : "查看 NGO 進駐模板"}
+                    {isEn ? "Apply as NGO Partner" : "申請 NGO 整團進駐"}
                   </button>
                 </div>
               </div>

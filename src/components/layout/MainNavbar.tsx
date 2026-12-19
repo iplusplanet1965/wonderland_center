@@ -14,9 +14,12 @@ import {
 } from "lucide-react";
 import { HEADER_CTAS, MAIN_NAVIGATION, type NavItem } from "@/config/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export function MainNavbar() {
   const { isEn } = useLocale();
+  const { openIntakeModal } = useMemberPortal();
   const pathname = usePathname();
   const isHomeDark = pathname === "/";
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -59,44 +62,9 @@ export function MainNavbar() {
       onMouseLeave={() => setOpenMenuId(null)}
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-2 sm:gap-4">
-        {/* Brand Identity */}
-        <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink group">
-          {isHomeDark ? (
-            <span
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-gradient-to-br from-[#F5E9C8] via-[#C8B182] to-[#19535B] p-[1.5px] shadow-md flex items-center justify-center"
-              aria-hidden="true"
-            >
-              <span className="w-full h-full rounded-full bg-[#0A1929] flex items-center justify-center font-serif-tc font-bold text-[#F5E9C8] text-sm tracking-tight">
-                HH
-              </span>
-            </span>
-          ) : (
-            <span
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-[10px] bg-[var(--color-trust-navy)] text-white flex items-center justify-center font-bold text-sm tracking-tight shadow-xs relative overflow-hidden"
-              aria-hidden="true"
-            >
-              <span className="relative z-10">HH</span>
-              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-[var(--color-eco-teal)] rounded-tl-md" />
-            </span>
-          )}
-          <div className="leading-tight min-w-0">
-            <div
-              className={`text-sm sm:text-base font-bold truncate ${
-                isHomeDark
-                  ? "font-serif-tc text-[#F5F2EB] group-hover:text-[#F5E9C8]"
-                  : "text-[var(--color-trust-navy)] group-hover:text-[var(--color-trust-navy-deep)]"
-              }`}
-            >
-              {isEn ? "Haven of Hope" : "水月道場・希望之園"}
-            </div>
-            <div
-              className={`text-[10px] sm:text-[11px] font-medium tracking-wide truncate ${
-                isHomeDark ? "text-[#C8B182]" : "text-[var(--color-ink-muted)]"
-              }`}
-            >
-              {isEn ? "Global NGO Alliance · wonderland.ngo" : "Haven of Hope · wonderland.ngo"}
-            </div>
-          </div>
+        {/* Brand Identity (Unified Scheme A Logo — no domain in Header) */}
+        <Link href="/" className="min-w-0 shrink group">
+          <BrandLogo dark={isHomeDark} />
         </Link>
 
         {/* Desktop 5-Item Navigation with Mega Menu */}
@@ -231,7 +199,8 @@ export function MainNavbar() {
               }
             >
               {activeNavItem.children.map((sub) => {
-                const isExternal = sub.href.startsWith("http") || sub.href.startsWith("mailto:");
+                const isExternal = sub.href.startsWith("http");
+                const isIntake = sub.href === "#intake-ngo";
                 const badgeText = isEn ? sub.badgeEn : sub.badge;
                 const content = (
                   <div className="h-full rounded-xl p-3.5 border border-transparent hover:border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-canvas)] transition-colors">
@@ -259,6 +228,22 @@ export function MainNavbar() {
                     </p>
                   </div>
                 );
+
+                if (isIntake) {
+                  return (
+                    <button
+                      key={sub.href}
+                      type="button"
+                      onClick={() => {
+                        setOpenMenuId(null);
+                        openIntakeModal("ngo_onboarding");
+                      }}
+                      className="text-left w-full cursor-pointer"
+                    >
+                      {content}
+                    </button>
+                  );
+                }
 
                 return isExternal ? (
                   <a

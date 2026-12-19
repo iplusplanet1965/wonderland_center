@@ -17,12 +17,15 @@ import {
   Search,
   Shield,
   Sparkles,
+  X,
 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { IssueTagTone, IssueTrackRecord, IssueTrackSlug } from "@/types/template";
 
 interface MosaicActor {
+  id: string;
   type: "volunteer" | "ngo";
+  avatarUrl?: string;
   name: string;
   nameEn: string;
   role: string;
@@ -30,42 +33,50 @@ interface MosaicActor {
   region: string;
   regionEn: string;
   issue: IssueTrackSlug;
-  bg?: string;
-  shirt?: string;
   icon?: "home" | "shield" | "lock" | "search" | "sparkles" | "scale" | "heart" | "cpu" | "globe";
 }
 
-// Generic open-enrollment role archetypes & coalition tracks (zero fabricated unsigned NGOs)
+const ISSUE_RING: Record<IssueTrackSlug, string> = {
+  "ai-fraud": "#EF4444",
+  "digital-privacy": "#0F9D8A",
+  "senior-shield": "#F59E0B",
+  "fact-check": "#38BDF8",
+  "global-civic-tech": "#C8B182",
+};
+
+// 4 staggered rows of pure-image nodes (12 realistic volunteer avatars v01-v12 + rounded-square NGO badges)
 const MOSAIC_ROWS: MosaicActor[][] = [
   [
-    { type: "volunteer", name: "AI 資安志工", nameEn: "AI Security", role: "防詐話術拆解", roleEn: "Scam Analysis", region: "遠端開放", regionEn: "Remote", issue: "ai-fraud", bg: "#163A4A", shirt: "#C8B182" },
-    { type: "ngo", name: "社區關懷據點", nameEn: "Senior Hub Track", role: "高齡教案推廣", roleEn: "Elder Kits", region: "歡迎申請", regionEn: "Open", issue: "senior-shield", icon: "home" },
-    { type: "volunteer", name: "法遵與隱私志工", nameEn: "Legal & Privacy", role: "個資合規共筆", roleEn: "Privacy Co-Edit", region: "遠端開放", regionEn: "Remote", issue: "digital-privacy", bg: "#1E3A4C", shirt: "#4B8B94" },
-    { type: "volunteer", name: "無障礙設計師", nameEn: "A11y Designer", role: "大字折頁排版", roleEn: "16pt+ Flyers", region: "遠端開放", regionEn: "Remote", issue: "senior-shield", bg: "#133740", shirt: "#E67E22" },
-    { type: "ngo", name: "防詐情資實驗室", nameEn: "Fraud Intel Lab", role: "深偽樣本拆解", roleEn: "Deepfake Triage", region: "工作小組", regionEn: "Working Group", issue: "ai-fraud", icon: "shield" },
-    { type: "volunteer", name: "多語翻譯志工", nameEn: "Translator", role: "跨國教案校對", roleEn: "Localization", region: "跨時區", regionEn: "Global", issue: "global-civic-tech", bg: "#1B3348", shirt: "#94A3B8" },
-    { type: "volunteer", name: "社工與照護者", nameEn: "Care Worker", role: "工作坊引導", roleEn: "Workshops", region: "實體／線上", regionEn: "Hybrid", issue: "senior-shield", bg: "#143B42", shirt: "#D4A373" },
-    { type: "ngo", name: "NGO 隱私義診團", nameEn: "Privacy Clinic", role: "DMARC 防釣魚", roleEn: "DMARC Audit", region: "工作小組", regionEn: "Working Group", issue: "digital-privacy", icon: "lock" },
+    { id: "v01", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v01.jpg", name: "AI 資安志工", nameEn: "AI Security Vol.", role: "深偽與詐騙話術拆解", roleEn: "Deepfake & Scam Analysis", region: "遠端開放", regionEn: "Remote", issue: "ai-fraud" },
+    { id: "n01", type: "ngo", name: "社區關懷據點", nameEn: "Senior Care Hubs", role: "高齡防詐教案推廣軌道", roleEn: "Community Elder Kits", region: "歡迎申請", regionEn: "Open", issue: "senior-shield", icon: "home" },
+    { id: "v02", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v02.jpg", name: "法遵與隱私志工", nameEn: "Legal & Privacy", role: "個資合規與 SOP 共筆", roleEn: "Privacy SOP Co-Edit", region: "遠端開放", regionEn: "Remote", issue: "digital-privacy" },
+    { id: "v03", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v03.jpg", name: "無障礙設計師", nameEn: "A11y Designer", role: "WCAG AA 大字體折頁排版", roleEn: "16pt+ Printable Flyers", region: "遠端開放", regionEn: "Remote", issue: "senior-shield" },
+    { id: "n02", type: "ngo", name: "防詐情資實驗室", nameEn: "Fraud Intel Lab", role: "每週三線上樣本拆解小組", roleEn: "Weekly Deepfake Triage", region: "工作小組", regionEn: "Working Group", issue: "ai-fraud", icon: "shield" },
+    { id: "v04", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v04.jpg", name: "多語翻譯志工", nameEn: "Translator", role: "跨國防詐教案校對", roleEn: "Multilingual Kits", region: "跨時區", regionEn: "Global", issue: "global-civic-tech" },
   ],
   [
-    { type: "ngo", name: "媒體識讀共筆軌", nameEn: "Media Literacy", role: "闢謠懶人包", roleEn: "Debunk Cards", region: "歡迎加入", regionEn: "Open", issue: "fact-check", icon: "search" },
-    { type: "volunteer", name: "系統／DNS 工程師", nameEn: "DNS Engineer", role: "遠端網域健檢", roleEn: "Domain Checkup", region: "遠端開放", regionEn: "Remote", issue: "digital-privacy", bg: "#162F44", shirt: "#528B8B" },
-    { type: "volunteer", name: "海外志工夥伴", nameEn: "Global Fellow", role: "跨國情資轉譯", roleEn: "Cross-Border", region: "跨時區", regionEn: "Global", issue: "global-civic-tech", bg: "#1B3F46", shirt: "#C8B182" },
-    { type: "volunteer", name: "多語有聲配音", nameEn: "Voice Actor", role: "台客越印防詐", roleEn: "Audio Briefs", region: "遠端錄音", regionEn: "Remote", issue: "senior-shield", bg: "#173847", shirt: "#B5838D" },
-    { type: "ngo", name: "水月希望之園", nameEn: "Haven of Hope", role: "開放帳本營運", roleEn: "Founding Hub", region: "發起平台", regionEn: "Core", issue: "global-civic-tech", icon: "sparkles" },
-    { type: "volunteer", name: "事實查核研究員", nameEn: "Fact Checker", role: "生成式溯源", roleEn: "Provenance", region: "遠端開放", regionEn: "Remote", issue: "fact-check", bg: "#133142", shirt: "#6495ED" },
-    { type: "ngo", name: "法律隱私夥伴軌", nameEn: "Legal NGO Track", role: "案主主權倡議", roleEn: "Data Rights", region: "歡迎申請", regionEn: "Open", issue: "digital-privacy", icon: "scale" },
-    { type: "volunteer", name: "東南亞語協作者", nameEn: "SE Asia Voice", role: "移工照護宣導", roleEn: "Care Outreach", region: "跨時區", regionEn: "Global", issue: "senior-shield", bg: "#183C43", shirt: "#E67E22" },
+    { id: "n03", type: "ngo", name: "NGO 隱私義診團", nameEn: "NGO Privacy Clinic", role: "隔週二 DMARC 防釣魚駐診", roleEn: "Bi-weekly DMARC Clinic", region: "工作小組", regionEn: "Working Group", issue: "digital-privacy", icon: "lock" },
+    { id: "v05", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v05.jpg", name: "系統／DNS 工程師", nameEn: "DNS Engineer", role: "公益團體網域防冒名健檢", roleEn: "Domain Security Audit", region: "遠端開放", regionEn: "Remote", issue: "digital-privacy" },
+    { id: "v06", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v06.jpg", name: "跨國志工夥伴", nameEn: "Global Fellow", role: "跨時區情資翻譯與協作", roleEn: "Cross-Border Intel", region: "跨時區", regionEn: "Global", issue: "global-civic-tech" },
+    { id: "n04", type: "ngo", name: "媒體識讀共筆軌", nameEn: "Media Literacy", role: "合成影像查核與闢謠圖卡", roleEn: "Debunk Cards & Checks", region: "歡迎加入", regionEn: "Open", issue: "fact-check", icon: "search" },
+    { id: "v07", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v07.jpg", name: "多語有聲配音員", nameEn: "Voice Actor", role: "台客越印高齡防詐語音", roleEn: "Multilingual Audio Kits", region: "遠端錄音", regionEn: "Remote", issue: "senior-shield" },
+    { id: "n05", type: "ngo", name: "水月道場・希望之園", nameEn: "Haven of Hope", role: "開放帳本與聯盟秘書處", roleEn: "Founding Platform", region: "發起平台", regionEn: "Core", issue: "global-civic-tech", icon: "sparkles" },
   ],
   [
-    { type: "volunteer", name: "企業志工聯絡人", nameEn: "Civic Advisor", role: "跨界資源媒合", roleEn: "Partner Match", region: "歡迎加入", regionEn: "Open", issue: "global-civic-tech", bg: "#153447", shirt: "#C8B182" },
-    { type: "ngo", name: "社福與長照據點", nameEn: "Welfare Hubs", role: "大字折頁應用", roleEn: "Print Kits", region: "歡迎申請", regionEn: "Open", issue: "senior-shield", icon: "heart" },
-    { type: "volunteer", name: "資訊視覺設計師", nameEn: "Visual Designer", role: "防詐圖卡製作", roleEn: "Alert Graphics", region: "遠端開放", regionEn: "Remote", issue: "fact-check", bg: "#193C46", shirt: "#5BA4A4" },
-    { type: "volunteer", name: "開源程式開發者", nameEn: "OSS Developer", role: "去識別工具", roleEn: "PII Tooling", region: "GitHub", regionEn: "Open Source", issue: "global-civic-tech", bg: "#122E40", shirt: "#7C98AB" },
-    { type: "ngo", name: "wonderland.expert", nameEn: "wonderland.expert", role: "隱私科技支持", roleEn: "Tech Supporter", region: "技術夥伴", regionEn: "Partner", issue: "ai-fraud", icon: "cpu" },
-    { type: "volunteer", name: "醫護與長照志工", nameEn: "Health Volunteer", role: "家庭安全提醒", roleEn: "Family Safety", region: "社區共學", regionEn: "Community", issue: "senior-shield", bg: "#173A44", shirt: "#D98A4E" },
-    { type: "volunteer", name: "AI 破綻測試員", nameEn: "Red-Team Vol.", role: "語音克隆比對", roleEn: "Voice Tests", region: "遠端開放", regionEn: "Remote", issue: "ai-fraud", bg: "#143345", shirt: "#C8B182" },
-    { type: "ngo", name: "跨國公民科技網", nameEn: "Civic Tech Track", role: "CC BY-SA 共編", roleEn: "Open Co-Edit", region: "歡迎申請", regionEn: "Open", issue: "global-civic-tech", icon: "globe" },
+    { id: "v08", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v08.jpg", name: "事實查核研究員", nameEn: "Fact Checker", role: "生成式內容溯源與查證", roleEn: "Provenance Checks", region: "遠端開放", regionEn: "Remote", issue: "fact-check" },
+    { id: "n06", type: "ngo", name: "法律與隱私夥伴軌", nameEn: "Legal NGO Track", role: "案主資料主權倡議", roleEn: "Beneficiary Rights", region: "歡迎申請", regionEn: "Open", issue: "digital-privacy", icon: "scale" },
+    { id: "v09", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v09.jpg", name: "社工與長照志工", nameEn: "Care Worker", role: "社區演練工作坊引導", roleEn: "Community Workshops", region: "實體／線上", regionEn: "Hybrid", issue: "senior-shield" },
+    { id: "n07", type: "ngo", name: "社福與長照據點", nameEn: "Welfare Hubs", role: "大字折頁與家庭通關卡應用", roleEn: "Large-Print Kits", region: "歡迎申請", regionEn: "Open", issue: "senior-shield", icon: "heart" },
+    { id: "v10", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v10.jpg", name: "資訊視覺設計師", nameEn: "Visual Designer", role: "防詐懶人包圖卡視覺", roleEn: "Alert Graphics", region: "遠端開放", regionEn: "Remote", issue: "fact-check" },
+    { id: "n08", type: "ngo", name: "wonderland.expert", nameEn: "wonderland.expert", role: "隱私安全科技支持夥伴", roleEn: "Privacy Tech Supporter", region: "技術夥伴", regionEn: "Supporter", issue: "ai-fraud", icon: "cpu" },
+  ],
+  [
+    { id: "v11", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v11.jpg", name: "開源工具開發者", nameEn: "OSS Developer", role: "PII 去識別與自動化工具", roleEn: "PII Masking Tooling", region: "GitHub", regionEn: "Open Source", issue: "global-civic-tech" },
+    { id: "n09", type: "ngo", name: "跨國公民科技網", nameEn: "Civic Tech Track", role: "CC BY-SA 4.0 開放共編", roleEn: "Open Co-Creation", region: "歡迎申請", regionEn: "Open", issue: "global-civic-tech", icon: "globe" },
+    { id: "v12", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v12.jpg", name: "AI 破綻測試員", nameEn: "Red-Team Vol.", role: "語音克隆與話術實測比對", roleEn: "Voice Clone Red-Team", region: "遠端開放", regionEn: "Remote", issue: "ai-fraud" },
+    { id: "n10", type: "ngo", name: "高齡社區教案組", nameEn: "Senior Safety Guild", role: "每月工作坊教案研發", roleEn: "Monthly Workshop", region: "工作小組", regionEn: "Working Group", issue: "senior-shield", icon: "home" },
+    { id: "v01b", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v01.jpg", name: "企業志工聯絡人", nameEn: "Civic Advisor", role: "跨界技能媒合與引導", roleEn: "Skill Matching", region: "歡迎加入", regionEn: "Open", issue: "global-civic-tech" },
+    { id: "n11", type: "ngo", name: "資安與防詐夥伴軌", nameEn: "Cyber NGO Track", role: "去識別化情資聯防", roleEn: "Shared Threat Intel", region: "歡迎申請", regionEn: "Open", issue: "ai-fraud", icon: "shield" },
   ],
 ];
 
@@ -104,7 +115,8 @@ export function WaterMoonHero({
   const [activeIdx, setActiveIdx] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isMarqueePaused, setIsMarqueePaused] = useState(false);
-  const [selectedActor, setSelectedActor] = useState<MosaicActor | null>(null);
+  const [hoveredActor, setHoveredActor] = useState<MosaicActor | null>(null);
+  const [popoverActor, setPopoverActor] = useState<MosaicActor | null>(null);
   const touchStartX = useRef<number | null>(null);
 
   const total = issues.length;
@@ -132,20 +144,14 @@ export function WaterMoonHero({
   const subtitle = isEn && en ? en.subtitle : active.subtitle;
   const tagLabel = isEn && en ? en.tag_label : active.tag_label;
 
-  function handleSelectActor(actor: MosaicActor) {
-    const idx = issues.findIndex((i) => i.slug === actor.issue);
-    if (idx >= 0) setActiveIdx(idx);
-    setSelectedActor(actor);
-    onFilterByIssue(actor.issue);
-  }
-
-  const spotlightReadout = selectedActor
+  const statusLineActor = popoverActor ?? hoveredActor;
+  const statusLineText = statusLineActor
     ? isEn
-      ? `${selectedActor.nameEn} · ${selectedActor.roleEn} (${selectedActor.regionEn}) — filtered templates below`
-      : `${selectedActor.name}・${selectedActor.role}（${selectedActor.region}）— 已同步切換主題並篩選下方模板`
+      ? `${statusLineActor.nameEn} · ${statusLineActor.roleEn} (${statusLineActor.regionEn})`
+      : `${statusLineActor.name}・${statusLineActor.role}（${statusLineActor.region}）`
     : isEn
-      ? "Welcoming mission-aligned volunteers & NGOs (applications open). Click any tile to filter templates."
-      : "歡迎理念相同的義工與公益團體加入（接受申請中）；點擊任一角色可同步切換主題並篩選模板";
+      ? "Hover to preview role · Click any avatar or badge to filter templates"
+      : "滑過檢視角色 · 點擊任一頭像或 NGO 徽章展開微名片並連動篩選";
 
   return (
     <section
@@ -187,7 +193,7 @@ export function WaterMoonHero({
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-8 lg:pt-11 lg:pb-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
-          {/* LEFT 6 COLS: 5-Slide Rotating Social Issue Topic Carousel */}
+          {/* LEFT 6 COLS: 5-Slide Topic Carousel (text-balance prevents orphan character wrapping) */}
           <div className="lg:col-span-6 z-10">
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -240,8 +246,7 @@ export function WaterMoonHero({
               </div>
             </div>
 
-            {/* Dynamic Slide Body */}
-            <div key={active.slug} className="wm-slide-fade space-y-3.5 min-h-[240px]">
+            <div key={active.slug} className="wm-slide-fade space-y-3.5 min-h-[235px]">
               <div className="flex flex-col sm:flex-row items-start gap-4">
                 <div className="w-full sm:w-44 aspect-[4/3] shrink-0 rounded-xl overflow-hidden border border-[#C8B182]/45 shadow-lg bg-[#0A1929]">
                   <img
@@ -251,7 +256,7 @@ export function WaterMoonHero({
                   />
                 </div>
                 <div className="space-y-2 min-w-0">
-                  <h1 className="font-serif-tc text-2xl sm:text-[1.7rem] lg:text-[1.9rem] font-bold leading-snug text-[#F5F2EB] tracking-tight">
+                  <h1 className="font-serif-tc text-xl sm:text-2xl xl:text-[1.7rem] font-bold leading-snug text-[#F5F2EB] tracking-tight text-balance">
                     {title}
                   </h1>
                   <p className="text-xs sm:text-sm text-[#F5E9C8]/90 font-medium leading-relaxed">
@@ -260,7 +265,6 @@ export function WaterMoonHero({
                 </div>
               </div>
 
-              {/* 3 Slide Metrics */}
               <div className="grid grid-cols-3 gap-2.5 pt-1">
                 {active.metrics.slice(0, 3).map((m, i) => (
                   <div
@@ -278,7 +282,6 @@ export function WaterMoonHero({
               </div>
             </div>
 
-            {/* Dual-Track CTAs */}
             <div className="flex flex-wrap items-center gap-3 pt-4">
               <button
                 type="button"
@@ -301,17 +304,17 @@ export function WaterMoonHero({
             </div>
           </div>
 
-          {/* RIGHT 6 COLS: Slowly Flowing Dual-Track Mosaic Wall */}
+          {/* RIGHT 6 COLS: Pure-Image 4-Row Circular Avatar × Rounded-Square NGO Badge Wall */}
           <div className="lg:col-span-6 relative z-10 min-w-0">
             <div className="flex items-center justify-between gap-2 mb-2 px-1">
               <div className="flex flex-wrap items-center gap-3 text-xs text-[#F5F2EB]/80">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full border border-[#C8B182] bg-[#19535B]" />
-                  {isEn ? "Circle: Volunteer Roles" : "圓框：個別義工角色"}
+                  {isEn ? "Circle: Volunteer (Illustrative)" : "圓形頭像：個別義工（示意角色）"}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-[3px] border border-[#C8B182] bg-[#C8B182]/25" />
-                  {isEn ? "Square: NGO Tracks" : "方框：NGO 合作軌道"}
+                  <span className="w-2.5 h-2.5 rounded-[3px] border border-[#C8B182] bg-[#103A40]" />
+                  {isEn ? "Square: NGO Tracks" : "方形徽章：NGO 合作軌道"}
                 </span>
               </div>
               <button
@@ -334,78 +337,126 @@ export function WaterMoonHero({
             </div>
 
             <div
-              className={`wm-marquee-container wm-marquee-mask overflow-hidden space-y-2.5 py-1.5 select-none ${
-                isMarqueePaused ? "is-paused" : ""
+              className={`wm-marquee-container wm-marquee-mask overflow-hidden space-y-2.5 py-1.5 select-none relative ${
+                isMarqueePaused || popoverActor ? "is-paused" : ""
               }`}
-              aria-label={isEn ? "Open volunteer and NGO role mosaic" : "開放義工角色與 NGO 合作軌道流動牆"}
+              aria-label={
+                isEn
+                  ? "Pure-image volunteer avatar and NGO badge mosaic"
+                  : "純圖像義工頭像與 NGO 徽章流動牆"
+              }
             >
               {MOSAIC_ROWS.map((row, rowIdx) => {
                 const trackClass =
-                  rowIdx === 0
-                    ? "wm-marquee-left"
-                    : rowIdx === 1
-                      ? "wm-marquee-right"
-                      : "wm-marquee-left-slow";
+                  rowIdx % 2 === 0
+                    ? rowIdx === 0
+                      ? "wm-marquee-left"
+                      : "wm-marquee-left-slow"
+                    : "wm-marquee-right";
                 const doubled = [...row, ...row];
                 return (
                   <div key={`m-row-${rowIdx}`} className={`wm-marquee-track ${trackClass}`}>
                     {doubled.map((actor, idx) => {
                       const isMatch = actor.issue === active.slug;
                       const NgoIcon = actor.icon ? NGO_ICONS[actor.icon] : Globe;
+                      const ringColor = ISSUE_RING[actor.issue] ?? "#C8B182";
                       return (
                         <button
-                          key={`${rowIdx}-${idx}-${actor.name}`}
+                          key={`${rowIdx}-${idx}-${actor.id}`}
                           type="button"
-                          onClick={() => handleSelectActor(actor)}
-                          className={`group flex items-center gap-2.5 px-3 py-2 border transition-all cursor-pointer shrink-0 ${
+                          aria-label={isEn ? `${actor.nameEn} - ${actor.roleEn}` : `${actor.name} - ${actor.role}`}
+                          onMouseEnter={() => setHoveredActor(actor)}
+                          onMouseLeave={() => setHoveredActor((curr) => (curr?.id === actor.id ? null : curr))}
+                          onClick={() => setPopoverActor(actor)}
+                          className={`relative shrink-0 transition-transform duration-200 hover:scale-110 focus:scale-110 cursor-pointer ${
                             actor.type === "volunteer" ? "rounded-full" : "rounded-xl"
-                          } ${
-                            isMatch
-                              ? "bg-[#103A40]/95 border-[#F5E9C8] shadow-[0_0_14px_rgba(245,233,200,0.3)] opacity-100"
-                              : "bg-[#0F2438]/85 border-[#C8B182]/25 opacity-65 hover:opacity-100 hover:border-[#F5E9C8]"
-                          }`}
+                          } ${isMatch ? "opacity-100" : "opacity-65 hover:opacity-100"}`}
                         >
                           {actor.type === "volunteer" ? (
-                            <span
-                              className="w-7 h-7 rounded-full border border-[#C8B182]/60 flex items-center justify-center shrink-0 text-[11px] font-bold text-[#F5E9C8]"
-                              style={{ backgroundColor: actor.bg ?? "#163A4A" }}
-                              aria-hidden="true"
+                            <div
+                              className="w-12 h-12 sm:w-14 sm:h-14 rounded-full p-[2px] shadow-md"
+                              style={{
+                                border: `2px solid ${isMatch ? "#F5E9C8" : ringColor}`,
+                                boxShadow: isMatch ? "0 0 14px rgba(245,233,200,0.38)" : undefined,
+                              }}
                             >
-                              <span
-                                className="w-3 h-3 rounded-full"
-                                style={{ backgroundColor: actor.shirt ?? "#C8B182" }}
+                              <img
+                                src={actor.avatarUrl}
+                                alt={isEn ? actor.nameEn : actor.name}
+                                className="w-full h-full rounded-full object-cover"
                               />
-                            </span>
+                            </div>
                           ) : (
-                            <span
-                              className="w-7 h-7 rounded-lg bg-[#C8B182]/20 border border-[#C8B182]/50 flex items-center justify-center shrink-0 text-[#F5E9C8]"
-                              aria-hidden="true"
+                            <div
+                              className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#103A40] flex items-center justify-center relative overflow-hidden shadow-md"
+                              style={{
+                                border: `2px solid ${isMatch ? "#F5E9C8" : "rgba(200,177,130,0.45)"}`,
+                                boxShadow: isMatch ? "0 0 14px rgba(245,233,200,0.35)" : undefined,
+                              }}
                             >
-                              <NgoIcon className="w-3.5 h-3.5" />
-                            </span>
+                              <NgoIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#F5E9C8]" aria-hidden="true" />
+                              <span
+                                className="absolute bottom-0 right-0 w-3 h-3 rounded-tl-md bg-[#0F9D8A]"
+                                aria-hidden="true"
+                              />
+                            </div>
                           )}
-                          <div className="text-left leading-tight">
-                            <div className="text-xs font-bold text-[#F5F2EB] whitespace-nowrap">
-                              {isEn ? actor.nameEn : actor.name}
-                            </div>
-                            <div className="text-[10px] text-[#F5E9C8]/75 whitespace-nowrap">
-                              {isEn ? actor.roleEn : actor.role}
-                            </div>
-                          </div>
                         </button>
                       );
                     })}
                   </div>
                 );
               })}
+
+              {/* Click / Tap Floating Popover Micro-Card */}
+              {popoverActor && (
+                <div
+                  role="dialog"
+                  aria-label={isEn ? popoverActor.nameEn : popoverActor.name}
+                  className="absolute inset-x-4 bottom-2 z-30 rounded-xl bg-[#0F2438]/95 backdrop-blur-md border border-[#F5E9C8]/55 p-3.5 shadow-2xl flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#F5E9C8]">
+                      <span>{isEn ? popoverActor.nameEn : popoverActor.name}</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#103A40] border border-[#C8B182]/40 text-[#F5F2EB]/85">
+                        {isEn ? popoverActor.regionEn : popoverActor.region}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#F5F2EB]/80 mt-0.5 truncate">
+                      {isEn ? popoverActor.roleEn : popoverActor.role}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const idx = issues.findIndex((i) => i.slug === popoverActor.issue);
+                        if (idx >= 0) setActiveIdx(idx);
+                        onFilterByIssue(popoverActor.issue);
+                        setPopoverActor(null);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-[#D97736] hover:bg-[#BF6425] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      {isEn ? "Filter Issue →" : "篩選此議題模板 →"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPopoverActor(null)}
+                      className="p-1 text-[#F5F2EB]/60 hover:text-white cursor-pointer"
+                      aria-label={isEn ? "Close card" : "關閉微名片"}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
+            {/* Single-line Hover / Status Bar */}
             <div className="mt-2 wm-glass-panel rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />
-                <span className="text-[#F5F2EB]/90 truncate">
-                  {spotlightReadout}
-                </span>
+                <span className="w-2 h-2 rounded-full bg-[#0F9D8A] shrink-0 animate-pulse" />
+                <span className="text-[#F5F2EB]/90 truncate">{statusLineText}</span>
               </div>
             </div>
           </div>

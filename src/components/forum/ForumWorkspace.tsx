@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { PostComposer } from "@/components/forum/PostComposer";
+import { ForumGovernancePanel } from "@/components/forum/ForumGovernancePanel";
 import { WorkingGroupCard } from "@/components/forum/WorkingGroupCard";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { ForumPostItem } from "@/app/api/forum/posts/route";
@@ -289,8 +290,9 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
         </Link>
       </aside>
 
-      {/* Center 6 Cols: Composer + Thread Feed */}
+      {/* Center 6 Cols: Governance Proposals + Composer + Thread Feed */}
       <div className="lg:col-span-6 space-y-4">
+        <ForumGovernancePanel />
         <PostComposer onCreated={(newPost) => setPosts((prev) => [newPost, ...prev])} />
 
         <div className="flex items-center justify-between text-xs text-[var(--color-ink-muted)] px-1">

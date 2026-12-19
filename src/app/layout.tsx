@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { LocaleProvider, type Locale } from "@/components/i18n/LocaleProvider";
+import { MemberPortalProvider } from "@/components/auth/MemberPortalProvider";
 import { TopUtilityBar } from "@/components/layout/TopUtilityBar";
 import { MainNavbar } from "@/components/layout/MainNavbar";
 import { AllianceFooter } from "@/components/layout/AllianceFooter";
@@ -47,15 +48,17 @@ export default async function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col">
         <LocaleProvider initialLocale={initialLocale}>
-          <a href="#main" className="skip-link">
-            {initialLocale === "en" ? "Skip to main content" : "跳至主要內容"}
-          </a>
-          <TopUtilityBar />
-          <MainNavbar />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <AllianceFooter />
+          <MemberPortalProvider>
+            <a href="#main" className="skip-link">
+              {initialLocale === "en" ? "Skip to main content" : "跳至主要內容"}
+            </a>
+            <TopUtilityBar />
+            <MainNavbar />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <AllianceFooter />
+          </MemberPortalProvider>
         </LocaleProvider>
       </body>
     </html>

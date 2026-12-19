@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import heroIssues from "@/config/hero-issues.json";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import type { HeroIssueItem } from "@/types/issue";
 
 const QUICK_ROUTES = [
@@ -64,9 +65,9 @@ const QUICK_ROUTES = [
 
 export function TopUtilityBar() {
   const { isEn, toggleLocale } = useLocale();
+  const { member, openAuthModal, openProfileModal } = useMemberPortal();
   const pathname = usePathname();
   const isHomeDark = pathname === "/";
-  const [signedIn, setSignedIn] = useState(true);
   const [seniorMode, setSeniorMode] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -193,42 +194,45 @@ export function TopUtilityBar() {
               <span className="font-semibold">{isEn ? "EN" : "繁中"}</span>
             </button>
 
-            {signedIn && (
+            {member && (
               <Link
                 href="/points"
                 className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[var(--color-eco-teal)]/25 border border-teal-300/40 px-2.5 py-0.5 text-teal-100 hover:bg-[var(--color-eco-teal)]/40 transition-colors"
                 title={isEn ? "Open Bilateral Points Hub" : "檢視雙邊共用點數中心"}
               >
                 <Coins className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
-                <span className="tabular-nums-strict font-semibold">1,250 WP</span>
+                <span className="tabular-nums-strict font-semibold">
+                  {member.effective_credit} Credit
+                </span>
               </Link>
             )}
 
             <button
               type="button"
-              onClick={() => setSignedIn((prev) => !prev)}
+              onClick={() => (member ? openProfileModal() : openAuthModal())}
+              data-testid="oauth-member-btn"
               className="inline-flex items-center gap-1 rounded px-2 py-1 text-slate-100 hover:bg-white/10 transition-colors cursor-pointer"
               title={
-                signedIn
+                member
                   ? isEn
-                    ? "Switch to guest view"
-                    : "切換為訪客檢視"
+                    ? "Open member profile & focus issues"
+                    : "開啟會員個人頁與關注議題設定"
                   : isEn
-                    ? "Demo sign-in as volunteer"
-                    : "示範登入義工帳號"
+                    ? "Sign in with Google or Microsoft OAuth"
+                    : "使用 Google / Microsoft OAuth 登入"
               }
             >
-              {signedIn ? (
+              {member ? (
                 <>
                   <UserCheck className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
-                  <span className="hidden sm:inline">
-                    {isEn ? "Volunteer" : "義工帳戶"}
+                  <span className="hidden sm:inline max-w-[110px] truncate">
+                    {member.display_name}
                   </span>
                 </>
               ) : (
                 <>
                   <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{isEn ? "Sign in" : "登入／註冊"}</span>
+                  <span>{isEn ? "OAuth Sign In" : "OAuth 登入"}</span>
                 </>
               )}
             </button>

@@ -5,9 +5,12 @@ import { usePathname } from "next/navigation";
 import { ExternalLink, FileText, Lock, Mail, ShieldCheck } from "lucide-react";
 import { ALLIANCE_PARTNERS } from "@/config/homeData";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export function AllianceFooter() {
   const { isEn } = useLocale();
+  const { openIntakeModal } = useMemberPortal();
   const pathname = usePathname();
   const isHomeDark = pathname === "/";
 
@@ -29,12 +32,13 @@ export function AllianceFooter() {
                 ? "Alliance Partners & Open Coalition Tracks"
                 : "聯盟夥伴與開放合作領域"}
             </h2>
-            <a
-              href="mailto:contact@wonderland.ngo?subject=NGO%20Alliance%20Partnership%20Inquiry"
-              className="text-xs font-medium text-slate-300 hover:text-white underline underline-offset-4"
+            <button
+              type="button"
+              onClick={() => openIntakeModal("ngo_onboarding")}
+              className="text-xs font-medium text-teal-300 hover:text-white underline underline-offset-4 cursor-pointer text-left sm:text-right"
             >
               {isEn ? "Apply to become an NGO Partner →" : "申請加入成為公益夥伴 →"}
-            </a>
+            </button>
           </div>
           <p className="text-xs text-slate-400 mb-5 leading-relaxed">
             {isEn
@@ -69,21 +73,7 @@ export function AllianceFooter() {
         {/* Main Footer Columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
           <div className="md:col-span-2 lg:col-span-5 space-y-4">
-            <div className="flex items-center gap-3">
-              <span className="w-9 h-9 rounded-lg bg-white text-[var(--color-trust-navy)] font-bold text-sm flex items-center justify-center">
-                HH
-              </span>
-              <div>
-                <div className="font-bold text-white text-base">
-                  {isEn ? "Haven of Hope" : "水月道場・希望之園"}
-                </div>
-                <div className="text-xs text-slate-300">
-                  {isEn
-                    ? "Global Civil Society Alliance · wonderland.ngo"
-                    : "Haven of Hope Alliance · wonderland.ngo"}
-                </div>
-              </div>
-            </div>
+            <BrandLogo dark />
             <p className="text-sm text-slate-300 leading-relaxed">
               {isEn
                 ? "An international-standard civil society and NGO coalition platform combining AI anti-fraud threat intelligence, thematic working groups, remote micro-volunteering, and an auditable double-entry civic points ledger."
@@ -195,13 +185,10 @@ export function AllianceFooter() {
                 ? "NGO partnerships, incident assistance, press verification, or governance reports:"
                 : "NGO 結盟、資安事件協助、媒體查證或年度治理報告索取："}
             </p>
-            <a
-              href="mailto:contact@wonderland.ngo"
-              className="inline-flex items-center gap-2 max-w-full rounded-lg bg-white/10 hover:bg-white/15 px-3.5 py-2 text-sm font-semibold text-white transition-colors break-all"
-            >
+            <div className="inline-flex items-center gap-2 max-w-full rounded-lg bg-white/10 px-3.5 py-2 text-sm font-semibold text-white select-all break-all">
               <Mail className="w-4 h-4 text-teal-300 shrink-0" aria-hidden="true" />
               <span>contact@wonderland.ngo</span>
-            </a>
+            </div>
             <p className="text-xs text-slate-400 pt-1">
               {isEn
                 ? "The Inaugural 2026 Annual Impact Report is published every Q1 under CC BY-SA 4.0."

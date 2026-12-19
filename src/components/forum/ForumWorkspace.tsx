@@ -16,6 +16,7 @@ import {
 import { PostComposer } from "@/components/forum/PostComposer";
 import { ForumGovernancePanel } from "@/components/forum/ForumGovernancePanel";
 import { WorkingGroupCard } from "@/components/forum/WorkingGroupCard";
+import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { ForumPostItem } from "@/app/api/forum/posts/route";
 import type { ForumPostType, WorkingGroupSummary } from "@/types/forum";
@@ -153,7 +154,8 @@ export function WorkingGroupsClient({ groups }: { groups: WorkingGroupSummary[] 
 }
 
 export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[] }) {
-  const { isEn } = useLocale();
+  const { locale, isEn } = useLocale();
+  const { member, openAuthModal } = useMemberPortal();
   const [posts, setPosts] = useState<ForumPostItem[]>(initialPosts);
   const [selectedBoard, setSelectedBoard] = useState<string>("all");
   const [selectedType, setSelectedType] = useState<"all" | ForumPostType>("all");
@@ -161,6 +163,7 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
   const [expandedPostId, setExpandedPostId] = useState<string | null>(initialPosts[0]?.id ?? null);
   const [replyDraft, setReplyDraft] = useState<Record<string, string>>({});
   const [replySending, setReplySending] = useState<string | null>(null);
+  const [replyError, setReplyError] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetch("/api/forum/posts")
@@ -182,24 +185,38 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
 
   async function handleReplySubmit(postId: string, e: React.FormEvent) {
     e.preventDefault();
+    if (!member) {
+      openAuthModal();
+      return;
+    }
     const text = (replyDraft[postId] ?? "").trim();
     if (text.length < 2) return;
     setReplySending(postId);
+    setReplyError((prev) => ({ ...prev, [postId]: "" }));
     try {
       const res = await fetch("/api/forum/replies", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          locale,
           postId,
           body: text,
-          authorName: isEn ? "Haven of Hope Volunteer" : "希望之園義工夥伴",
           consent: true,
         }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
+        error?: string;
         reply?: ForumPostItem["replies"][number];
       };
+      if (res.status === 401) {
+        openAuthModal();
+        setReplyError((prev) => ({
+          ...prev,
+          [postId]: data.error ?? (isEn ? "Sign-in required to reply." : "請先登入 OAuth 再回覆。"),
+        }));
+        return;
+      }
       if (res.ok && data.ok && data.reply) {
         setPosts((prev) =>
           prev.map((p) =>
@@ -207,6 +224,8 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
           )
         );
         setReplyDraft((prev) => ({ ...prev, [postId]: "" }));
+      } else if (data.error) {
+        setReplyError((prev) => ({ ...prev, [postId]: data.error! }));
       }
     } finally {
       setReplySending(null);
@@ -386,32 +405,56 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                       ))}
                     </div>
 
-                    <form
-                      onSubmit={(e) => handleReplySubmit(post.id, e)}
-                      className="flex gap-2 items-center"
-                    >
-                      <input
-                        type="text"
-                        value={replyDraft[post.id] ?? ""}
-                        onChange={(e) =>
-                          setReplyDraft((prev) => ({ ...prev, [post.id]: e.target.value }))
-                        }
-                        placeholder={
-                          isEn
-                            ? "Add a de-identified reply or verification note..."
-                            : "新增去識別化回覆或補充查核線索..."
-                        }
-                        className="flex-1 rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs"
-                      />
-                      <button
-                        type="submit"
-                        disabled={replySending === post.id}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-trust-navy)] px-3 py-2 text-xs font-bold text-white cursor-pointer"
+                    {member ? (
+                      <form
+                        onSubmit={(e) => handleReplySubmit(post.id, e)}
+                        className="space-y-1.5"
                       >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>{isEn ? "Reply" : "回覆"}</span>
-                      </button>
-                    </form>
+                        <div className="flex gap-2 items-center">
+                          <input
+                            type="text"
+                            value={replyDraft[post.id] ?? ""}
+                            onChange={(e) =>
+                              setReplyDraft((prev) => ({ ...prev, [post.id]: e.target.value }))
+                            }
+                            placeholder={
+                              isEn
+                                ? `Reply as ${member.display_name} (de-identified)...`
+                                : `以 ${member.display_name} 身分新增去識別化回覆...`
+                            }
+                            className="flex-1 rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs"
+                          />
+                          <button
+                            type="submit"
+                            disabled={replySending === post.id}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-trust-navy)] px-3 py-2 text-xs font-bold text-white cursor-pointer"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            <span>{isEn ? "Reply" : "回覆"}</span>
+                          </button>
+                        </div>
+                        {replyError[post.id] && (
+                          <div className="text-[11px] font-semibold text-[var(--color-alert-crimson)]">
+                            {replyError[post.id]}
+                          </div>
+                        )}
+                      </form>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 border border-[var(--color-border-subtle)] px-3 py-2 text-xs text-[var(--color-ink-muted)]">
+                        <span>
+                          {isEn
+                            ? "Sign in with Google or Microsoft OAuth to reply."
+                            : "請先透過 Google 或 Microsoft OAuth 登入後回覆。"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={openAuthModal}
+                          className="rounded-md bg-[var(--color-trust-navy)] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer shrink-0"
+                        >
+                          {isEn ? "Sign In" : "登入"}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </article>

@@ -16,6 +16,14 @@ export interface CloudflareWorkerEnv {
   NOTIFY_FROM?: string;
   NOTIFY_TO?: string;
   ADMIN_API_TOKEN?: string;
+  AUTH_SESSION_SECRET?: string;
+  AUTH_BASE_URL?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  MICROSOFT_CLIENT_ID?: string;
+  MICROSOFT_CLIENT_SECRET?: string;
+  MICROSOFT_TENANT_ID?: string;
+  ALLOW_DEV_MOCK_OAUTH?: string;
 }
 
 /**

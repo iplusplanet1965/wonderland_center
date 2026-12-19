@@ -1,2 +1,22 @@
 # Local development secrets (copy to .dev.vars; never commit real values)
 NOTIFY_TO=contact@wonderland.ngo
+
+# Required in production (generate 32+ random bytes, e.g. openssl rand -base64 32)
+AUTH_SESSION_SECRET=
+# Optional override (defaults to request origin, e.g. https://wonderland.ngo)
+AUTH_BASE_URL=
+
+# Google OAuth 2.0 / OIDC credentials
+# Callback URL: https://wonderland.ngo/api/v1/auth/oauth/google/callback
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Microsoft Entra ID OAuth 2.0 / OIDC credentials
+# Callback URL: https://wonderland.ngo/api/v1/auth/oauth/microsoft/callback
+MICROSOFT_CLIENT_ID=
+MICROSOFT_CLIENT_SECRET=
+# Optional: "common" (default, personal + org accounts), "organizations", or specific tenant ID
+MICROSOFT_TENANT_ID=common
+
+# Localhost-only mock login escape hatch (never set to "true" in production)
+ALLOW_DEV_MOCK_OAUTH=false

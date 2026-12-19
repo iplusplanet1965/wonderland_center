@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCloudflareEnv } from "@/lib/db/cfEnv";
+import { getCurrentSessionMember } from "@/lib/governance/governanceService";
 import { sanitizePiiText } from "@/lib/security/piiSanitizer";
 import { FEATURED_FORUM_THREADS } from "@/config/homeData";
 import type { ForumPostType } from "@/types/forum";
@@ -7,8 +8,10 @@ import type { ForumPostType } from "@/types/forum";
 export interface ForumReplyItem {
   id: string;
   postId: string;
+  authorMemberId?: string;
   authorName: string;
   authorNameEn?: string;
+  authorOrg?: string;
   body: string;
   bodyEn?: string;
   createdAt: string;
@@ -22,6 +25,7 @@ export interface ForumPostItem {
   titleEn?: string;
   body: string;
   bodyEn?: string;
+  authorMemberId?: string;
   authorName: string;
   authorNameEn?: string;
   authorOrg?: string;
@@ -115,13 +119,26 @@ export async function POST(request: Request) {
   }
 
   const locale = body.locale === "en" ? "en" : "zh-TW";
+  const member = await getCurrentSessionMember();
+  if (!member) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          locale === "en"
+            ? "Please sign in with Google or Microsoft OAuth before posting."
+            : "請先透過 Google 或 Microsoft OAuth 登入會員帳號後再發布貼文。",
+      },
+      { status: 401, headers: { "cache-control": "no-store" } }
+    );
+  }
+
   const boardRaw = String(body.board ?? "ai_security").trim();
   const postTypeRaw = String(body.postType ?? "discussion").trim() as ForumPostType;
   const rawTitle = String(body.title ?? "").trim().slice(0, 120);
   const rawBody = String(body.body ?? "").trim().slice(0, 2000);
-  const authorName =
-    String(body.author_name ?? body.authorName ?? "").trim().slice(0, 40) ||
-    (locale === "en" ? "Anonymous Member" : "匿名夥伴");
+  const authorName = member.display_name.slice(0, 60);
+  const authorOrg = member.org_name ? member.org_name.slice(0, 80) : undefined;
   const issueSlug = String(body.issueSlug ?? "ai-security-anti-fraud").trim().slice(0, 80);
   const consent = body.consent === true;
 
@@ -167,12 +184,15 @@ export async function POST(request: Request) {
     titleEn: sanitizedTitle.sanitizedText,
     body: sanitizedBody.sanitizedText,
     bodyEn: sanitizedBody.sanitizedText,
+    authorMemberId: member.member_id,
     authorName: sanitizedAuthor,
     authorNameEn: sanitizedAuthor,
+    authorOrg,
+    authorOrgEn: authorOrg,
     tags: [postType === "scam_report" ? "AI 詐騙通報" : "社群討論"],
     tagsEn: [postType === "scam_report" ? "AI Scam Report" : "Community"],
     issueSlug,
-    verified: false,
+    verified: member.is_verified_ngo,
     pinned: false,
     createdAt: new Date().toISOString(),
     replies: [],

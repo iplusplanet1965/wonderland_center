@@ -1,9 +1,15 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   DEFAULT_GOVERNANCE_CONFIG,
   SEED_FORM_DEFINITIONS,
   SEED_ISSUE_PROPOSALS,
 } from "@/config/governanceSeedData";
+import {
+  MEMBER_COOKIE_NAME,
+  getSessionSecret,
+  sha256Base64Url,
+  verifyMemberSessionToken,
+} from "@/lib/auth/sessionToken";
 import { getCloudflareEnv, type D1DatabaseLike } from "@/lib/db/cfEnv";
 import { sanitizePiiText } from "@/lib/security/piiSanitizer";
 import type {
@@ -15,7 +21,7 @@ import type {
   OAuthProvider,
 } from "@/types/governance";
 
-export const MEMBER_COOKIE_NAME = "wonderland_member";
+export { MEMBER_COOKIE_NAME };
 
 interface MemoryGovernanceStore {
   config: GovernanceConfigMap;
@@ -241,9 +247,25 @@ export async function getMemberById(memberId: string): Promise<MemberProfile | n
 export async function getCurrentSessionMember(): Promise<MemberProfile | null> {
   try {
     const store = await cookies();
-    const memberId = store.get(MEMBER_COOKIE_NAME)?.value;
-    if (!memberId) return null;
-    return await getMemberById(memberId);
+    const rawToken = store.get(MEMBER_COOKIE_NAME)?.value;
+    if (!rawToken) return null;
+
+    let isLocal = false;
+    try {
+      const hdrs = await headers();
+      const host = (hdrs.get("x-forwarded-host") || hdrs.get("host") || "").toLowerCase();
+      isLocal = host.startsWith("localhost") || host.startsWith("127.0.0.1");
+    } catch {
+      isLocal = false;
+    }
+
+    const secret = await getSessionSecret({ allowEphemeralDev: isLocal });
+    if (!secret) return null;
+
+    const claims = await verifyMemberSessionToken(rawToken, secret);
+    if (!claims) return null;
+
+    return await getMemberById(claims.sub);
   } catch {
     return null;
   }
@@ -251,18 +273,22 @@ export async function getCurrentSessionMember(): Promise<MemberProfile | null> {
 
 export async function upsertOAuthMember(input: {
   provider: OAuthProvider;
+  subject?: string;
   email: string;
   displayName?: string;
   actorType?: "individual_volunteer" | "ngo_organization";
   orgName?: string;
 }): Promise<MemberProfile> {
   const email = input.email.trim().toLowerCase();
-  const subject = `${input.provider}:${email}`;
+  const providerSubject = (input.subject?.trim() || `${input.provider}:${email}`).slice(0, 180);
   const displayName =
     (input.displayName?.trim() || email.split("@")[0] || "Civic Member").slice(0, 60);
   const actorType =
     input.actorType === "ngo_organization" ? "ngo_organization" : "individual_volunteer";
-  const memberId = `mem-${input.provider}-${Buffer.from(email).toString("base64url").slice(0, 14)}`;
+  const hash = (await sha256Base64Url(`${input.provider}:${providerSubject}`)).slice(0, 16);
+  const memberId = `mem-${input.provider}-${hash}`;
+  const cleanOrgName = input.orgName?.trim().slice(0, 80) || null;
+  const nowIso = new Date().toISOString();
 
   const env = await getCloudflareEnv();
   if (env.DB) {
@@ -272,7 +298,7 @@ export async function upsertOAuthMember(input: {
         const existing = await env.DB.prepare(
           "SELECT member_id FROM members WHERE oauth_provider = ? AND oauth_subject = ?"
         )
-          .bind(input.provider, subject)
+          .bind(input.provider, providerSubject)
           .first<{ member_id: string }>();
 
         const targetId = existing?.member_id ?? memberId;
@@ -286,17 +312,24 @@ export async function upsertOAuthMember(input: {
             .bind(
               targetId,
               input.provider,
-              subject,
+              providerSubject,
               email,
               actorType,
               displayName,
-              input.orgName?.trim() || null
+              cleanOrgName
             )
             .run();
           await env.DB.prepare(
             "INSERT OR IGNORE INTO member_issue_interests (member_id, issue_slug) VALUES (?, 'ai-fraud')"
           )
             .bind(targetId)
+            .run();
+        } else {
+          // Keep existing actor_type, is_verified_ngo, effective_credit, and interests intact.
+          await env.DB.prepare(
+            "UPDATE members SET email = ?, updated_at = ? WHERE member_id = ?"
+          )
+            .bind(email, nowIso, targetId)
             .run();
         }
         const loaded = await getMemberById(targetId);
@@ -316,13 +349,15 @@ export async function upsertOAuthMember(input: {
       email,
       actor_type: actorType,
       display_name: displayName,
-      org_name: input.orgName?.trim() || null,
+      org_name: cleanOrgName,
       is_verified_ngo: false,
       skills: [],
       effective_credit: 250,
       interests: ["ai-fraud"],
     };
     store.members.set(memberId, mem);
+  } else {
+    mem.email = email;
   }
   return structuredClone(mem);
 }

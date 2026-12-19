@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, FileEdit, MessageSquarePlus, Send, ShieldAlert, Vote } from "lucide-react";
+import { AlertTriangle, FileEdit, LogIn, MessageSquarePlus, Send, ShieldAlert, Vote } from "lucide-react";
 import { sanitizePiiText } from "@/lib/security/piiSanitizer";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import type { ForumPostType } from "@/types/forum";
 import type { ForumPostItem } from "@/app/api/forum/posts/route";
 
@@ -51,6 +52,7 @@ const POST_TYPE_OPTIONS: {
 
 export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) => void }) {
   const { locale, isEn } = useLocale();
+  const { member, openAuthModal } = useMemberPortal();
   const [open, setOpen] = useState(false);
   const [postType, setPostType] = useState<ForumPostType>("discussion");
   const [board, setBoard] = useState<"ai_security" | "privacy_needs" | "co_action" | "policy">(
@@ -58,7 +60,6 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
   );
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [authorName, setAuthorName] = useState("");
   const [consent, setConsent] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +68,10 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!member) {
+      openAuthModal();
+      return;
+    }
     setError(null);
     setSubmitting(true);
     try {
@@ -79,11 +84,18 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
           postType,
           title,
           body,
-          authorName: authorName.trim() || (isEn ? "Anonymous Member" : "匿名夥伴"),
           consent,
         }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; post?: ForumPostItem };
+      if (res.status === 401) {
+        openAuthModal();
+        setError(
+          data.error ??
+            (isEn ? "Please sign in with OAuth to publish." : "請先登入 OAuth 會員帳號再發布。")
+        );
+        return;
+      }
       if (!res.ok || !data.ok || !data.post) {
         setError(
           data.error ??
@@ -117,10 +129,27 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
         </div>
         <button
           type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          className="rounded-lg bg-[var(--color-action-coral)] hover:bg-[var(--color-action-coral-hover)] px-4 py-2 text-xs sm:text-sm font-bold text-white cursor-pointer transition-colors"
+          onClick={() => {
+            if (!member) {
+              openAuthModal();
+              return;
+            }
+            setOpen((prev) => !prev);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-action-coral)] hover:bg-[var(--color-action-coral-hover)] px-4 py-2 text-xs sm:text-sm font-bold text-white cursor-pointer transition-colors"
         >
-          {open ? (isEn ? "Close Composer" : "收合發文器") : isEn ? "+ New Post" : "+ 撰寫新貼文"}
+          {!member ? (
+            <>
+              <LogIn className="w-3.5 h-3.5" />
+              <span>{isEn ? "Sign In to Post" : "登入後發文"}</span>
+            </>
+          ) : open ? (
+            isEn ? "Close Composer" : "收合發文器"
+          ) : isEn ? (
+            "+ New Post"
+          ) : (
+            "+ 撰寫新貼文"
+          )}
         </button>
       </div>
 
@@ -183,17 +212,21 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
               </select>
             </label>
 
-            <label className="block space-y-1 text-xs font-semibold text-[var(--color-ink-primary)]">
-              <span>{isEn ? "Display Name (Optional)" : "發文稱呼（選填）"}</span>
-              <input
-                type="text"
-                value={authorName}
-                onChange={(e) => setAuthorName(e.target.value)}
-                placeholder={isEn ? "Default: Anonymous Member" : "預設：匿名夥伴"}
-                maxLength={40}
-                className="w-full rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm font-normal"
-              />
-            </label>
+            <div className="block space-y-1 text-xs font-semibold text-[var(--color-ink-primary)]">
+              <span>{isEn ? "Posting As (OAuth Verified)" : "發文身分（OAuth 驗證）"}</span>
+              <div className="w-full rounded-lg border border-[var(--color-border-subtle)] bg-slate-50 px-3 py-2 text-sm font-semibold text-[var(--color-trust-navy)] flex items-center justify-between gap-2">
+                <span className="truncate">{member?.display_name ?? ""}</span>
+                {member && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] shrink-0">
+                    {member.actor_type === "ngo_organization"
+                      ? isEn
+                        ? "NGO"
+                        : "NGO"
+                      : `${member.effective_credit} Credit`}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
 
           <label className="block space-y-1 text-xs font-semibold text-[var(--color-ink-primary)]">

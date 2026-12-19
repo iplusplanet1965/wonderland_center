@@ -7,7 +7,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { CheckCircle2, LogOut, ShieldCheck, UserCheck, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, LogOut, ShieldCheck, UserCheck, X } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { SEED_FORM_DEFINITIONS } from "@/config/governanceSeedData";
 import type {
@@ -17,9 +17,19 @@ import type {
   OAuthProvider,
 } from "@/types/governance";
 
+interface OAuthAvailability {
+  google: boolean;
+  microsoft: boolean;
+  sessionReady: boolean;
+  devMockAllowed: boolean;
+}
+
+const PENDING_INTAKE_STORAGE_KEY = "wonderland_pending_intake";
+
 interface MemberPortalContextValue {
   member: MemberProfile | null;
   loading: boolean;
+  providers: OAuthAvailability;
   openAuthModal: () => void;
   openProfileModal: () => void;
   openIntakeModal: (formKey: IntakeFormKey) => void;
@@ -27,9 +37,17 @@ interface MemberPortalContextValue {
   refreshSession: () => Promise<void>;
 }
 
+const DEFAULT_PROVIDERS: OAuthAvailability = {
+  google: false,
+  microsoft: false,
+  sessionReady: false,
+  devMockAllowed: false,
+};
+
 const MemberPortalContext = createContext<MemberPortalContextValue>({
   member: null,
   loading: false,
+  providers: DEFAULT_PROVIDERS,
   openAuthModal: () => {},
   openProfileModal: () => {},
   openIntakeModal: () => {},
@@ -48,14 +66,23 @@ const ISSUE_LABELS = [
 export function MemberPortalProvider({ children }: { children: React.ReactNode }) {
   const { isEn } = useLocale();
   const [member, setMember] = useState<MemberProfile | null>(null);
+  const [providers, setProviders] = useState<OAuthAvailability>(DEFAULT_PROVIDERS);
   const [loading, setLoading] = useState(true);
 
   const [authOpen, setAuthOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [intakeFormKey, setIntakeFormKey] = useState<IntakeFormKey | null>(null);
   const [pendingIntakeAfterAuth, setPendingIntakeAfterAuth] = useState<IntakeFormKey | null>(null);
+  const [authNotice, setAuthNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(
+    null
+  );
 
-  // OAuth form state
+  // Real OAuth selection state
+  const [actorType, setActorType] = useState<"individual_volunteer" | "ngo_organization">(
+    "individual_volunteer"
+  );
+  const [orgName, setOrgName] = useState("");
+  // Localhost dev-mock state (only rendered when ALLOW_DEV_MOCK_OAUTH=true on localhost)
   const [oauthProvider, setOauthProvider] = useState<OAuthProvider>("google");
   const [oauthEmail, setOauthEmail] = useState("");
   const [oauthName, setOauthName] = useState("");
@@ -69,12 +96,52 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
   const [intakeErr, setIntakeErr] = useState<string | null>(null);
   const [trackingResult, setTrackingResult] = useState<string | null>(null);
 
+  const mapAuthErrorReason = useCallback(
+    (reason: string | null): string => {
+      switch (reason) {
+        case "google_not_configured":
+          return isEn
+            ? "Google OAuth credentials are not yet configured on this environment."
+            : "此環境尚未設定 Google OAuth 憑證（GOOGLE_CLIENT_ID / SECRET）。";
+        case "microsoft_not_configured":
+          return isEn
+            ? "Microsoft OAuth credentials are not yet configured on this environment."
+            : "此環境尚未設定 Microsoft OAuth 憑證（MICROSOFT_CLIENT_ID / SECRET）。";
+        case "missing_session_secret":
+          return isEn
+            ? "Session signing secret (AUTH_SESSION_SECRET) is not yet configured."
+            : "尚未設定 Session 簽章密鑰（AUTH_SESSION_SECRET）。";
+        case "cancelled":
+          return isEn ? "Sign-in was cancelled." : "已取消 OAuth 授權登入。";
+        case "csrf_state_mismatch":
+        case "invalid_oauth_state":
+        case "missing_oauth_state":
+          return isEn
+            ? "Security verification expired. Please try signing in again."
+            : "安全驗證狀態已逾期或不符，請重新點擊登入。";
+        case "email_not_verified":
+          return isEn
+            ? "Your provider account email must be verified to sign in."
+            : "您的帳號信箱尚未通過驗證，無法登入。";
+        default:
+          return isEn
+            ? "OAuth sign-in failed. Please try again."
+            : "OAuth 登入驗證失敗，請稍後再試。";
+      }
+    },
+    [isEn]
+  );
+
   const refreshSession = useCallback(async () => {
     try {
       const resp = await fetch("/api/v1/auth/session", { cache: "no-store" });
       if (resp.ok) {
-        const data = (await resp.json()) as { member?: MemberProfile | null };
+        const data = (await resp.json()) as {
+          member?: MemberProfile | null;
+          providers?: OAuthAvailability;
+        };
         setMember(data.member ?? null);
+        if (data.providers) setProviders(data.providers);
       }
     } catch {
       // ignore offline
@@ -118,6 +185,11 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
       const def = SEED_FORM_DEFINITIONS.find((f) => f.form_key === key);
       if (def?.requires_oauth && !member) {
         setPendingIntakeAfterAuth(key);
+        try {
+          window.sessionStorage.setItem(PENDING_INTAKE_STORAGE_KEY, key);
+        } catch {
+          // ignore storage errors
+        }
         setAuthOpen(true);
         return;
       }
@@ -126,7 +198,69 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
     [loadIntakeForm, member]
   );
 
-  async function handleOAuthSubmit(e: React.FormEvent) {
+  // Handle OAuth callback query parameters (?auth=ok / ?auth=error&reason=...)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const authStatus = url.searchParams.get("auth");
+    if (!authStatus) return;
+
+    const reason = url.searchParams.get("reason");
+    const prov = url.searchParams.get("provider");
+    url.searchParams.delete("auth");
+    url.searchParams.delete("reason");
+    url.searchParams.delete("provider");
+    window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+
+    if (authStatus === "ok") {
+      const label = prov === "microsoft" ? "Microsoft" : "Google";
+      setAuthNotice({
+        kind: "ok",
+        text: isEn
+          ? `Signed in via ${label} OAuth.`
+          : `已透過 ${label} OAuth 完成登入。`,
+      });
+      void refreshSession().then(() => {
+        try {
+          const pending = window.sessionStorage.getItem(PENDING_INTAKE_STORAGE_KEY) as
+            | IntakeFormKey
+            | null;
+          if (pending) {
+            window.sessionStorage.removeItem(PENDING_INTAKE_STORAGE_KEY);
+            void loadIntakeForm(pending);
+          }
+        } catch {
+          // ignore
+        }
+      });
+    } else {
+      setOauthErr(mapAuthErrorReason(reason));
+      setAuthNotice({ kind: "error", text: mapAuthErrorReason(reason) });
+      setAuthOpen(true);
+    }
+  }, [isEn, loadIntakeForm, mapAuthErrorReason, refreshSession]);
+
+  function startOAuthRedirect(provider: "google" | "microsoft") {
+    setOauthErr(null);
+    if (pendingIntakeAfterAuth) {
+      try {
+        window.sessionStorage.setItem(PENDING_INTAKE_STORAGE_KEY, pendingIntakeAfterAuth);
+      } catch {
+        // ignore
+      }
+    }
+    const returnTo = `${window.location.pathname}${window.location.search}`;
+    const qs = new URLSearchParams({
+      returnTo,
+      actor_type: actorType,
+    });
+    if (actorType === "ngo_organization" && orgName.trim()) {
+      qs.set("org_name", orgName.trim());
+    }
+    window.location.assign(`/api/v1/auth/oauth/${provider}/start?${qs.toString()}`);
+  }
+
+  async function handleDevMockSubmit(e: React.FormEvent) {
     e.preventDefault();
     setOauthBusy(true);
     setOauthErr(null);
@@ -138,6 +272,8 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
           provider: oauthProvider,
           email: oauthEmail,
           display_name: oauthName,
+          actor_type: actorType,
+          org_name: orgName,
         }),
       });
       const data = (await resp.json()) as { ok?: boolean; member?: MemberProfile; error?: string };
@@ -223,7 +359,11 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
       value={{
         member,
         loading,
-        openAuthModal: () => setAuthOpen(true),
+        providers,
+        openAuthModal: () => {
+          setOauthErr(null);
+          setAuthOpen(true);
+        },
         openProfileModal: () => setProfileOpen(true),
         openIntakeModal,
         logout,
@@ -232,7 +372,34 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
     >
       {children}
 
-      {/* 1. Phase 1 Frontend OAuth Modal (Google / Microsoft OAuth boundary) */}
+      {/* Floating OAuth feedback toast */}
+      {authNotice && (
+        <div
+          role="status"
+          className={`fixed bottom-4 right-4 z-[60] max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl flex items-center gap-2.5 ${
+            authNotice.kind === "ok"
+              ? "bg-[#0F2438] border-[#0F9D8A] text-[#F5F2EB]"
+              : "bg-red-950 border-red-400/60 text-red-100"
+          }`}
+        >
+          {authNotice.kind === "ok" ? (
+            <CheckCircle2 className="w-4 h-4 text-[#0F9D8A] shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-red-300 shrink-0" />
+          )}
+          <span className="leading-snug">{authNotice.text}</span>
+          <button
+            type="button"
+            onClick={() => setAuthNotice(null)}
+            className="ml-1 text-white/60 hover:text-white cursor-pointer"
+            aria-label={isEn ? "Dismiss" : "關閉提示"}
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* 1. Real OAuth 2.0 / OIDC Modal (Google & Microsoft PKCE + HMAC/JWT HttpOnly Cookie) */}
       {authOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
@@ -248,7 +415,7 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
             <div className="px-5 py-4 bg-[#0A1929] border-b border-[#C8B182]/20 flex items-center justify-between">
               <div>
                 <div className="text-[11px] font-semibold text-[#C8B182] uppercase tracking-wider">
-                  Phase 1 Frontend OAuth Portal
+                  OAuth 2.0 / OIDC · PKCE · HttpOnly JWT
                 </div>
                 <h2 className="font-serif-tc text-lg font-bold">
                   {isEn ? "Sign in to Haven of Hope" : "登入水月道場・希望之園"}
@@ -264,77 +431,163 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
               </button>
             </div>
 
-            <form onSubmit={handleOAuthSubmit} className="p-5 space-y-4 text-xs sm:text-sm">
+            <div className="p-5 space-y-4 text-xs sm:text-sm">
               <p className="text-xs text-[#F5F2EB]/75 leading-relaxed">
                 {isEn
-                  ? "Public member portal decoupled from internal office cloud licenses. Choose Google or Microsoft OAuth identity to claim templates, submit forms, and track Credit."
-                  : "前台獨立會員入口（與辦公雲授權完全隔離）。請選擇 Google 或 Microsoft 帳號身分登入，即可認領模板、送出站內申請與累積貢獻點數。"}
+                  ? "Sign in with Google or Microsoft OAuth (PKCE + HMAC-SHA256 HttpOnly cookie) to post, reply, endorse proposals, and sync your focus issues across pages."
+                  : "使用 Google 或 Microsoft OAuth（PKCE + HMAC-SHA256 HttpOnly Cookie）安全登入，即可跨頁維持登入狀態，並在論壇發文、回覆、連署提案與認領任務。"}
               </p>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                {(["google", "microsoft"] as const).map((prov) => (
+              {/* Actor Type Selection (for new member registration) */}
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-semibold text-[#C8B182]">
+                  {isEn ? "Account Role (for first-time sign-in)" : "身分選擇（首次註冊適用）"}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
                   <button
-                    key={prov}
                     type="button"
-                    onClick={() => setOauthProvider(prov)}
-                    className={`py-2.5 px-3 rounded-xl border font-semibold text-xs transition cursor-pointer ${
-                      oauthProvider === prov
+                    onClick={() => setActorType("individual_volunteer")}
+                    className={`py-2 px-3 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                      actorType === "individual_volunteer"
                         ? "bg-[#103A40] border-[#F5E9C8] text-[#F5E9C8]"
                         : "bg-[#0A1929]/70 border-[#C8B182]/25 text-[#F5F2EB]/75"
                     }`}
                   >
-                    {prov === "google" ? "Google OAuth" : "Microsoft OAuth"}
+                    {isEn ? "Volunteer / Citizen" : "一般民眾／義工"}
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setActorType("ngo_organization")}
+                    className={`py-2 px-3 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                      actorType === "ngo_organization"
+                        ? "bg-[#103A40] border-[#F5E9C8] text-[#F5E9C8]"
+                        : "bg-[#0A1929]/70 border-[#C8B182]/25 text-[#F5F2EB]/75"
+                    }`}
+                  >
+                    {isEn ? "NGO Representative" : "NGO 團體代表"}
+                  </button>
+                </div>
+                {actorType === "ngo_organization" && (
+                  <input
+                    type="text"
+                    value={orgName}
+                    onChange={(e) => setOrgName(e.target.value)}
+                    placeholder={
+                      isEn ? "Organization Name (optional)" : "團體名稱（選填，後續可申請認證）"
+                    }
+                    className="w-full mt-1.5 px-3 py-2 rounded-lg bg-[#0A1929] border border-[#C8B182]/35 text-xs text-[#F5F2EB] focus:outline-none focus:border-[#F5E9C8]"
+                  />
+                )}
               </div>
 
-              <div className="space-y-1">
-                <label className="block text-xs text-[#F5F2EB]/80">
-                  {isEn ? "Account Email *" : "驗證信箱（Email）*"}
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={oauthEmail}
-                  onChange={(e) => setOauthEmail(e.target.value)}
-                  placeholder="member@example.org"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0A1929] border border-[#C8B182]/35 text-[#F5F2EB] focus:outline-none focus:border-[#F5E9C8]"
-                />
-              </div>
+              {/* Real OAuth Buttons */}
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => startOAuthRedirect("google")}
+                  className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-semibold text-xs sm:text-sm flex items-center justify-between transition cursor-pointer"
+                >
+                  <span>{isEn ? "Continue with Google" : "使用 Google 帳號登入"}</span>
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                      providers.google && providers.sessionReady
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    {providers.google && providers.sessionReady
+                      ? isEn
+                        ? "Ready"
+                        : "已啟用"
+                      : isEn
+                        ? "Setup needed"
+                        : "待設憑證"}
+                  </span>
+                </button>
 
-              <div className="space-y-1">
-                <label className="block text-xs text-[#F5F2EB]/80">
-                  {isEn ? "Public Display Alias" : "公開顯示代號"}
-                </label>
-                <input
-                  type="text"
-                  value={oauthName}
-                  onChange={(e) => setOauthName(e.target.value)}
-                  placeholder={isEn ? "e.g., CivicGuard_TW" : "例如：林小光 / CivicGuard"}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0A1929] border border-[#C8B182]/35 text-[#F5F2EB] focus:outline-none focus:border-[#F5E9C8]"
-                />
+                <button
+                  type="button"
+                  onClick={() => startOAuthRedirect("microsoft")}
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#0078D4] hover:bg-[#106EBE] text-white font-semibold text-xs sm:text-sm flex items-center justify-between transition cursor-pointer"
+                >
+                  <span>{isEn ? "Continue with Microsoft" : "使用 Microsoft 帳號登入"}</span>
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                      providers.microsoft && providers.sessionReady
+                        ? "bg-white/20 text-white"
+                        : "bg-amber-200 text-amber-950"
+                    }`}
+                  >
+                    {providers.microsoft && providers.sessionReady
+                      ? isEn
+                        ? "Ready"
+                        : "已啟用"
+                      : isEn
+                        ? "Setup needed"
+                        : "待設憑證"}
+                  </span>
+                </button>
               </div>
 
               {oauthErr && (
-                <div className="rounded-lg bg-red-950/70 border border-red-400/50 px-3 py-2 text-xs text-red-200">
+                <div className="rounded-lg bg-red-950/70 border border-red-400/50 px-3 py-2 text-xs text-red-200 leading-relaxed">
                   {oauthErr}
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={oauthBusy}
-                className="w-full py-2.5 rounded-xl bg-[#D97736] hover:bg-[#BF6425] text-white font-semibold text-sm transition cursor-pointer"
-              >
-                {oauthBusy
-                  ? isEn
-                    ? "Signing in..."
-                    : "驗證中..."
-                  : isEn
-                    ? `Continue with ${oauthProvider === "google" ? "Google" : "Microsoft"}`
-                    : `使用 ${oauthProvider === "google" ? "Google" : "Microsoft"} 登入`}
-              </button>
-            </form>
+              <div className="text-[11px] text-[#F5F2EB]/60 flex items-start gap-1.5 leading-relaxed">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#C8B182] shrink-0 mt-0.5" />
+                <span>
+                  {isEn
+                    ? "Verified NGO badges are granted strictly after Secretariat review. No passwords are stored."
+                    : "網站不儲存密碼；NGO 官方認證徽章須經秘書處審核通過後授予。"}
+                </span>
+              </div>
+
+              {/* Localhost-only dev mock escape hatch (disabled in production) */}
+              {providers.devMockAllowed && (
+                <form
+                  onSubmit={handleDevMockSubmit}
+                  className="pt-3 border-t border-[#C8B182]/20 space-y-2"
+                >
+                  <div className="text-[11px] font-bold text-amber-300">
+                    {isEn ? "Localhost Dev Mock Login" : "本機開發模擬登入（正式環境已停用）"}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={oauthProvider}
+                      onChange={(e) => setOauthProvider(e.target.value as OAuthProvider)}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#0A1929] border border-[#C8B182]/35 text-xs text-[#F5F2EB]"
+                    >
+                      <option value="google">Google</option>
+                      <option value="microsoft">Microsoft</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={oauthName}
+                      onChange={(e) => setOauthName(e.target.value)}
+                      placeholder={isEn ? "Alias" : "顯示代號"}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#0A1929] border border-[#C8B182]/35 text-xs text-[#F5F2EB]"
+                    />
+                  </div>
+                  <input
+                    type="email"
+                    required
+                    value={oauthEmail}
+                    onChange={(e) => setOauthEmail(e.target.value)}
+                    placeholder="dev@example.org"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-[#0A1929] border border-[#C8B182]/35 text-xs text-[#F5F2EB]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={oauthBusy}
+                    className="w-full py-2 rounded-lg bg-[#D97736] hover:bg-[#BF6425] text-white font-semibold text-xs cursor-pointer"
+                  >
+                    {oauthBusy ? "..." : isEn ? "Dev Sign In" : "模擬登入"}
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       )}

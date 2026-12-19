@@ -204,10 +204,16 @@ export function AllianceFooter() {
               ? `© ${new Date().getFullYear()} Haven of Hope Alliance (wonderland.ngo). Open civic advocacy content licensed under CC BY-SA 4.0.`
               : `© ${new Date().getFullYear()} 水月道場・希望之園（Haven of Hope · wonderland.ngo）. 開放公益倡議內容採 CC BY-SA 4.0 授權。`}
           </div>
-          <div className="flex items-center gap-4">
-            <span>{isEn ? "WCAG 2.1 AA Accessible" : "WCAG 2.1 AA 無障礙標準"}</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/privacy" className="hover:text-white underline underline-offset-4">
+              {isEn ? "Privacy Policy" : "隱私權政策"}
+            </Link>
             <span>·</span>
-            <span>{isEn ? "Powered by Cloudflare Workers" : "部署於 Cloudflare Workers"}</span>
+            <Link href="/terms" className="hover:text-white underline underline-offset-4">
+              {isEn ? "Terms of Service" : "服務條款"}
+            </Link>
+            <span>·</span>
+            <span>{isEn ? "WCAG 2.1 AA Accessible" : "WCAG 2.1 AA 無障礙標準"}</span>
           </div>
         </div>
       </div>

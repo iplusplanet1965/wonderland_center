@@ -324,6 +324,7 @@ export async function getTemplateById(id: string): Promise<TaskTemplateRecord | 
 
 export interface CreateClaimInput {
   templateId: string;
+  memberId?: string;
   actorType?: ActorType;
   actorDisplayName?: string;
   orgName?: string;
@@ -339,6 +340,7 @@ export async function createTemplateClaim(input: CreateClaimInput): Promise<{
   claim?: TaskClaimRecord;
   template?: TaskTemplateRecord;
   piiRedactedCount?: number;
+  interestSynced?: boolean;
 }> {
   const template = await getTemplateById(input.templateId);
   if (!template) {
@@ -387,10 +389,12 @@ export async function createTemplateClaim(input: CreateClaimInput): Promise<{
       : null;
 
   const claimId = `clm-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const actorId = `${inferredActorType === "ngo_organization" ? "ngo" : "vol"}-${displayName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .slice(0, 24) || "member"}`;
+  const actorId = input.memberId?.startsWith("mem-")
+    ? input.memberId
+    : `${inferredActorType === "ngo_organization" ? "ngo" : "vol"}-${displayName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .slice(0, 24) || "member"}`;
   const now = new Date().toISOString();
 
   // Strip pii_sensitive fields from public-returned claim_payload copy
@@ -460,6 +464,21 @@ export async function createTemplateClaim(input: CreateClaimInput): Promise<{
           )
           .run();
 
+        // Auto-sync claimed template's issue track into member_issue_interests
+        let interestSynced = false;
+        if (input.memberId?.startsWith("mem-")) {
+          try {
+            await env.DB.prepare(
+              "INSERT OR IGNORE INTO member_issue_interests (member_id, issue_slug) VALUES (?, ?)"
+            )
+              .bind(input.memberId, template.issue_slug)
+              .run();
+            interestSynced = true;
+          } catch {
+            // Non-blocking if member row isn't present in edge race
+          }
+        }
+
         const refreshed = await getTemplateById(template.id);
         return {
           ok: true,
@@ -470,6 +489,7 @@ export async function createTemplateClaim(input: CreateClaimInput): Promise<{
             capacity: { ...template.capacity, slots_claimed: template.capacity.slots_claimed + 1 },
           },
           piiRedactedCount: validation.piiRedactedCount,
+          interestSynced,
         };
       } catch {
         // Fallback to memory below if D1 tables aren't migrated yet
@@ -680,6 +700,7 @@ export async function approveAdminClaim(
   error?: string;
   claim?: TaskClaimRecord;
   ledgerEntryId?: string;
+  memberCreditAdded?: number;
 }> {
   const env = await getCloudflareEnv();
   let claim: TaskClaimRecord | null = null;
@@ -710,6 +731,7 @@ export async function approveAdminClaim(
       statusCode: 200,
       claim,
       ledgerEntryId: claim.ledger_entry_id ?? undefined,
+      memberCreditAdded: 0,
     };
   }
 
@@ -752,6 +774,7 @@ export async function approveAdminClaim(
     reviewed_at: now,
   };
 
+  let memberCreditAdded = 0;
   if (usingD1 && env.DB) {
     await env.DB.prepare(
       `UPDATE task_claims
@@ -760,11 +783,166 @@ export async function approveAdminClaim(
     )
       .bind(updated.reviewer_notes, updated.ledger_entry_id, now, claimId)
       .run();
+
+    // Closed-loop governance credit accrual for authenticated OAuth members
+    const creditDelta = Math.max(0, template.incentive.reputation_points || 0);
+    if (claim.actor_id.startsWith("mem-") && creditDelta > 0) {
+      try {
+        const res = (await env.DB.prepare(
+          `UPDATE members
+           SET effective_credit = effective_credit + ?, updated_at = ?
+           WHERE member_id = ?`
+        )
+          .bind(creditDelta, now, claim.actor_id)
+          .run()) as { meta?: { changes?: number } };
+        if ((res?.meta?.changes ?? 0) > 0) {
+          memberCreditAdded = creditDelta;
+        }
+      } catch {
+        // Non-blocking if member table isn't migrated
+      }
+    }
   } else {
     getMemoryTemplateStore().claims.set(claimId, updated);
   }
 
-  return { ok: true, statusCode: 200, claim: updated, ledgerEntryId };
+  return { ok: true, statusCode: 200, claim: updated, ledgerEntryId, memberCreditAdded };
+}
+
+export interface AdminClaimSummary extends TaskClaimRecord {
+  template_title: string;
+  issue_slug: string;
+  wp_value: number;
+  reputation_points: number;
+}
+
+export async function listAdminClaims(filters?: {
+  status?: string;
+  templateId?: string;
+  limit?: number;
+}): Promise<AdminClaimSummary[]> {
+  const limit = Math.min(200, Math.max(1, filters?.limit ?? 100));
+  const env = await getCloudflareEnv();
+
+  if (env.DB) {
+    try {
+      const clauses: string[] = [];
+      const binds: unknown[] = [];
+      if (filters?.status) {
+        clauses.push("c.status = ?");
+        binds.push(filters.status);
+      }
+      if (filters?.templateId) {
+        clauses.push("c.template_id = ?");
+        binds.push(filters.templateId);
+      }
+      const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+      binds.push(limit);
+
+      const res = await env.DB.prepare(
+        `SELECT c.*, t.title AS template_title, t.issue_slug, t.wp_value, t.reputation_points
+         FROM task_claims c
+         LEFT JOIN task_templates t ON t.id = c.template_id
+         ${whereSql}
+         ORDER BY c.claimed_at DESC
+         LIMIT ?`
+      )
+        .bind(...binds)
+        .all<Record<string, unknown>>();
+
+      return (res.results ?? []).map((row) => ({
+        ...mapClaimRow(row),
+        template_title: String(row.template_title ?? row.template_id),
+        issue_slug: String(row.issue_slug ?? "ai-fraud"),
+        wp_value: Number(row.wp_value ?? 0),
+        reputation_points: Number(row.reputation_points ?? 0),
+      }));
+    } catch {
+      // fallback below
+    }
+  }
+
+  const store = getMemoryTemplateStore();
+  return Array.from(store.claims.values())
+    .filter((c) => !filters?.status || c.status === filters.status)
+    .filter((c) => !filters?.templateId || c.template_id === filters.templateId)
+    .slice(0, limit)
+    .map((c) => {
+      const tpl = store.templates.get(c.template_id);
+      return {
+        ...c,
+        template_title: tpl?.title ?? c.template_id,
+        issue_slug: tpl?.issue_slug ?? "ai-fraud",
+        wp_value: tpl?.incentive.wp_value ?? 0,
+        reputation_points: tpl?.incentive.reputation_points ?? 0,
+      };
+    });
+}
+
+export async function rejectAdminClaim(
+  claimId: string,
+  reviewerNotes?: string
+): Promise<{
+  ok: boolean;
+  statusCode: number;
+  error?: string;
+  claim?: TaskClaimRecord;
+}> {
+  const env = await getCloudflareEnv();
+  const now = new Date().toISOString();
+  const notes = reviewerNotes?.trim().slice(0, 800) || null;
+
+  if (env.DB) {
+    try {
+      const row = await env.DB.prepare("SELECT * FROM task_claims WHERE claim_id = ?")
+        .bind(claimId)
+        .first<Record<string, unknown>>();
+      if (row) {
+        const existing = mapClaimRow(row);
+        if (existing.status === "approved") {
+          return {
+            ok: false,
+            statusCode: 409,
+            error: "Cannot reject an already approved & ledger-settled claim",
+          };
+        }
+        await env.DB.prepare(
+          `UPDATE task_claims
+           SET status = 'revision_requested', reviewer_notes = ?, reviewed_at = ?
+           WHERE claim_id = ?`
+        )
+          .bind(notes, now, claimId)
+          .run();
+        return {
+          ok: true,
+          statusCode: 200,
+          claim: {
+            ...existing,
+            status: "revision_requested",
+            reviewer_notes: notes,
+            reviewed_at: now,
+          },
+        };
+      }
+    } catch {
+      // fallback below
+    }
+  }
+
+  const store = getMemoryTemplateStore();
+  const existing = store.claims.get(claimId);
+  if (!existing) return { ok: false, statusCode: 404, error: `Claim "${claimId}" not found` };
+  if (existing.status === "approved") {
+    return { ok: false, statusCode: 409, error: "Cannot reject an already approved claim" };
+  }
+  const updated: TaskClaimRecord = {
+    ...existing,
+    status: "revision_requested",
+    reviewer_notes: notes,
+    reviewed_at: now,
+  };
+  store.claims.set(claimId, updated);
+  return { ok: true, statusCode: 200, claim: updated };
 }
 
 export async function verifyAdminAuth(request: Request): Promise<{ ok: boolean; status: number; error?: string }> {

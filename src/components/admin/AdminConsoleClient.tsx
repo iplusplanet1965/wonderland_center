@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   BadgeCheck,
   CheckCircle2,
+  ClipboardCheck,
   Eye,
   EyeOff,
   FileText,
@@ -15,10 +16,17 @@ import {
   LogOut,
   Mail,
   RefreshCw,
+  Scale,
   Search,
   ShieldCheck,
   XCircle,
 } from "lucide-react";
+import {
+  AdminClaimsPanel,
+  AdminProposalsPanel,
+  type AdminClaimItem,
+  type AdminProposalItem,
+} from "@/components/admin/AdminClosedLoopTabs";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface IntakeSubmissionItem {
@@ -130,7 +138,10 @@ export function AdminConsoleClient() {
   const [activeToken, setActiveToken] = useState<string | null>(null);
   const [showToken, setShowToken] = useState(false);
 
+  const [activeTab, setActiveTab] = useState<"intake" | "claims" | "proposals">("intake");
   const [submissions, setSubmissions] = useState<IntakeSubmissionItem[]>([]);
+  const [claims, setClaims] = useState<AdminClaimItem[]>([]);
+  const [proposals, setProposals] = useState<AdminProposalItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -151,10 +162,20 @@ export function AdminConsoleClient() {
         if (opts?.formKey) qs.set("form_key", opts.formKey);
         if (opts?.status) qs.set("status", opts.status);
 
-        const resp = await fetch(`/api/v1/admin/intake?${qs.toString()}`, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
+        const [resp, claimsResp, propResp] = await Promise.all([
+          fetch(`/api/v1/admin/intake?${qs.toString()}`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+          fetch(`/api/v1/admin/claims?limit=100`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+          fetch(`/api/v1/admin/proposals`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+        ]);
         const data = (await resp.json()) as {
           ok?: boolean;
           error?: string;
@@ -180,6 +201,14 @@ export function AdminConsoleClient() {
 
         const list = data.submissions ?? [];
         setSubmissions(list);
+        if (claimsResp.ok) {
+          const cData = (await claimsResp.json()) as { claims?: AdminClaimItem[] };
+          if (Array.isArray(cData.claims)) setClaims(cData.claims);
+        }
+        if (propResp.ok) {
+          const pData = (await propResp.json()) as { proposals?: AdminProposalItem[] };
+          if (Array.isArray(pData.proposals)) setProposals(pData.proposals);
+        }
         setNotesDraft((prev) => {
           const next = { ...prev };
           for (const item of list) {
@@ -212,6 +241,8 @@ export function AdminConsoleClient() {
     setActiveToken(null);
     setTokenInput("");
     setSubmissions([]);
+    setClaims([]);
+    setProposals([]);
     setNotesDraft({});
     setRowFeedback({});
     setAuthError(null);
@@ -511,6 +542,76 @@ export function AdminConsoleClient() {
         </div>
       ) : (
         <div className="space-y-6">
+          {/* 3-Tab Closed-Loop Switcher */}
+          <div className="flex flex-wrap gap-2 border-b border-[var(--color-border-subtle)] pb-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab("intake")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                activeTab === "intake"
+                  ? "bg-[var(--color-trust-navy)] text-white"
+                  : "bg-white border border-[var(--color-border-subtle)] text-[var(--color-ink-secondary)] hover:bg-slate-50"
+              }`}
+            >
+              <FileText className="w-4 h-4" />
+              <span>
+                {isEn ? "Intake & NGO Verification" : "進件與 NGO 認證"} ({submissions.length})
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("claims")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                activeTab === "claims"
+                  ? "bg-[var(--color-eco-teal-deep)] text-white"
+                  : "bg-white border border-[var(--color-border-subtle)] text-[var(--color-ink-secondary)] hover:bg-slate-50"
+              }`}
+            >
+              <ClipboardCheck className="w-4 h-4" />
+              <span>
+                {isEn ? "Task Claims & Ledger" : "12 模板認領與點數核發"} ({claims.length})
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("proposals")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                activeTab === "proposals"
+                  ? "bg-[var(--color-action-coral)] text-white"
+                  : "bg-white border border-[var(--color-border-subtle)] text-[var(--color-ink-secondary)] hover:bg-slate-50"
+              }`}
+            >
+              <Scale className="w-4 h-4" />
+              <span>
+                {isEn ? "Issue Proposals" : "議題提案升格"} ({proposals.length})
+              </span>
+            </button>
+          </div>
+
+          {activeTab === "claims" ? (
+            <AdminClaimsPanel
+              claims={claims}
+              token={activeToken}
+              onUpdated={(claimId, patch) =>
+                setClaims((prev) =>
+                  prev.map((c) => (c.claim_id === claimId ? { ...c, ...patch } : c))
+                )
+              }
+              onUnauthorized={handleLockAndClear}
+            />
+          ) : activeTab === "proposals" ? (
+            <AdminProposalsPanel
+              proposals={proposals}
+              token={activeToken}
+              onUpdated={(proposalId, patch) =>
+                setProposals((prev) =>
+                  prev.map((p) => (p.proposal_id === proposalId ? { ...p, ...patch } : p))
+                )
+              }
+              onUnauthorized={handleLockAndClear}
+            />
+          ) : (
+            <>
           {/* KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {[
@@ -747,6 +848,8 @@ export function AdminConsoleClient() {
                 );
               })}
             </div>
+          )}
+            </>
           )}
         </div>
       )}

@@ -1063,3 +1063,147 @@ export async function reviewIntakeSubmission(input: {
 
   return { ok: false, statusCode: 503, error: "D1 database unavailable" };
 }
+
+export async function reviewIssueProposal(input: {
+  proposalId: string;
+  action: "promote" | "archive";
+  reviewerNotes?: string;
+}): Promise<{
+  ok: boolean;
+  statusCode: number;
+  error?: string;
+  proposal?: IssueProposalRecord;
+  promotedIssueSlug?: string | null;
+  notification?: EmailDispatchOutcome;
+}> {
+  const env = await getCloudflareEnv();
+  const nowIso = new Date().toISOString();
+
+  if (env.DB) {
+    const ready = await seedGovernanceD1IfEmpty(env.DB);
+    if (ready) {
+      try {
+        const row = await env.DB.prepare(
+          `SELECT p.*, m.email AS proposer_email, m.display_name AS proposer_name
+           FROM issue_proposals p
+           LEFT JOIN members m ON m.member_id = p.proposer_member_id
+           WHERE p.proposal_id = ?`
+        )
+          .bind(input.proposalId)
+          .first<Record<string, unknown>>();
+
+        if (!row) {
+          return { ok: false, statusCode: 404, error: "Proposal not found" };
+        }
+
+        const titleZh = String(row.title_zh);
+        const titleEn = row.title_en ? String(row.title_en) : titleZh;
+        const rawSlug = String(row.proposed_slug || input.proposalId)
+          .toLowerCase()
+          .replace(/[^a-z0-9-]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 48) || `issue-${Date.now().toString(36)}`;
+        const summary = String(row.pain_point_summary ?? "").slice(0, 400);
+        const actionPlan = String(row.initial_action_plan ?? "").slice(0, 200);
+
+        let nextStatus: IssueProposalRecord["status"] = "archived";
+        let promotedSlug: string | null = null;
+
+        if (input.action === "promote") {
+          nextStatus = "promoted";
+          promotedSlug = row.promoted_issue_slug ? String(row.promoted_issue_slug) : rawSlug;
+
+          // Ensure new issue track exists before updating FK `promoted_issue_slug`
+          const countRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM issue_tracks").first<{
+            cnt: number;
+          }>();
+          const sortOrder = Number(countRow?.cnt ?? 5) + 1;
+
+          await env.DB.prepare(
+            `INSERT OR IGNORE INTO issue_tracks (
+              slug, sort_order, short_label, title, subtitle, description,
+              tag_label, tag_tone, cover_image_url, metrics_json, i18n_json, is_active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'emerald', '/images/watermoon/ai_fraud.jpg', '[]', ?, 1)`
+          )
+            .bind(
+              promotedSlug,
+              sortOrder,
+              titleZh.slice(0, 12),
+              titleZh,
+              actionPlan || "社群連署升格之重點協作議題",
+              summary || titleZh,
+              "社群升格",
+              JSON.stringify({
+                en: {
+                  short_label: titleEn.slice(0, 18),
+                  title: titleEn,
+                  subtitle: actionPlan || "Community-promoted civic collaboration track",
+                  description: summary || titleEn,
+                  tag_label: "Promoted",
+                },
+              })
+            )
+            .run();
+        }
+
+        await env.DB.prepare(
+          `UPDATE issue_proposals
+           SET status = ?, promoted_issue_slug = ?, updated_at = ?
+           WHERE proposal_id = ?`
+        )
+          .bind(nextStatus, promotedSlug, nowIso, input.proposalId)
+          .run();
+
+        // Notify proposer (non-blocking)
+        let notification: EmailDispatchOutcome | undefined;
+        const proposerEmail = row.proposer_email ? String(row.proposer_email) : "";
+        if (proposerEmail) {
+          notification = await sendIntakeReviewEmail({
+            recipientEmail: proposerEmail,
+            recipientName: row.proposer_name ? String(row.proposer_name) : undefined,
+            trackingCode: String(row.proposal_id),
+            formKey: "issue_proposal",
+            newStatus: input.action === "promote" ? "approved" : "rejected",
+            reviewerNotes:
+              input.reviewerNotes?.trim() ||
+              (input.action === "promote"
+                ? `提案已升格為正式議題軌道（slug: ${promotedSlug}）。`
+                : "提案已封存。"),
+          });
+        }
+
+        return {
+          ok: true,
+          statusCode: 200,
+          promotedIssueSlug: promotedSlug,
+          notification,
+          proposal: {
+            proposal_id: String(row.proposal_id),
+            submission_id: row.submission_id ? String(row.submission_id) : null,
+            proposer_member_id: String(row.proposer_member_id),
+            proposer_name: row.proposer_name ? String(row.proposer_name) : "Member",
+            proposed_slug: String(row.proposed_slug),
+            title_zh: titleZh,
+            title_en: row.title_en ? String(row.title_en) : null,
+            pain_point_summary: String(row.pain_point_summary ?? ""),
+            initial_action_plan: String(row.initial_action_plan ?? ""),
+            forum_thread_id: row.forum_thread_id ? String(row.forum_thread_id) : null,
+            status: nextStatus,
+            weighted_credit_sum: Number(row.weighted_credit_sum ?? 0),
+            target_weight_threshold: Number(row.target_weight_threshold ?? 1500),
+            promoted_issue_slug: promotedSlug,
+            created_at: String(row.created_at),
+          },
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          statusCode: 500,
+          error: err instanceof Error ? err.message : "Failed to update proposal",
+        };
+      }
+    }
+  }
+
+  return { ok: false, statusCode: 503, error: "D1 database unavailable" };
+}

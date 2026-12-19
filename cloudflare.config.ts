@@ -23,7 +23,7 @@ export default defineConfig({
         name: "wonderland-ngo-community",
       }),
       EMAIL: bindings.sendEmail(),
-      NOTIFY_FROM: bindings.text("noreply@wonderland.expert"),
+      NOTIFY_FROM: bindings.text("noreply@wonderland.ngo"),
       NOTIFY_TO: bindings.secret(),
     },
   }),

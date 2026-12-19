@@ -254,7 +254,7 @@ export async function sendIntakeNotifications(input: {
     return report;
   }
 
-  const fromEmail = readEnvValue(env, "NOTIFY_FROM") || "noreply@wonderland.expert";
+  const fromEmail = readEnvValue(env, "NOTIFY_FROM") || "noreply@wonderland.ngo";
   if (!isValidEmail(fromEmail)) {
     return {
       admin: { status: "skipped", reason: "invalid_notify_from" },
@@ -373,7 +373,7 @@ export async function sendIntakeReviewEmail(input: {
   if (!env.EMAIL) return { status: "skipped", reason: "email_binding_unavailable" };
   if (!isValidEmail(input.recipientEmail)) return { status: "skipped", reason: "invalid_recipient" };
 
-  const fromEmail = readEnvValue(env, "NOTIFY_FROM") || "noreply@wonderland.expert";
+  const fromEmail = readEnvValue(env, "NOTIFY_FROM") || "noreply@wonderland.ngo";
   if (!isValidEmail(fromEmail)) return { status: "skipped", reason: "invalid_notify_from" };
 
   const statusZh =

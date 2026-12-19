@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { getCloudflareEnv } from "@/lib/db/cfEnv";
+import { createForumReply, type ForumReplyItem } from "@/lib/forum/forumService";
 import { getCurrentSessionMember } from "@/lib/governance/governanceService";
 import { sanitizePiiText } from "@/lib/security/piiSanitizer";
-import { getForumStore } from "@/app/api/forum/posts/route";
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -45,7 +44,10 @@ export async function POST(request: Request) {
   }
   if (rawBody.length < 2) {
     return NextResponse.json(
-      { ok: false, error: locale === "en" ? "Reply must be at least 2 characters." : "回覆請至少輸入 2 個字" },
+      {
+        ok: false,
+        error: locale === "en" ? "Reply must be at least 2 characters." : "回覆請至少輸入 2 個字",
+      },
       { status: 400 }
     );
   }
@@ -62,18 +64,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const posts = getForumStore();
-  const target = posts.find((p) => p.id === postId);
-  if (!target) {
-    return NextResponse.json(
-      { ok: false, error: locale === "en" ? "Thread not found." : "找不到該討論主題" },
-      { status: 404 }
-    );
-  }
-
   const sanitized = sanitizePiiText(rawBody, locale);
   const cleanAuthor = sanitizePiiText(authorName, locale).sanitizedText;
-  const reply = {
+  const reply: ForumReplyItem = {
     id: `rep-${crypto.randomUUID().slice(0, 8)}`,
     postId,
     authorMemberId: member.member_id,
@@ -85,23 +78,21 @@ export async function POST(request: Request) {
     createdAt: new Date().toISOString(),
   };
 
-  target.replies.push(reply);
-
-  const env = await getCloudflareEnv();
-  if (env.DB) {
-    try {
-      await env.DB.prepare(
-        "INSERT INTO forum_replies (id, post_id, author_name, body, created_at) VALUES (?, ?, ?, ?, ?)"
-      )
-        .bind(reply.id, reply.postId, reply.authorName, reply.body, reply.createdAt)
-        .run();
-    } catch {
-      // Fallback cleanly on local unmigrated D1
-    }
+  const result = await createForumReply(reply);
+  if (!result.ok) {
+    return NextResponse.json(
+      { ok: false, error: locale === "en" ? "Thread not found." : "找不到該討論主題" },
+      { status: result.statusCode }
+    );
   }
 
   return NextResponse.json(
-    { ok: true, reply, piiAutoRedacted: sanitized.hasPii },
+    {
+      ok: true,
+      reply,
+      persisted: result.persisted,
+      piiAutoRedacted: sanitized.hasPii,
+    },
     { status: 201, headers: { "cache-control": "no-store" } }
   );
 }

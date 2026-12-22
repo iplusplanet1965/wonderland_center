@@ -21,6 +21,7 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import { WaterMoonHero } from "@/components/home/WaterMoonHero";
 import { DynamicClaimModal } from "@/components/home/DynamicClaimModal";
+import { DualFlywheelEcosystem } from "@/components/ecosystem/DualFlywheelEcosystem";
 import type {
   HomepageApiPayload,
   IssueTrackSlug,
@@ -695,6 +696,8 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
           </div>
         </div>
       </section>
+
+      <DualFlywheelEcosystem variant="dark" />
 
       {/* Dynamic Quick-Claim Modal */}
       <DynamicClaimModal

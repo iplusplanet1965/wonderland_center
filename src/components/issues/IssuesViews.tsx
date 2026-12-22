@@ -15,6 +15,7 @@ import {
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { AudienceSwitcher } from "@/components/issues/AudienceSwitcher";
 import { IssueTimeline, type TimelineMilestone } from "@/components/issues/IssueTimeline";
+import { DualFlywheelEcosystem } from "@/components/ecosystem/DualFlywheelEcosystem";
 import { FEATURED_FORUM_THREADS, PREVIEW_VOLUNTEER_TASKS } from "@/config/homeData";
 import type { HeroIssueItem } from "@/types/issue";
 
@@ -378,6 +379,8 @@ export function IssueDetailClient({ issue }: { issue: HeroIssueItem }) {
       </div>
 
       <IssueTimeline milestones={milestones} />
+
+      <DualFlywheelEcosystem variant="light" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="ngo-card p-6 space-y-3">

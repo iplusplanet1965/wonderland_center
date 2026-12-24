@@ -1,5 +1,5 @@
 # Local development secrets (copy to .dev.vars; never commit real values)
-NOTIFY_TO=contact@wonderland.ngo
+NOTIFY_TO=service.contact@wonderland.ngo
 
 # Required in production (generate 32+ random bytes, e.g. openssl rand -base64 32)
 AUTH_SESSION_SECRET=

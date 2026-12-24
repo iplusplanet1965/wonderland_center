@@ -187,7 +187,7 @@ export function AllianceFooter() {
             </p>
             <div className="inline-flex items-center gap-2 max-w-full rounded-lg bg-white/10 px-3.5 py-2 text-sm font-semibold text-white select-all break-all">
               <Mail className="w-4 h-4 text-teal-300 shrink-0" aria-hidden="true" />
-              <span>contact@wonderland.ngo</span>
+              <span>service.contact@wonderland.ngo</span>
             </div>
             <p className="text-xs text-slate-400 pt-1">
               {isEn

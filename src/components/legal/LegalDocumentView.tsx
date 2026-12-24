@@ -108,7 +108,7 @@ export function LegalDocumentView({
         </div>
         <div className="inline-flex items-center gap-2 rounded-lg bg-white border border-[var(--color-border-subtle)] px-3.5 py-2 text-sm font-bold text-[var(--color-trust-navy)] select-all shrink-0">
           <Mail className="w-4 h-4 text-[var(--color-eco-teal-deep)] shrink-0" />
-          <span>contact@wonderland.ngo</span>
+          <span>service.contact@wonderland.ngo</span>
         </div>
       </div>
 

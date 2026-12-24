@@ -129,8 +129,8 @@ function buildApplicantConfirmationContent(input: {
       ? `Next step: ${nextUrl}`
       : `相關頁面：${nextUrl}`,
     isEn
-      ? "If you have questions, reply to this email or write to contact@wonderland.ngo with your tracking code."
-      : "若有任何補充或疑問，請保留追蹤編號並來信 contact@wonderland.ngo。",
+      ? "If you have questions, reply to this email or write to service.contact@wonderland.ngo with your tracking code."
+      : "若有任何補充或疑問，請保留追蹤編號並來信 service.contact@wonderland.ngo。",
     "",
     isEn ? DEFAULT_SENDER_NAME_EN : `${DEFAULT_SENDER_NAME_ZH} / Haven of Hope`,
   ].join("\n");
@@ -158,7 +158,7 @@ function buildApplicantConfirmationContent(input: {
             <a href="${escapeHtml(nextUrl)}" style="display:inline-block;background:#d97736;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:10px 20px;border-radius:8px;">${escapeHtml(nextLabel)}</a>
           </p>
           <p style="margin:0;font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:14px;">
-            ${escapeHtml(isEn ? "Questions? Quote your tracking code when emailing contact@wonderland.ngo." : "如需補充資料，請註明追蹤編號來信 contact@wonderland.ngo。")}
+            ${escapeHtml(isEn ? "Questions? Quote your tracking code when emailing service.contact@wonderland.ngo." : "如需補充資料，請註明追蹤編號來信 service.contact@wonderland.ngo。")}
           </p>
         </td>
       </tr>
@@ -254,7 +254,7 @@ export async function sendIntakeNotifications(input: {
     return report;
   }
 
-  const fromEmail = readEnvValue(env, "NOTIFY_FROM") || "noreply@wonderland.ngo";
+  const fromEmail = readEnvValue(env, "NOTIFY_FROM") || "No_Reply@wonderland.ngo";
   if (!isValidEmail(fromEmail)) {
     return {
       admin: { status: "skipped", reason: "invalid_notify_from" },
@@ -328,7 +328,7 @@ export async function sendIntakeNotifications(input: {
         to: input.member
           ? { email: applicantEmail, name: input.member.display_name }
           : applicantEmail,
-        replyTo: adminRecipients[0] ?? "contact@wonderland.ngo",
+        replyTo: adminRecipients[0] ?? "service.contact@wonderland.ngo",
         subject: msg.subject,
         html: msg.html,
         text: msg.text,
@@ -373,7 +373,7 @@ export async function sendIntakeReviewEmail(input: {
   if (!env.EMAIL) return { status: "skipped", reason: "email_binding_unavailable" };
   if (!isValidEmail(input.recipientEmail)) return { status: "skipped", reason: "invalid_recipient" };
 
-  const fromEmail = readEnvValue(env, "NOTIFY_FROM") || "noreply@wonderland.ngo";
+  const fromEmail = readEnvValue(env, "NOTIFY_FROM") || "No_Reply@wonderland.ngo";
   if (!isValidEmail(fromEmail)) return { status: "skipped", reason: "invalid_notify_from" };
 
   const statusZh =
@@ -390,7 +390,7 @@ export async function sendIntakeReviewEmail(input: {
     "",
     `您的申請案件（${input.formKey} / 追蹤碼 ${input.trackingCode}）已更新狀態為：${statusZh}。`,
     notesBlock ? `\n審核備註：\n${notesBlock}\n` : "",
-    "如需回覆或補充資料，請保留追蹤碼來信 contact@wonderland.ngo。",
+    "如需回覆或補充資料，請保留追蹤碼來信 service.contact@wonderland.ngo。",
   ].join("\n");
 
   const html = `<!doctype html>
@@ -408,7 +408,7 @@ export async function sendIntakeReviewEmail(input: {
           <p style="margin:0 0 12px;">案件類型：<code>${escapeHtml(input.formKey)}</code></p>
           <p style="margin:0 0 16px;">最新狀態：<strong style="color:#0f766e;">${escapeHtml(statusZh)}</strong></p>
           ${notesBlock ? `<div style="background:#f1f5f9;border-left:4px solid #0d3b56;padding:12px 14px;margin:0 0 16px;font-size:13px;white-space:pre-wrap;">${escapeHtml(notesBlock)}</div>` : ""}
-          <p style="margin:0;font-size:12px;color:#64748b;">如需補充說明，請引用追蹤碼來信 contact@wonderland.ngo。</p>
+          <p style="margin:0;font-size:12px;color:#64748b;">如需補充說明，請引用追蹤碼來信 service.contact@wonderland.ngo。</p>
         </td>
       </tr>
     </table>
@@ -421,7 +421,7 @@ export async function sendIntakeReviewEmail(input: {
       to: input.recipientName
         ? { email: input.recipientEmail, name: input.recipientName }
         : input.recipientEmail,
-      replyTo: "contact@wonderland.ngo",
+      replyTo: "service.contact@wonderland.ngo",
       subject,
       html,
       text,

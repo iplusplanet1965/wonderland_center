@@ -29,8 +29,8 @@ Remote agent & CI/CD operating rules. Read `docs/REMOTE_HANDOFF.md` for full res
 
 ## Shared D1 Database Warning
 - Database `wonderland-ngo-community` (`1886fbea-6b4d-4a37-86fe-20fd63c5eb2a`) is **shared with `wonderland.expert`**.
-- Migrations `001`–`005` are **already applied** on production (`005_wonderland_expert.sql` is canonical).
-- Any new migration **must start at `006_*.sql`**, be strictly **additive & idempotent** (`CREATE TABLE IF NOT EXISTS`, `INSERT OR IGNORE`), and run ONLY via manual approval (`.github/workflows/d1-migrate.yml` requires typing `APPLY-REMOTE`).
+- Migrations `001`–`006` are **already applied** on production (`005_wonderland_expert.sql` and `006_sharepoint_sync.sql` are canonical).
+- Any new migration **must start at `007_*.sql`**, be strictly **additive & idempotent** (`CREATE TABLE IF NOT EXISTS`, `INSERT OR IGNORE`), and run ONLY via manual approval (`.github/workflows/d1-migrate.yml` requires typing `APPLY-REMOTE` and `CLOUDFLARE_API_TOKEN` with `Account → D1 → Edit`, otherwise Wrangler fails with `Authentication error [code: 10000]`).
 
 ## Security & Architecture Invariants (Do Not Break)
 - **Auth**: Google (`External / In production`) & Microsoft Entra ID (`common`) OAuth 2.0 + PKCE + Web Crypto HS256 JWT `wonderland_member` cookie (`HttpOnly`, `SameSite=Lax`, `Secure`). Direct `POST /api/v1/auth/session` MUST stay disabled (`405`) in production.
@@ -41,3 +41,8 @@ Remote agent & CI/CD operating rules. Read `docs/REMOTE_HANDOFF.md` for full res
 - **Bridge Isolation**: Keep `ENABLE_TAIUS_COIN_BRIDGE = false` in `src/config/featureFlags.ts`. Core site NEVER generates, stores, or handles blockchain private keys.
 - **Secrets**: Never read, print, commit, or copy `.dev.vars` or any runtime secret values into code, logs, or GitHub Secrets.
 - **I18n & Responsive**: Keep ZH-TW & EN strictly separated (zero CJK leaks in EN mode) and `0px` horizontal overflow at `375px` / `768px` / `1280px`.
+
+## Collaboration & Operational Ownership
+- **Owner-First Execution**: Treat the user as the product/project owner, not a DevOps operator. Prefer running deployments, syncs, and verifications directly via GitHub Actions, APIs, or proxy-swapped `<credential-card>` tokens (e.g. `ADMIN_API_TOKEN` scoped to `wonderland.ngo` for `/api/v1/admin/sync/sharepoint`) instead of delegating manual steps.
+- **Upfront Environment Boundaries**: In Remote sessions (no interactive browser takeover), state the boundary before starting Entra ID / M365 / Cloudflare portal tasks and offer either a scoped `<credential-card>` or switching to a Local Desktop session.
+- **Zero-Friction Fallback**: If an unavoidable user step is required (e.g. MFA consent or Entra ID `Sites.Selected` permission cleanup), never label it "a few seconds"; provide verified commands with explicit full paths and handle all follow-up verification on the agent side.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -20,7 +20,10 @@ import {
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import { WaterMoonHero } from "@/components/home/WaterMoonHero";
-import { DynamicClaimModal } from "@/components/home/DynamicClaimModal";
+import {
+  DynamicClaimModal,
+  PENDING_CLAIM_TEMPLATE_KEY,
+} from "@/components/home/DynamicClaimModal";
 import { DualFlywheelEcosystem } from "@/components/ecosystem/DualFlywheelEcosystem";
 import type {
   HomepageApiPayload,
@@ -91,7 +94,7 @@ interface WaterMoonHomepageProps {
 
 export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
   const { isEn } = useLocale();
-  const { openIntakeModal } = useMemberPortal();
+  const { member, openIntakeModal } = useMemberPortal();
   const [templates, setTemplates] = useState<TaskTemplateRecord[]>(initialPayload.task_templates);
   const [activeMode, setActiveMode] = useState<"all" | ParticipationMode>("all");
   const [activeIssue, setActiveIssue] = useState<"all" | IssueTrackSlug>("all");
@@ -106,6 +109,41 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
   const galleryRef = useRef<HTMLElement | null>(null);
 
   const issues = initialPayload.issue_tracks;
+  const swarmRoleMap = useMemo(
+    () => new Map((initialPayload.swarm_roles ?? []).map((r) => [r.code, r])),
+    [initialPayload.swarm_roles]
+  );
+
+  useEffect(() => {
+    if (!member) {
+      setMyClaims([]);
+      return;
+    }
+    void fetch("/api/v1/members/me/claims", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((raw) => {
+        const data = raw as { claims?: TaskClaimRecord[] } | null;
+        if (data?.claims) setMyClaims(data.claims);
+      })
+      .catch(() => {
+        // ignore offline
+      });
+  }, [member]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !member) return;
+    try {
+      const pendingId = window.sessionStorage.getItem(PENDING_CLAIM_TEMPLATE_KEY);
+      if (!pendingId) return;
+      const target = templates.find((t) => t.id === pendingId);
+      if (target) {
+        window.sessionStorage.removeItem(PENDING_CLAIM_TEMPLATE_KEY);
+        setModalTemplate(target);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [member, templates]);
 
   const claimedTemplateIds = useMemo(
     () => new Set(myClaims.map((c) => c.template_id)),
@@ -464,14 +502,25 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                         }`}
                       />
                       <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[11px]">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full backdrop-blur-sm border font-semibold ${
-                            MODE_BADGE_STYLE[tpl.participation_mode]
-                          }`}
-                        >
-                          {modeLabel}
-                        </span>
-                        <span className="tabular-nums-strict px-2.5 py-0.5 rounded-full bg-[#103A40]/90 backdrop-blur-sm border border-[#F5E9C8]/40 text-[#F5E9C8] font-bold">
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full backdrop-blur-sm border font-semibold ${
+                              MODE_BADGE_STYLE[tpl.participation_mode]
+                            }`}
+                          >
+                            {modeLabel}
+                          </span>
+                          {tpl.extra_metadata?.swarm_role && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#0A1929]/85 backdrop-blur-sm border border-[#C8B182]/45 text-[#F5E9C8] font-semibold">
+                              {(() => {
+                                const rm = swarmRoleMap.get(tpl.extra_metadata.swarm_role);
+                                if (!rm) return tpl.extra_metadata.swarm_role;
+                                return isEn ? rm.label_en : rm.label_zh;
+                              })()}
+                            </span>
+                          )}
+                        </div>
+                        <span className="tabular-nums-strict px-2.5 py-0.5 rounded-full bg-[#103A40]/90 backdrop-blur-sm border border-[#F5E9C8]/40 text-[#F5E9C8] font-bold shrink-0">
                           {rewardLabel}
                         </span>
                       </div>

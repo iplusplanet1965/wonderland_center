@@ -41,6 +41,13 @@ export interface CloudflareWorkerEnv {
   MICROSOFT_CLIENT_SECRET?: string;
   MICROSOFT_TENANT_ID?: string;
   ALLOW_DEV_MOCK_OAUTH?: string;
+  M365_TENANT_ID?: string;
+  M365_GRAPH_CLIENT_ID?: string;
+  M365_GRAPH_CLIENT_SECRET?: string;
+  M365_SHAREPOINT_SITE_ID?: string;
+  M365_SP_LIST_METADATA_ID?: string;
+  M365_SP_LIST_TEMPLATES_ID?: string;
+  M365_SP_LIST_CLAIMS_ID?: string;
 }
 
 /**

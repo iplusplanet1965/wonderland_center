@@ -8,6 +8,7 @@ import {
   BadgeCheck,
   CheckCircle2,
   ClipboardCheck,
+  CloudCog,
   Eye,
   EyeOff,
   FileText,
@@ -27,6 +28,7 @@ import {
   type AdminClaimItem,
   type AdminProposalItem,
 } from "@/components/admin/AdminClosedLoopTabs";
+import { AdminSharePointTab } from "@/components/admin/AdminSharePointTab";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
 interface IntakeSubmissionItem {
@@ -138,7 +140,7 @@ export function AdminConsoleClient() {
   const [activeToken, setActiveToken] = useState<string | null>(null);
   const [showToken, setShowToken] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<"intake" | "claims" | "proposals">("intake");
+  const [activeTab, setActiveTab] = useState<"intake" | "claims" | "proposals" | "templates_sync">("intake");
   const [submissions, setSubmissions] = useState<IntakeSubmissionItem[]>([]);
   const [claims, setClaims] = useState<AdminClaimItem[]>([]);
   const [proposals, setProposals] = useState<AdminProposalItem[]>([]);
@@ -586,6 +588,20 @@ export function AdminConsoleClient() {
                 {isEn ? "Issue Proposals" : "議題提案升格"} ({proposals.length})
               </span>
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("templates_sync")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                activeTab === "templates_sync"
+                  ? "bg-[#0F2438] text-white"
+                  : "bg-white border border-[var(--color-border-subtle)] text-[var(--color-ink-secondary)] hover:bg-slate-50"
+              }`}
+            >
+              <CloudCog className="w-4 h-4" />
+              <span>
+                {isEn ? "Templates & SharePoint Sync" : "樣板・蜂群 Metadata 與 SharePoint 同步"}
+              </span>
+            </button>
           </div>
 
           {activeTab === "claims" ? (
@@ -610,6 +626,8 @@ export function AdminConsoleClient() {
               }
               onUnauthorized={handleLockAndClear}
             />
+          ) : activeTab === "templates_sync" ? (
+            <AdminSharePointTab token={activeToken} onUnauthorized={handleLockAndClear} />
           ) : (
             <>
           {/* KPI Strip */}

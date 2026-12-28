@@ -6,6 +6,7 @@ import type {
 
 export const DEFAULT_GOVERNANCE_CONFIG: GovernanceConfigMap = {
   credit_formula_mode: "phase1_d1_stub",
+  new_member_initial_credit: 0,
   ngo_initial_credit: 300,
   min_credit_to_endorse: 50,
   min_credit_to_propose: 200,

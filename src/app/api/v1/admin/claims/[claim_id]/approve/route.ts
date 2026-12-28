@@ -1,9 +1,19 @@
 import { NextResponse } from "next/server";
+import { pushClaimToSharePoint } from "@/lib/integrations/sharepointSyncService";
 import {
   approveAdminClaim,
   rejectAdminClaim,
   verifyAdminAuth,
 } from "@/lib/templates/templateService";
+
+async function syncClaimSafe(claimId: string): Promise<boolean> {
+  try {
+    const res = await pushClaimToSharePoint(claimId);
+    return Boolean(res.ok && !res.skipped);
+  } catch {
+    return false;
+  }
+}
 
 export async function POST(
   request: Request,
@@ -27,6 +37,7 @@ export async function POST(
   if (!result.ok) {
     return NextResponse.json({ ok: false, error: result.error }, { status: result.statusCode });
   }
+  const sharepointSynced = await syncClaimSafe(claim_id);
 
   return NextResponse.json(
     {
@@ -34,6 +45,7 @@ export async function POST(
       claim: result.claim,
       ledger_entry_id: result.ledgerEntryId ?? null,
       member_credit_added: result.memberCreditAdded ?? 0,
+      sharepoint_synced: sharepointSynced,
     },
     { status: 200 }
   );
@@ -61,7 +73,11 @@ export async function PATCH(
     if (!result.ok) {
       return NextResponse.json({ ok: false, error: result.error }, { status: result.statusCode });
     }
-    return NextResponse.json({ ok: true, claim: result.claim }, { status: 200 });
+    const sharepointSynced = await syncClaimSafe(claim_id);
+    return NextResponse.json(
+      { ok: true, claim: result.claim, sharepoint_synced: sharepointSynced },
+      { status: 200 }
+    );
   }
 
   if (body.action === "approve") {
@@ -69,12 +85,14 @@ export async function PATCH(
     if (!result.ok) {
       return NextResponse.json({ ok: false, error: result.error }, { status: result.statusCode });
     }
+    const sharepointSynced = await syncClaimSafe(claim_id);
     return NextResponse.json(
       {
         ok: true,
         claim: result.claim,
         ledger_entry_id: result.ledgerEntryId ?? null,
         member_credit_added: result.memberCreditAdded ?? 0,
+        sharepoint_synced: sharepointSynced,
       },
       { status: 200 }
     );

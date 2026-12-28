@@ -1,11 +1,29 @@
-export type IssueTrackSlug =
+export type KnownIssueTrackSlug =
   | "ai-fraud"
   | "digital-privacy"
   | "senior-shield"
   | "fact-check"
   | "global-civic-tech";
 
+export type IssueTrackSlug = KnownIssueTrackSlug | (string & {});
+
 export type IssueTagTone = "alert" | "gold" | "orange" | "sky" | "emerald";
+
+export type SwarmMetadataCategory = "swarm_role" | "field_preset" | "taxonomy";
+
+export interface SwarmMetadataRecord {
+  category: SwarmMetadataCategory;
+  code: string;
+  label_zh: string;
+  label_en: string;
+  description_zh: string;
+  description_en: string;
+  badge_tone: IssueTagTone;
+  icon_key: string;
+  sort_order: number;
+  is_active: boolean;
+  extra?: Record<string, unknown>;
+}
 
 export type TemplateStatus = "draft" | "published" | "paused" | "archived";
 
@@ -132,6 +150,10 @@ export interface TaskTemplateRecord {
   claim_form_fields: DynamicFieldDefinition[];
   submission_fields: DynamicFieldDefinition[];
   extra_metadata: Record<string, unknown> & {
+    swarm_role?: string;
+    field_preset?: string;
+    source_system?: "seed" | "admin" | "m365_sharepoint";
+    external_item_id?: string;
     i18n?: {
       en?: TaskTemplateI18nEn;
     };
@@ -165,11 +187,25 @@ export interface TaskClaimRecord {
   reviewed_at?: string | null;
 }
 
+export interface MemberClaimItem extends TaskClaimRecord {
+  template_title: string;
+  template_title_en?: string;
+  issue_slug: IssueTrackSlug;
+  swarm_role?: string;
+  wp_value: number;
+  reputation_points: number;
+  estimated_minutes: number | null;
+  time_label: string;
+  time_label_en?: string;
+  submission_fields: DynamicFieldDefinition[];
+}
+
 export interface HomepageApiPayload {
   schema_version: string;
   storage: "d1" | "memory-fallback";
   issue_tracks: IssueTrackRecord[];
   task_templates: TaskTemplateRecord[];
+  swarm_roles?: SwarmMetadataRecord[];
   wallet: {
     pointsBalance: number;
     pendingPoints: number;

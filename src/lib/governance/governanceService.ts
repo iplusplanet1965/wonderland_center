@@ -81,6 +81,7 @@ async function seedGovernanceD1IfEmpty(db: D1DatabaseLike): Promise<boolean> {
     if ((row?.cnt ?? 0) === 0) {
       const entries: [string, string, string, string][] = [
         ["credit_formula_mode", "phase1_d1_stub", "string", "點數公式模式（預留 wonderland.expert 雙軌整合）"],
+        ["new_member_initial_credit", "0", "integer", "新註冊 OAuth 會員初始治理點數（預設 0，完成任務審核後累積）"],
         ["ngo_initial_credit", "300", "integer", "NGO 團體通過審核後之初始基準貢獻點數"],
         ["min_credit_to_endorse", "50", "integer", "於論壇連署新議題提案所需最低 Credit 門檻"],
         ["min_credit_to_propose", "200", "integer", "發起新議題提案所需最低 Credit 門檻"],
@@ -296,6 +297,9 @@ export async function upsertOAuthMember(input: {
   const cleanOrgName = input.orgName?.trim().slice(0, 80) || null;
   const nowIso = new Date().toISOString();
 
+  const govConfig = await getGovernanceConfig();
+  const initialCredit = Math.max(0, Math.floor(Number(govConfig.new_member_initial_credit ?? 0)));
+
   const env = await getCloudflareEnv();
   if (env.DB) {
     const ready = await seedGovernanceD1IfEmpty(env.DB);
@@ -313,7 +317,7 @@ export async function upsertOAuthMember(input: {
             `INSERT INTO members (
               member_id, oauth_provider, oauth_subject, email, actor_type,
               display_name, org_name, is_verified_ngo, skills_json, effective_credit
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, '[]', 250)`
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, '[]', ?)`
           )
             .bind(
               targetId,
@@ -322,7 +326,8 @@ export async function upsertOAuthMember(input: {
               email,
               actorType,
               displayName,
-              cleanOrgName
+              cleanOrgName,
+              initialCredit
             )
             .run();
           await env.DB.prepare(
@@ -358,7 +363,7 @@ export async function upsertOAuthMember(input: {
       org_name: cleanOrgName,
       is_verified_ngo: false,
       skills: [],
-      effective_credit: 250,
+      effective_credit: initialCredit,
       interests: ["ai-fraud"],
     };
     store.members.set(memberId, mem);
@@ -368,19 +373,36 @@ export async function upsertOAuthMember(input: {
   return structuredClone(mem);
 }
 
+const DEFAULT_ALLOWED_ISSUES = [
+  "ai-fraud",
+  "digital-privacy",
+  "senior-shield",
+  "fact-check",
+  "global-civic-tech",
+];
+
 export async function updateMemberInterests(
   memberId: string,
   issueSlugs: string[]
 ): Promise<MemberProfile | null> {
-  const allowed = new Set([
-    "ai-fraud",
-    "digital-privacy",
-    "senior-shield",
-    "fact-check",
-    "global-civic-tech",
-  ]);
-  const clean = Array.from(new Set(issueSlugs.filter((s) => allowed.has(s))));
   const env = await getCloudflareEnv();
+  let allowed = new Set<string>(DEFAULT_ALLOWED_ISSUES);
+
+  if (env.DB) {
+    try {
+      const trackRows = await env.DB.prepare(
+        "SELECT slug FROM issue_tracks WHERE is_active = 1"
+      ).all<{ slug: string }>();
+      const dbSlugs = (trackRows.results ?? []).map((r) => String(r.slug).trim()).filter(Boolean);
+      if (dbSlugs.length > 0) {
+        allowed = new Set(dbSlugs);
+      }
+    } catch {
+      // keep default allowed list
+    }
+  }
+
+  const clean = Array.from(new Set(issueSlugs.filter((s) => allowed.has(s))));
 
   if (env.DB) {
     const ready = await seedGovernanceD1IfEmpty(env.DB);

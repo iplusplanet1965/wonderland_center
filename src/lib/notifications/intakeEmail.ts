@@ -433,3 +433,171 @@ export async function sendIntakeReviewEmail(input: {
     return { status: "failed", reason };
   }
 }
+
+export async function sendClaimConfirmationEmails(input: {
+  claim: {
+    claim_id: string;
+    template_id: string;
+    actor_display_name: string;
+    org_name?: string | null;
+    actor_type: string;
+  };
+  template: {
+    id: string;
+    title: string;
+    extra_metadata?: {
+      swarm_role?: string;
+      i18n?: { en?: { title?: string } };
+    };
+  };
+  member: Pick<MemberProfile, "member_id" | "email" | "display_name" | "oauth_provider">;
+  locale: "zh-TW" | "en";
+}): Promise<IntakeNotificationReport> {
+  const report: IntakeNotificationReport = {
+    admin: { status: "skipped", reason: "not_attempted" },
+    applicant: { status: "skipped", reason: "not_attempted" },
+  };
+  const env = await getCloudflareEnv();
+  if (!env.EMAIL) {
+    return {
+      admin: { status: "skipped", reason: "email_binding_unavailable" },
+      applicant: { status: "skipped", reason: "email_binding_unavailable" },
+    };
+  }
+  const fromEmail = readEnvValue(env, "NOTIFY_FROM") || "No_Reply@wonderland.ngo";
+  if (!isValidEmail(fromEmail)) {
+    return {
+      admin: { status: "skipped", reason: "invalid_notify_from" },
+      applicant: { status: "skipped", reason: "invalid_notify_from" },
+    };
+  }
+
+  const isEn = input.locale === "en";
+  const tplTitle = isEn && input.template.extra_metadata?.i18n?.en?.title
+    ? input.template.extra_metadata.i18n.en.title
+    : input.template.title;
+  const swarmRole = input.template.extra_metadata?.swarm_role || "general";
+
+  // 1. Admin notification (no raw pii_sensitive fields included)
+  const adminRecipients = parseRecipientList(readEnvValue(env, "NOTIFY_TO"));
+  if (adminRecipients.length > 0) {
+    const adminSubject = `【打詐蜂群・新認領】${input.template.title}｜${input.claim.claim_id}`;
+    const adminText = [
+      "收到新的打詐蜂群任務樣板認領：",
+      `認領編號：${input.claim.claim_id}`,
+      `任務樣板：${input.template.title} (${input.template.id})`,
+      `蜂群角色：${swarmRole}`,
+      `參與者：${input.claim.actor_display_name}${input.claim.org_name ? ` (${input.claim.org_name})` : ""}`,
+      `認證方式：${input.member.oauth_provider}`,
+      "請於 /admin 或 M365 SharePoint Swarm_Volunteer_Claims 檢視完整內容與審核。",
+    ].join("\n");
+    const adminHtml = `<!doctype html>
+<html lang="zh-Hant">
+  <body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans TC','Segoe UI',sans-serif;color:#0f172a;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+      <tr>
+        <td style="background:#0d3b56;padding:18px 24px;color:#f5f2eb;">
+          <div style="font-size:11px;color:#c8b182;">${escapeHtml(DEFAULT_SENDER_NAME_ZH)} · 打詐蜂群招募</div>
+          <div style="font-size:16px;font-weight:700;margin-top:4px;">新任務認領：${escapeHtml(input.claim.claim_id)}</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:20px 24px;font-size:14px;line-height:1.7;">
+          <p style="margin:0 0 8px;"><strong>樣板：</strong>${escapeHtml(input.template.title)} (<code>${escapeHtml(input.template.id)}</code>)</p>
+          <p style="margin:0 0 8px;"><strong>蜂群職能：</strong>${escapeHtml(swarmRole)}</p>
+          <p style="margin:0 0 8px;"><strong>義工／團體：</strong>${escapeHtml(input.claim.actor_display_name)}${input.claim.org_name ? ` · ${escapeHtml(input.claim.org_name)}` : ""}</p>
+          <p style="margin:0 0 12px;"><strong>驗證來源：</strong>${escapeHtml(input.member.oauth_provider)} OAuth</p>
+          <p style="margin:0;font-size:12px;color:#64748b;">為保護隱私，私密聯絡欄位未夾帶於通知信中，請前往 /admin 或 SharePoint 審核列表檢視。</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+    try {
+      const res = await env.EMAIL.send({
+        from: { email: fromEmail, name: DEFAULT_SENDER_NAME_ZH },
+        to: adminRecipients,
+        subject: adminSubject,
+        html: adminHtml,
+        text: adminText,
+      });
+      report.admin = { status: "sent", messageId: extractMessageId(res) };
+    } catch (err) {
+      report.admin = {
+        status: "failed",
+        reason: err instanceof Error ? err.message : "send_failed",
+      };
+    }
+  } else {
+    report.admin = { status: "skipped", reason: "no_notify_to" };
+  }
+
+  // 2. Volunteer confirmation
+  if (isValidEmail(input.member.email)) {
+    const userSubject = isEn
+      ? `[Haven of Hope Swarm] Mission Claimed · ${input.claim.claim_id}`
+      : `【打詐蜂群・認領成功】${input.claim.claim_id}｜${input.template.title}`;
+    const userText = isEn
+      ? [
+          `Hello ${input.claim.actor_display_name},`,
+          "",
+          `You have joined the Anti-Fraud Swarm mission: ${tplTitle}`,
+          `Claim ID: ${input.claim.claim_id}`,
+          `Squad Role: ${swarmRole}`,
+          "",
+          "Open your Swarm Passport to track status and submit deliverables online:",
+          "https://wonderland.ngo/volunteer#passport",
+        ].join("\n")
+      : [
+          `${input.claim.actor_display_name} 您好，`,
+          "",
+          `感謝您加入水月道場・打詐蜂群任務：${tplTitle}`,
+          `認領編號：${input.claim.claim_id}`,
+          `蜂群職能：${swarmRole}`,
+          "",
+          "您可隨時前往義工護照追蹤審核狀態並線上提交成果：",
+          "https://wonderland.ngo/volunteer#passport",
+        ].join("\n");
+    const userHtml = `<!doctype html>
+<html lang="${isEn ? "en" : "zh-Hant"}">
+  <body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans TC','Segoe UI',sans-serif;color:#0f172a;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+      <tr>
+        <td style="background:#0d3b56;padding:18px 24px;color:#f5f2eb;">
+          <div style="font-size:11px;color:#c8b182;">${escapeHtml(isEn ? DEFAULT_SENDER_NAME_EN : DEFAULT_SENDER_NAME_ZH)}</div>
+          <div style="font-size:17px;font-weight:700;margin-top:4px;">${escapeHtml(isEn ? "Swarm Mission Claimed" : "打詐蜂群任務認領成功")} · ${escapeHtml(input.claim.claim_id)}</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:22px 24px;font-size:14px;line-height:1.7;">
+          <p style="margin:0 0 12px;">${escapeHtml(isEn ? `Hello ${input.claim.actor_display_name},` : `${input.claim.actor_display_name} 您好，`)}</p>
+          <p style="margin:0 0 10px;"><strong>${escapeHtml(isEn ? "Mission:" : "認領樣板：")}</strong>${escapeHtml(tplTitle)}</p>
+          <p style="margin:0 0 16px;"><strong>${escapeHtml(isEn ? "Claim ID:" : "追蹤編號：")}</strong><code>${escapeHtml(input.claim.claim_id)}</code></p>
+          <a href="https://wonderland.ngo/volunteer#passport" style="display:inline-block;padding:10px 18px;background:#d97736;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:700;font-size:13px;">${escapeHtml(isEn ? "Open Swarm Passport" : "開啟我的蜂群護照")}</a>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+    try {
+      const res = await env.EMAIL.send({
+        from: { email: fromEmail, name: isEn ? DEFAULT_SENDER_NAME_EN : DEFAULT_SENDER_NAME_ZH },
+        to: { email: input.member.email, name: input.claim.actor_display_name },
+        replyTo: "service.contact@wonderland.ngo",
+        subject: userSubject,
+        html: userHtml,
+        text: userText,
+      });
+      report.applicant = { status: "sent", messageId: extractMessageId(res) };
+    } catch (err) {
+      report.applicant = {
+        status: "failed",
+        reason: err instanceof Error ? err.message : "send_failed",
+      };
+    }
+  } else {
+    report.applicant = { status: "skipped", reason: "invalid_member_email" };
+  }
+
+  return report;
+}

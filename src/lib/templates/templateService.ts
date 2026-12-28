@@ -1,8 +1,13 @@
+import {
+  DEFAULT_SWARM_ROLE_BY_TEMPLATE_ID,
+  SEED_SWARM_ROLES,
+} from "@/config/swarmMetadataSeedData";
 import { SEED_ISSUE_TRACKS, SEED_TASK_TEMPLATES } from "@/config/templateSeedData";
 import { getCloudflareEnv, type D1DatabaseLike } from "@/lib/db/cfEnv";
 import { appendLedgerEntry, getWalletAndLedger } from "@/lib/points/ledgerService";
 import {
   validateDynamicPayload,
+  validateSwarmMetadataSchema,
   validateTaskTemplateSchema,
 } from "@/lib/templates/schemaValidator";
 import type {
@@ -10,7 +15,10 @@ import type {
   ClaimStatus,
   HomepageApiPayload,
   IssueTrackRecord,
+  MemberClaimItem,
   ParticipationMode,
+  SwarmMetadataCategory,
+  SwarmMetadataRecord,
   TaskClaimRecord,
   TaskTemplateRecord,
 } from "@/types/template";
@@ -19,6 +27,7 @@ interface MemoryTemplateStore {
   issues: IssueTrackRecord[];
   templates: Map<string, TaskTemplateRecord>;
   claims: Map<string, TaskClaimRecord>;
+  metadata: Map<string, SwarmMetadataRecord>;
 }
 
 const globalTemplateStore = globalThis as unknown as {
@@ -31,11 +40,23 @@ function getMemoryTemplateStore(): MemoryTemplateStore {
     for (const tpl of SEED_TASK_TEMPLATES) {
       map.set(tpl.id, structuredClone(tpl));
     }
+    const metaMap = new Map<string, SwarmMetadataRecord>();
+    for (const role of SEED_SWARM_ROLES) {
+      metaMap.set(`${role.category}:${role.code}`, structuredClone(role));
+    }
     globalTemplateStore.__wonderlandTemplateStore = {
       issues: structuredClone(SEED_ISSUE_TRACKS),
       templates: map,
       claims: new Map<string, TaskClaimRecord>(),
+      metadata: metaMap,
     };
+  }
+  if (!globalTemplateStore.__wonderlandTemplateStore.metadata) {
+    const metaMap = new Map<string, SwarmMetadataRecord>();
+    for (const role of SEED_SWARM_ROLES) {
+      metaMap.set(`${role.category}:${role.code}`, structuredClone(role));
+    }
+    globalTemplateStore.__wonderlandTemplateStore.metadata = metaMap;
   }
   return globalTemplateStore.__wonderlandTemplateStore;
 }
@@ -75,6 +96,9 @@ function mapTemplateRow(row: Record<string, unknown>): TaskTemplateRecord {
   const extra = safeJsonParse<TaskTemplateRecord["extra_metadata"]>(row.extra_metadata_json, {});
   if (!extra.i18n && seedMatch?.extra_metadata?.i18n) {
     extra.i18n = seedMatch.extra_metadata.i18n;
+  }
+  if (!extra.swarm_role && DEFAULT_SWARM_ROLE_BY_TEMPLATE_ID[id]) {
+    extra.swarm_role = DEFAULT_SWARM_ROLE_BY_TEMPLATE_ID[id];
   }
   return {
     id,
@@ -225,9 +249,166 @@ async function seedD1IfEmpty(db: D1DatabaseLike): Promise<boolean> {
   }
 }
 
+function mapMetadataRow(row: Record<string, unknown>): SwarmMetadataRecord {
+  return {
+    category: String(row.category ?? "swarm_role") as SwarmMetadataCategory,
+    code: String(row.code ?? ""),
+    label_zh: String(row.label_zh ?? ""),
+    label_en: String(row.label_en ?? ""),
+    description_zh: String(row.description_zh ?? ""),
+    description_en: String(row.description_en ?? ""),
+    badge_tone: String(row.badge_tone ?? "gold") as SwarmMetadataRecord["badge_tone"],
+    icon_key: String(row.icon_key ?? "shield-check"),
+    sort_order: Number(row.sort_order ?? 100),
+    is_active: Number(row.is_active ?? 1) === 1,
+    extra: safeJsonParse<Record<string, unknown>>(row.extra_json, {}),
+  };
+}
+
+async function seedSwarmMetadataD1IfEmpty(db: D1DatabaseLike): Promise<boolean> {
+  try {
+    const existing = await db
+      .prepare("SELECT COUNT(*) AS cnt FROM swarm_metadata")
+      .first<{ cnt: number }>();
+    if ((existing?.cnt ?? 0) > 0) return true;
+    for (const role of SEED_SWARM_ROLES) {
+      await db
+        .prepare(
+          `INSERT OR IGNORE INTO swarm_metadata (
+            category, code, label_zh, label_en, description_zh, description_en,
+            badge_tone, icon_key, sort_order, is_active, extra_json
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .bind(
+          role.category,
+          role.code,
+          role.label_zh,
+          role.label_en,
+          role.description_zh,
+          role.description_en,
+          role.badge_tone,
+          role.icon_key,
+          role.sort_order,
+          role.is_active ? 1 : 0,
+          JSON.stringify(role.extra ?? {})
+        )
+        .run();
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function getSwarmMetadata(
+  category: SwarmMetadataCategory = "swarm_role",
+  includeInactive = false
+): Promise<SwarmMetadataRecord[]> {
+  const env = await getCloudflareEnv();
+  if (env.DB) {
+    const ready = await seedSwarmMetadataD1IfEmpty(env.DB);
+    if (ready) {
+      try {
+        const sql = includeInactive
+          ? "SELECT * FROM swarm_metadata WHERE category = ? ORDER BY sort_order ASC, code ASC"
+          : "SELECT * FROM swarm_metadata WHERE category = ? AND is_active = 1 ORDER BY sort_order ASC, code ASC";
+        const res = await env.DB.prepare(sql).bind(category).all<Record<string, unknown>>();
+        return (res.results ?? []).map(mapMetadataRow);
+      } catch {
+        // graceful fallback if migration 006 is not yet applied
+      }
+    }
+  }
+  return Array.from(getMemoryTemplateStore().metadata.values())
+    .filter((m) => m.category === category && (includeInactive || m.is_active))
+    .sort((a, b) => a.sort_order - b.sort_order || a.code.localeCompare(b.code));
+}
+
+export async function upsertSwarmMetadata(raw: unknown): Promise<{
+  ok: boolean;
+  statusCode: number;
+  errors?: string[];
+  item?: SwarmMetadataRecord;
+}> {
+  const validated = validateSwarmMetadataSchema(raw);
+  if (!validated.ok || !validated.value) {
+    return { ok: false, statusCode: 400, errors: validated.errors };
+  }
+  const item = validated.value;
+  const now = new Date().toISOString();
+  const env = await getCloudflareEnv();
+
+  if (env.DB) {
+    const ready = await seedSwarmMetadataD1IfEmpty(env.DB);
+    if (ready) {
+      try {
+        await env.DB.prepare(
+          `INSERT INTO swarm_metadata (
+            category, code, label_zh, label_en, description_zh, description_en,
+            badge_tone, icon_key, sort_order, is_active, extra_json, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(category, code) DO UPDATE SET
+            label_zh = excluded.label_zh,
+            label_en = excluded.label_en,
+            description_zh = excluded.description_zh,
+            description_en = excluded.description_en,
+            badge_tone = excluded.badge_tone,
+            icon_key = excluded.icon_key,
+            sort_order = excluded.sort_order,
+            is_active = excluded.is_active,
+            extra_json = excluded.extra_json,
+            updated_at = excluded.updated_at`
+        )
+          .bind(
+            item.category,
+            item.code,
+            item.label_zh,
+            item.label_en,
+            item.description_zh,
+            item.description_en,
+            item.badge_tone,
+            item.icon_key,
+            item.sort_order,
+            item.is_active ? 1 : 0,
+            JSON.stringify(item.extra ?? {}),
+            now
+          )
+          .run();
+        return { ok: true, statusCode: 201, item };
+      } catch {
+        // graceful fallback if migration 006 is not yet applied
+      }
+    }
+  }
+
+  getMemoryTemplateStore().metadata.set(`${item.category}:${item.code}`, structuredClone(item));
+  return { ok: true, statusCode: 201, item };
+}
+
+export async function listAllTemplatesForAdmin(): Promise<TaskTemplateRecord[]> {
+  const env = await getCloudflareEnv();
+  if (env.DB) {
+    const ready = await seedD1IfEmpty(env.DB);
+    if (ready) {
+      try {
+        const res = await env.DB.prepare(
+          "SELECT * FROM task_templates ORDER BY sort_order ASC, created_at DESC"
+        ).all<Record<string, unknown>>();
+        return (res.results ?? []).map(mapTemplateRow);
+      } catch {
+        // fallback below
+      }
+    }
+  }
+  return Array.from(getMemoryTemplateStore().templates.values()).sort(
+    (a, b) => a.sort_order - b.sort_order
+  );
+}
+
 export async function getHomepagePayload(filters?: {
   issue?: string | null;
   mode?: string | null;
+  role?: string | null;
   q?: string | null;
 }): Promise<HomepageApiPayload> {
   const env = await getCloudflareEnv();
@@ -270,11 +451,16 @@ export async function getHomepagePayload(filters?: {
       .sort((a, b) => a.sort_order - b.sort_order);
   }
 
+  const swarmRoles = await getSwarmMetadata("swarm_role", false);
+
   if (filters?.issue && filters.issue !== "all") {
     templates = templates.filter((t) => t.issue_slug === filters.issue);
   }
   if (filters?.mode && filters.mode !== "all") {
     templates = templates.filter((t) => t.participation_mode === filters.mode);
+  }
+  if (filters?.role && filters.role !== "all") {
+    templates = templates.filter((t) => t.extra_metadata?.swarm_role === filters.role);
   }
   if (filters?.q && filters.q.trim()) {
     const kw = filters.q.trim().toLowerCase();
@@ -283,6 +469,7 @@ export async function getHomepagePayload(filters?: {
       const haystack = [
         t.title,
         t.summary,
+        t.extra_metadata?.swarm_role ?? "",
         ...t.skills_required,
         en?.title ?? "",
         en?.summary ?? "",
@@ -299,6 +486,7 @@ export async function getHomepagePayload(filters?: {
     storage,
     issue_tracks: issues,
     task_templates: templates,
+    swarm_roles: swarmRoles,
     wallet,
   };
 }
@@ -429,6 +617,26 @@ export async function createTemplateClaim(input: CreateClaimInput): Promise<{
     const ready = await seedD1IfEmpty(env.DB);
     if (ready) {
       try {
+        if (!template.capacity.allow_multiple_claims_per_actor && input.memberId?.startsWith("mem-")) {
+          const dup = await env.DB.prepare(
+            `SELECT claim_id FROM task_claims
+             WHERE template_id = ? AND actor_id = ? AND status != 'cancelled'
+             LIMIT 1`
+          )
+            .bind(template.id, actorId)
+            .first<{ claim_id: string }>();
+          if (dup) {
+            return {
+              ok: false,
+              statusCode: 409,
+              error:
+                input.locale === "en"
+                  ? "You have already joined this mission template. Check your Swarm Passport to track or submit deliverables."
+                  : "您已經認領過此任務樣板，請前往「我的蜂群護照」查看進度或線上交件。",
+            };
+          }
+        }
+
         const updateRes = (await env.DB.prepare(
           `UPDATE task_templates
            SET slots_claimed = slots_claimed + 1, updated_at = ?
@@ -441,7 +649,10 @@ export async function createTemplateClaim(input: CreateClaimInput): Promise<{
           return {
             ok: false,
             statusCode: 409,
-            error: "No remaining slots available for this template",
+            error:
+              input.locale === "en"
+                ? "No remaining slots available for this template"
+                : "此樣板目前名額已額滿",
           };
         }
 
@@ -498,12 +709,30 @@ export async function createTemplateClaim(input: CreateClaimInput): Promise<{
   }
 
   const store = getMemoryTemplateStore();
+  if (!template.capacity.allow_multiple_claims_per_actor && input.memberId?.startsWith("mem-")) {
+    const dupMem = Array.from(store.claims.values()).find(
+      (c) => c.template_id === template.id && c.actor_id === actorId && c.status !== "cancelled"
+    );
+    if (dupMem) {
+      return {
+        ok: false,
+        statusCode: 409,
+        error:
+          input.locale === "en"
+            ? "You have already joined this mission template. Check your Swarm Passport to track or submit deliverables."
+            : "您已經認領過此任務樣板，請前往「我的蜂群護照」查看進度或線上交件。",
+      };
+    }
+  }
   const liveTpl = store.templates.get(template.id);
   if (!liveTpl || liveTpl.capacity.slots_claimed >= liveTpl.capacity.slots_total) {
     return {
       ok: false,
       statusCode: 409,
-      error: "No remaining slots available for this template",
+      error:
+        input.locale === "en"
+          ? "No remaining slots available for this template"
+          : "此樣板目前名額已額滿",
     };
   }
   liveTpl.capacity.slots_claimed += 1;
@@ -518,9 +747,107 @@ export async function createTemplateClaim(input: CreateClaimInput): Promise<{
   };
 }
 
+export async function getClaimById(claimId: string): Promise<TaskClaimRecord | null> {
+  const env = await getCloudflareEnv();
+  if (env.DB) {
+    try {
+      const row = await env.DB.prepare("SELECT * FROM task_claims WHERE claim_id = ?")
+        .bind(claimId)
+        .first<Record<string, unknown>>();
+      if (row) return mapClaimRow(row);
+    } catch {
+      // fallback below
+    }
+  }
+  return getMemoryTemplateStore().claims.get(claimId) ?? null;
+}
+
+export async function listMemberClaims(memberId: string): Promise<MemberClaimItem[]> {
+  if (!memberId) return [];
+  const env = await getCloudflareEnv();
+  if (env.DB) {
+    try {
+      const res = await env.DB.prepare(
+        `SELECT c.*, t.title AS template_title, t.issue_slug, t.wp_value, t.reputation_points,
+                t.estimated_minutes, t.time_label, t.claim_form_fields_json, t.submission_fields_json,
+                t.extra_metadata_json
+         FROM task_claims c
+         LEFT JOIN task_templates t ON t.id = c.template_id
+         WHERE c.actor_id = ?
+         ORDER BY c.claimed_at DESC
+         LIMIT 100`
+      )
+        .bind(memberId)
+        .all<Record<string, unknown>>();
+
+      return (res.results ?? []).map((row) => {
+        const claim = mapClaimRow(row);
+        const claimFields = safeJsonParse<TaskTemplateRecord["claim_form_fields"]>(
+          row.claim_form_fields_json,
+          []
+        );
+        const submissionFields = safeJsonParse<TaskTemplateRecord["submission_fields"]>(
+          row.submission_fields_json,
+          []
+        );
+        const extra = safeJsonParse<TaskTemplateRecord["extra_metadata"]>(
+          row.extra_metadata_json,
+          {}
+        );
+        const sensitiveKeys = new Set(claimFields.filter((f) => f.pii_sensitive).map((f) => f.key));
+        const redactedPayload: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(claim.claim_payload)) {
+          redactedPayload[k] = sensitiveKeys.has(k) ? "[PRIVATE-STORED]" : v;
+        }
+        return {
+          ...claim,
+          claim_payload: redactedPayload,
+          template_title: String(row.template_title ?? claim.template_id),
+          template_title_en: extra.i18n?.en?.title,
+          issue_slug: String(row.issue_slug ?? "ai-fraud"),
+          swarm_role: extra.swarm_role ?? DEFAULT_SWARM_ROLE_BY_TEMPLATE_ID[claim.template_id],
+          wp_value: Number(row.wp_value ?? 0),
+          reputation_points: Number(row.reputation_points ?? 0),
+          estimated_minutes:
+            row.estimated_minutes === null || row.estimated_minutes === undefined
+              ? null
+              : Number(row.estimated_minutes),
+          time_label: String(row.time_label ?? ""),
+          time_label_en: extra.i18n?.en?.time_label,
+          submission_fields: submissionFields,
+        };
+      });
+    } catch {
+      // fallback below
+    }
+  }
+
+  const store = getMemoryTemplateStore();
+  return Array.from(store.claims.values())
+    .filter((c) => c.actor_id === memberId)
+    .sort((a, b) => b.claimed_at.localeCompare(a.claimed_at))
+    .map((c) => {
+      const tpl = store.templates.get(c.template_id);
+      return {
+        ...c,
+        template_title: tpl?.title ?? c.template_id,
+        template_title_en: tpl?.extra_metadata?.i18n?.en?.title,
+        issue_slug: tpl?.issue_slug ?? "ai-fraud",
+        swarm_role: tpl?.extra_metadata?.swarm_role ?? DEFAULT_SWARM_ROLE_BY_TEMPLATE_ID[c.template_id],
+        wp_value: tpl?.incentive.wp_value ?? 0,
+        reputation_points: tpl?.incentive.reputation_points ?? 0,
+        estimated_minutes: tpl?.effort.estimated_minutes ?? null,
+        time_label: tpl?.effort.time_label ?? "",
+        time_label_en: tpl?.extra_metadata?.i18n?.en?.time_label,
+        submission_fields: tpl?.submission_fields ?? [],
+      };
+    });
+}
+
 export async function submitClaimDeliverable(
   claimId: string,
-  submissionPayload: Record<string, unknown>
+  submissionPayload: Record<string, unknown>,
+  requesterMemberId?: string
 ): Promise<{
   ok: boolean;
   statusCode: number;
@@ -552,6 +879,14 @@ export async function submitClaimDeliverable(
 
   if (!claim) {
     return { ok: false, statusCode: 404, error: `Claim "${claimId}" not found` };
+  }
+
+  if (requesterMemberId && claim.actor_id.startsWith("mem-") && claim.actor_id !== requesterMemberId) {
+    return {
+      ok: false,
+      statusCode: 403,
+      error: "You do not have permission to submit deliverables for another member's claim",
+    };
   }
 
   const template = await getTemplateById(claim.template_id);

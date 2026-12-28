@@ -1,26 +1,32 @@
+import {
+  CLAIM_FIELD_PRESETS,
+  SUBMISSION_FIELD_PRESETS,
+} from "@/config/swarmMetadataSeedData";
 import { sanitizePiiText } from "@/lib/security/piiSanitizer";
 import type {
   ActorType,
   DynamicFieldDefinition,
   DynamicFieldType,
+  IssueTagTone,
   IssueTrackSlug,
   ParticipationMode,
+  SwarmMetadataCategory,
+  SwarmMetadataRecord,
   TaskTemplateRecord,
   TemplateStatus,
 } from "@/types/template";
 
 const VALID_STATUSES: TemplateStatus[] = ["draft", "published", "paused", "archived"];
-const VALID_ISSUES: IssueTrackSlug[] = [
-  "ai-fraud",
-  "digital-privacy",
-  "senior-shield",
-  "fact-check",
-  "global-civic-tech",
-];
 const VALID_MODES: ParticipationMode[] = ["microtask", "ngo", "forum", "group"];
 const VALID_CADENCES = ["one_time", "weekly", "biweekly", "monthly", "async_ongoing"] as const;
 const VALID_DIFFICULTIES = ["starter", "intermediate", "specialist"] as const;
 const VALID_ACTORS: ActorType[] = ["individual_volunteer", "ngo_organization"];
+const VALID_TONES: IssueTagTone[] = ["alert", "gold", "orange", "sky", "emerald"];
+const VALID_META_CATEGORIES: SwarmMetadataCategory[] = [
+  "swarm_role",
+  "field_preset",
+  "taxonomy",
+];
 const VALID_FIELD_TYPES: DynamicFieldType[] = [
   "text",
   "textarea",
@@ -39,6 +45,18 @@ const VALID_REVIEW_MODES = ["peer_review", "working_group_lead", "auto_approve"]
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 const FIELD_KEY_RE = /^[a-z][a-z0-9_]*$/;
+
+export function resolveClaimFieldPreset(preset?: string): DynamicFieldDefinition[] | null {
+  if (!preset) return null;
+  const found = CLAIM_FIELD_PRESETS[preset.trim()];
+  return found ? structuredClone(found) : null;
+}
+
+export function resolveSubmissionFieldPreset(preset?: string): DynamicFieldDefinition[] | null {
+  if (!preset) return null;
+  const found = SUBMISSION_FIELD_PRESETS[preset.trim()];
+  return found ? structuredClone(found) : null;
+}
 
 export interface ValidationOutcome<T = unknown> {
   ok: boolean;
@@ -115,8 +133,74 @@ function validateDynamicField(raw: unknown, path: string, errors: string[]): Dyn
 }
 
 /**
+ * Validates extensible `swarm_metadata` records synced from SharePoint `Swarm_Metadata` or /admin.
+ */
+export function validateSwarmMetadataSchema(raw: unknown): ValidationOutcome<SwarmMetadataRecord> {
+  const errors: string[] = [];
+  if (!isPlainObject(raw)) {
+    return { ok: false, errors: ["Metadata record must be a JSON object"] };
+  }
+
+  const category = String(raw.category ?? "swarm_role").trim() as SwarmMetadataCategory;
+  if (!VALID_META_CATEGORIES.includes(category)) {
+    errors.push(`category must be one of: ${VALID_META_CATEGORIES.join(", ")}`);
+  }
+
+  const code = typeof raw.code === "string" ? raw.code.trim().toLowerCase() : "";
+  if (!SLUG_RE.test(code) || code.length > 48) {
+    errors.push("code must be a lowercase slug (max 48 chars, e.g., scout, legal-shield)");
+  }
+
+  const labelZh = typeof raw.label_zh === "string" ? raw.label_zh.trim() : "";
+  if (!labelZh || labelZh.length > 60) {
+    errors.push("label_zh is required (max 60 chars)");
+  }
+
+  const labelEn = typeof raw.label_en === "string" ? raw.label_en.trim() : "";
+  if (!labelEn || labelEn.length > 80) {
+    errors.push("label_en is required (max 80 chars)");
+  }
+
+  const badgeTone = String(raw.badge_tone ?? "gold").trim() as IssueTagTone;
+  const safeTone = VALID_TONES.includes(badgeTone) ? badgeTone : "gold";
+
+  const iconKey =
+    typeof raw.icon_key === "string" && raw.icon_key.trim()
+      ? raw.icon_key.trim().toLowerCase().slice(0, 40)
+      : "shield-check";
+
+  const sortOrder =
+    typeof raw.sort_order === "number" && Number.isFinite(raw.sort_order)
+      ? Math.floor(raw.sort_order)
+      : 100;
+
+  if (errors.length > 0) {
+    return { ok: false, errors };
+  }
+
+  return {
+    ok: true,
+    errors: [],
+    value: {
+      category,
+      code,
+      label_zh: labelZh,
+      label_en: labelEn,
+      description_zh: typeof raw.description_zh === "string" ? raw.description_zh.trim().slice(0, 300) : "",
+      description_en: typeof raw.description_en === "string" ? raw.description_en.trim().slice(0, 300) : "",
+      badge_tone: safeTone,
+      icon_key: iconKey,
+      sort_order: sortOrder,
+      is_active: raw.is_active === undefined ? true : Boolean(raw.is_active),
+      extra: isPlainObject(raw.extra) ? raw.extra : {},
+    },
+  };
+}
+
+/**
  * Workers-safe (zero eval / zero new Function) strict validator matching
  * `_handoff/wonderland_ngo_antigravity_handoff/schema/task_template.schema.json` (Draft 2020-12).
+ * Supports extensible `issue_slug` and `extra_metadata.swarm_role` slugs plus `field_preset` expansion.
  */
 export function validateTaskTemplateSchema(raw: unknown): ValidationOutcome<TaskTemplateRecord> {
   const errors: string[] = [];
@@ -139,9 +223,9 @@ export function validateTaskTemplateSchema(raw: unknown): ValidationOutcome<Task
     errors.push(`status must be one of: ${VALID_STATUSES.join(", ")}`);
   }
 
-  const issueSlug = raw.issue_slug as IssueTrackSlug;
-  if (!VALID_ISSUES.includes(issueSlug)) {
-    errors.push(`issue_slug must be one of: ${VALID_ISSUES.join(", ")}`);
+  const issueSlug = (typeof raw.issue_slug === "string" ? raw.issue_slug.trim().toLowerCase() : "") as IssueTrackSlug;
+  if (!SLUG_RE.test(issueSlug)) {
+    errors.push("issue_slug must be a URL-safe lowercase slug (e.g., ai-fraud)");
   }
 
   const mode = raw.participation_mode as ParticipationMode;
@@ -200,24 +284,45 @@ export function validateTaskTemplateSchema(raw: unknown): ValidationOutcome<Task
     errors.push("steps must contain 1–8 strings (min length 4 each)");
   }
 
-  if (!Array.isArray(raw.claim_form_fields)) {
-    errors.push("claim_form_fields must be an array");
+  const extraMetaRaw = isPlainObject(raw.extra_metadata) ? { ...raw.extra_metadata } : {};
+  const fieldPreset =
+    typeof extraMetaRaw.field_preset === "string" ? extraMetaRaw.field_preset.trim() : undefined;
+
+  if (extraMetaRaw.swarm_role !== undefined && extraMetaRaw.swarm_role !== null && extraMetaRaw.swarm_role !== "") {
+    const roleSlug = String(extraMetaRaw.swarm_role).trim().toLowerCase();
+    if (!SLUG_RE.test(roleSlug)) {
+      errors.push("extra_metadata.swarm_role must be a lowercase slug (e.g., scout, legal-shield)");
+    } else {
+      extraMetaRaw.swarm_role = roleSlug;
+    }
   }
 
-  const claimFields: DynamicFieldDefinition[] = [];
-  if (Array.isArray(raw.claim_form_fields)) {
+  let claimFields: DynamicFieldDefinition[] = [];
+  if (Array.isArray(raw.claim_form_fields) && raw.claim_form_fields.length > 0) {
     raw.claim_form_fields.forEach((f, i) => {
       const parsed = validateDynamicField(f, `claim_form_fields[${i}]`, errors);
       if (parsed) claimFields.push(parsed);
     });
+  } else {
+    const presetFields = resolveClaimFieldPreset(fieldPreset);
+    if (presetFields) {
+      claimFields = presetFields;
+    } else if (!Array.isArray(raw.claim_form_fields)) {
+      errors.push("claim_form_fields must be an array or extra_metadata.field_preset must match a known preset");
+    }
   }
 
-  const submissionFields: DynamicFieldDefinition[] = [];
-  if (Array.isArray(raw.submission_fields)) {
+  let submissionFields: DynamicFieldDefinition[] = [];
+  if (Array.isArray(raw.submission_fields) && raw.submission_fields.length > 0) {
     raw.submission_fields.forEach((f, i) => {
       const parsed = validateDynamicField(f, `submission_fields[${i}]`, errors);
       if (parsed) submissionFields.push(parsed);
     });
+  } else {
+    const presetSub = resolveSubmissionFieldPreset(fieldPreset);
+    if (presetSub) {
+      submissionFields = presetSub;
+    }
   }
 
   if (errors.length > 0) {
@@ -291,7 +396,7 @@ export function validateTaskTemplateSchema(raw: unknown): ValidationOutcome<Task
     },
     claim_form_fields: claimFields,
     submission_fields: submissionFields,
-    extra_metadata: isPlainObject(raw.extra_metadata) ? raw.extra_metadata : {},
+    extra_metadata: extraMetaRaw,
     sort_order: typeof raw.sort_order === "number" ? Math.floor(raw.sort_order) : 100,
   };
 

@@ -62,7 +62,7 @@ try {
     Write-Host "Missing Microsoft Graph PowerShell module(s): $($missingModules -join ', ')" -ForegroundColor Yellow
     Write-Host "Install them once by running:" -ForegroundColor Yellow
     Write-Host "  Install-Module $($missingModules -join ', ') -Scope CurrentUser -AllowClobber" -ForegroundColor White
-    exit 1
+    return
   }
 
   # Prefer user-local Node 22 if present (prevents picking up legacy system Node v14 on Windows)
@@ -94,17 +94,17 @@ try {
 
   $normalizedSitePath = if ($SitePath.StartsWith("/")) { $SitePath } else { "/$SitePath" }
 
-  # 2. Authenticate once via Microsoft Graph (auto-use DeviceCode on Windows PowerShell 5.1)
+  # 2. Authenticate once via Microsoft Graph (standard browser OAuth; pass -UseDeviceCode only if needed)
   $scopes = @("Application.ReadWrite.All", "AppRoleAssignment.ReadWrite.All", "Sites.FullControl.All")
-  $shouldUseDeviceCode = $UseDeviceCode.IsPresent -or ($PSVersionTable.PSEdition -eq "Desktop")
+  $shouldUseDeviceCode = $UseDeviceCode.IsPresent
 
   Write-Step "Connecting to Microsoft Graph ($TenantDomain)..."
   if ($shouldUseDeviceCode) {
-    Write-Host "Device Code login enabled (prevents Windows PowerShell 5.1 WAM popup crashes)." -ForegroundColor Yellow
-    Write-Host "When the 8-character code appears below, open https://microsoft.com/devicelogin and enter it." -ForegroundColor Yellow
-    Connect-MgGraph -TenantId $TenantDomain -Scopes $scopes -UseDeviceCode -NoWelcome
+    Write-Host "Device Code login enabled. Open https://microsoft.com/devicelogin and enter the displayed code." -ForegroundColor Yellow
+    Connect-MgGraph -TenantId $TenantDomain -Scopes $scopes -UseDeviceCode -ContextScope Process -NoWelcome
   } else {
-    Connect-MgGraph -TenantId $TenantDomain -Scopes $scopes -NoWelcome
+    Write-Host "Opening standard Microsoft browser login (complete MFA in your browser)..." -ForegroundColor Yellow
+    Connect-MgGraph -TenantId $TenantDomain -Scopes $scopes -ContextScope Process -NoWelcome
   }
 
   $ctx = Get-MgContext
@@ -320,5 +320,5 @@ try {
 } catch {
   Write-Host "`nERROR: $($_.Exception.Message)" -ForegroundColor Red
   Write-Host "The script is idempotent — once resolved, you can safely re-run .\scripts\setup-m365-sharepoint.ps1." -ForegroundColor Yellow
-  exit 1
+  return
 }

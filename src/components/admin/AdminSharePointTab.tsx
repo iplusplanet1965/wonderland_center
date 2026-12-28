@@ -485,6 +485,12 @@ export function AdminSharePointTab({
               <option value="sparkles">sparkles</option>
               <option value="wrench">wrench</option>
               <option value="compass">compass</option>
+              <option value="scale">scale</option>
+              <option value="users">users</option>
+              <option value="globe">globe</option>
+              <option value="megaphone">megaphone</option>
+              <option value="book-open">book-open</option>
+              <option value="lock">lock</option>
             </select>
             <button
               type="submit"

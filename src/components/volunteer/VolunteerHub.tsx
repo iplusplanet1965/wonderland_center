@@ -2,16 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  BookOpen,
   CheckCircle2,
   Clock,
   Coins,
   Compass,
   Database,
+  Globe,
+  Lock,
+  Megaphone,
   Microscope,
   Radar,
+  Scale,
   Search,
   ShieldCheck,
   Sparkles,
+  Users,
   Wrench,
 } from "lucide-react";
 import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
@@ -58,6 +64,18 @@ function SwarmRoleIcon({ iconKey, className }: { iconKey: string; className?: st
       return <Wrench className={className} />;
     case "compass":
       return <Compass className={className} />;
+    case "scale":
+      return <Scale className={className} />;
+    case "users":
+      return <Users className={className} />;
+    case "globe":
+      return <Globe className={className} />;
+    case "megaphone":
+      return <Megaphone className={className} />;
+    case "book-open":
+      return <BookOpen className={className} />;
+    case "lock":
+      return <Lock className={className} />;
     default:
       return <ShieldCheck className={className} />;
   }

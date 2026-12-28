@@ -15,6 +15,7 @@
  */
 
 const JSON_OUTPUT = process.argv.includes("--json");
+const GRANT_SELF = process.argv.includes("--grant-self");
 const log = (...args) => {
   console.log(...args);
 };
@@ -36,15 +37,8 @@ const TENANT_ID = process.env.M365_TENANT_ID.trim();
 const CLIENT_ID = process.env.M365_GRAPH_CLIENT_ID.trim();
 const CLIENT_SECRET = process.env.M365_GRAPH_CLIENT_SECRET.trim();
 let SITE_ID = process.env.M365_SHAREPOINT_SITE_ID?.trim() || "";
-const SITE_HOSTNAME = process.env.M365_SITE_HOSTNAME?.trim() || "";
-const SITE_PATH = process.env.M365_SITE_PATH?.trim() || "";
-
-if (!SITE_ID && !(SITE_HOSTNAME && SITE_PATH)) {
-  console.error(
-    "Missing required environment variable: set M365_SHAREPOINT_SITE_ID (or both M365_SITE_HOSTNAME and M365_SITE_PATH)."
-  );
-  process.exit(1);
-}
+const SITE_HOSTNAME = process.env.M365_SITE_HOSTNAME?.trim() || "wonderlandexpert.sharepoint.com";
+const SITE_PATH = process.env.M365_SITE_PATH?.trim() || "/sites/wonderland-ngo-swarm";
 
 const textCol = (name, enforceUniqueValues = false, indexed = false) => ({
   name,
@@ -319,6 +313,34 @@ async function main() {
     );
     SITE_ID = resolvedSite.id;
     log(`Resolved Site ID: ${SITE_ID}`);
+  }
+
+  if (GRANT_SELF) {
+    const perms = await graphFetch(token, `/sites/${encodeURIComponent(SITE_ID)}/permissions`);
+    const alreadyGranted = (perms.value || []).some((p) =>
+      (p.grantedToIdentities || []).some((id) => id.application?.id === CLIENT_ID)
+    );
+    if (!alreadyGranted) {
+      await graphFetch(token, `/sites/${encodeURIComponent(SITE_ID)}/permissions`, {
+        method: "POST",
+        body: JSON.stringify({
+          roles: ["write"],
+          grantedToIdentities: [
+            {
+              application: {
+                id: CLIENT_ID,
+                displayName: "wonderland-ngo-swarm-sync",
+              },
+            },
+          ],
+        }),
+      });
+      log(
+        `Site-scoped Sites.Selected 'write' permission granted to ${CLIENT_ID} on ${SITE_ID}. You can now remove temporary Sites.FullControl.All from Entra ID!`
+      );
+    } else {
+      log(`Site-scoped permission already exists for ${CLIENT_ID}.`);
+    }
   }
 
   const base = `/sites/${encodeURIComponent(SITE_ID)}/lists`;

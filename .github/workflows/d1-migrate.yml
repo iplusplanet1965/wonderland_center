@@ -1,0 +1,59 @@
+name: D1 Remote Migration (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      migration_file:
+        description: "SQL file under db/migrations/ (e.g. 006_example.sql)"
+        required: true
+        type: string
+      confirm:
+        description: "Type APPLY-REMOTE to execute against shared production D1"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      CF_SEND_TELEMETRY: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate migration request
+        env:
+          MIGRATION_FILE: ${{ inputs.migration_file }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" != "APPLY-REMOTE" ]; then
+            echo "::error::Confirmation mismatch. Type APPLY-REMOTE exactly to proceed."
+            exit 1
+          fi
+          if [[ ! "$MIGRATION_FILE" =~ ^[0-9]{3}_[a-zA-Z0-9_-]+\.sql$ ]]; then
+            echo "::error::Invalid migration filename: $MIGRATION_FILE"
+            exit 1
+          fi
+          if [ ! -f "db/migrations/$MIGRATION_FILE" ]; then
+            echo "::error::Migration file not found: db/migrations/$MIGRATION_FILE"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Execute D1 migration on wonderland-ngo-community
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MIGRATION_FILE: ${{ inputs.migration_file }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secrets."
+            exit 1
+          fi
+          npx --yes wrangler@4 d1 execute wonderland-ngo-community --remote --file "db/migrations/${MIGRATION_FILE}"

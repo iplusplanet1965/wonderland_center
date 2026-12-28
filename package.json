@@ -33,6 +33,10 @@
     "build": "vite build",
     "start": "vite preview",
     "typecheck": "tsc --noEmit",
-    "deploy": "vinext-cloudflare deploy"
+    "test": "node --experimental-strip-types tests/auth-jwt.test.mjs && node --experimental-strip-types tests/intake-email.test.mjs",
+    "verify:dry-run": "cf deploy --prebuilt --dry-run",
+    "verify:live": "node scripts/smoke-check.mjs",
+    "deploy": "vinext-cloudflare deploy",
+    "deploy:ci": "cf deploy --prebuilt"
   }
 }

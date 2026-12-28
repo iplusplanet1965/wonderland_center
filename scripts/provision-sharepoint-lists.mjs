@@ -16,8 +16,7 @@
 
 const JSON_OUTPUT = process.argv.includes("--json");
 const log = (...args) => {
-  if (JSON_OUTPUT) console.error(...args);
-  else console.log(...args);
+  console.log(...args);
 };
 
 const REQUIRED_VARS = [
@@ -377,12 +376,13 @@ async function main() {
 
   if (JSON_OUTPUT) {
     console.log(
-      JSON.stringify({
-        siteId: SITE_ID,
-        metadataListId: ids.Swarm_Metadata,
-        templatesListId: ids.Swarm_Task_Templates,
-        claimsListId: ids.Swarm_Volunteer_Claims,
-      })
+      "PROVISION_RESULT_JSON=" +
+        JSON.stringify({
+          siteId: SITE_ID,
+          metadataListId: ids.Swarm_Metadata,
+          templatesListId: ids.Swarm_Task_Templates,
+          claimsListId: ids.Swarm_Volunteer_Claims,
+        })
     );
   } else {
     console.log("\n=== Provisioning Complete! Store these in Cloudflare Worker Secrets ===");

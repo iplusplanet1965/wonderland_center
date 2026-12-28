@@ -51,8 +51,25 @@ if ($missingModules.Count -gt 0) {
   exit 1
 }
 
+# Prefer user-local Node 22 if present (prevents picking up legacy system Node v14 on Windows)
+if ($env:LOCALAPPDATA) {
+  $localNode22 = Join-Path $env:LOCALAPPDATA "Programs\nodejs22"
+  if (Test-Path (Join-Path $localNode22 "node.exe")) {
+    $env:PATH = "$localNode22;$env:PATH"
+    Write-Host "Using Node.js from: $localNode22" -ForegroundColor DarkGray
+  }
+}
+
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
   throw "Node.js >= 22 is required on PATH to run scripts/provision-sharepoint-lists.mjs."
+}
+$nodeVersionRaw = (& node -v).Trim()
+if ($nodeVersionRaw -match '^v(\d+)\.') {
+  $nodeMajor = [int]$Matches[1]
+  if ($nodeMajor -lt 22) {
+    throw "Node.js >= 22 is required (detected $nodeVersionRaw). Ensure nodejs22 is installed and on PATH."
+  }
+  Write-Host "Detected Node.js $nodeVersionRaw" -ForegroundColor DarkGray
 }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot

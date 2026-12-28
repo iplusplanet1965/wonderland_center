@@ -47,6 +47,7 @@ export interface IntakeFormDefinition {
 
 export interface GovernanceConfigMap {
   credit_formula_mode: string;
+  new_member_initial_credit: number;
   ngo_initial_credit: number;
   min_credit_to_endorse: number;
   min_credit_to_propose: number;

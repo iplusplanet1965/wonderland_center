@@ -289,6 +289,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
       },
     ],
     extra_metadata: {
+      swarm_role: "scout",
       sample_pack_version: "v2.1",
       i18n: {
         en: {
@@ -377,6 +378,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
       },
     ],
     extra_metadata: {
+      swarm_role: "medic",
       clinic_schedule: "隔週二 19:30",
       i18n: {
         en: {
@@ -454,6 +456,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
       },
     ],
     extra_metadata: {
+      swarm_role: "creator",
       accessibility_standard: "WCAG 2.1 AA",
       min_font_pt: 16,
       i18n: {
@@ -516,6 +519,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
     claim_form_fields: STANDARD_NGO_CLAIM_FIELDS,
     submission_fields: [],
     extra_metadata: {
+      swarm_role: "medic",
       i18n: {
         en: {
           title: "[NGO Package] Free Anti-Phishing & Beneficiary PII Redaction Clinic",
@@ -592,6 +596,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
     ],
     submission_fields: [],
     extra_metadata: {
+      swarm_role: "beacon",
       i18n: {
         en: {
           title: "[NGO Co-Creation] Cross-Border Disinformation & Multilingual Playbook Hub",
@@ -661,6 +666,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
       },
     ],
     extra_metadata: {
+      swarm_role: "analyst",
       forum_path: "/forum?thread=thread-ai-voice-clone",
       i18n: {
         en: {
@@ -722,6 +728,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
     claim_form_fields: STANDARD_VOLUNTEER_CLAIM_FIELDS,
     submission_fields: [],
     extra_metadata: {
+      swarm_role: "verifier",
       forum_path: "/forum?thread=thread-ngo-phishing-sop",
       i18n: {
         en: {
@@ -798,6 +805,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
     ],
     submission_fields: [],
     extra_metadata: {
+      swarm_role: "creator",
       forum_path: "/forum?thread=thread-senior-dialect-poll",
       i18n: {
         en: {
@@ -859,6 +867,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
     claim_form_fields: STANDARD_VOLUNTEER_CLAIM_FIELDS,
     submission_fields: [],
     extra_metadata: {
+      swarm_role: "verifier",
       forum_path: "/forum?thread=post-welcome-privacy",
       i18n: {
         en: {
@@ -920,6 +929,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
     claim_form_fields: STANDARD_VOLUNTEER_CLAIM_FIELDS,
     submission_fields: [],
     extra_metadata: {
+      swarm_role: "analyst",
       meeting_schedule: "每週三 20:00",
       i18n: {
         en: {
@@ -981,6 +991,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
     claim_form_fields: STANDARD_VOLUNTEER_CLAIM_FIELDS,
     submission_fields: [],
     extra_metadata: {
+      swarm_role: "medic",
       meeting_schedule: "隔週二 19:30",
       i18n: {
         en: {
@@ -1042,6 +1053,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
     claim_form_fields: STANDARD_VOLUNTEER_CLAIM_FIELDS,
     submission_fields: [],
     extra_metadata: {
+      swarm_role: "beacon",
       meeting_schedule: "每月第一週六",
       i18n: {
         en: {

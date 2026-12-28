@@ -1,219 +1,296 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { CheckCircle2, Clock, Coins, Laptop, MapPin, Send, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  TaskFilterBar,
-  type VolunteerFilterState,
-} from "@/components/volunteer/TaskFilterBar";
+  CheckCircle2,
+  Clock,
+  Coins,
+  Compass,
+  Database,
+  Microscope,
+  Radar,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
+import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import {
-  VolunteerPassport,
-  type PassportAssignment,
-} from "@/components/volunteer/VolunteerPassport";
-import { PREVIEW_VOLUNTEER_TASKS } from "@/config/homeData";
+  DynamicClaimModal,
+  PENDING_CLAIM_TEMPLATE_KEY,
+} from "@/components/home/DynamicClaimModal";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import type { VolunteerTaskSummary } from "@/types/volunteer";
+import { VolunteerPassport } from "@/components/volunteer/VolunteerPassport";
+import type {
+  HomepageApiPayload,
+  IssueTagTone,
+  MemberClaimItem,
+  ParticipationMode,
+  SwarmMetadataRecord,
+  TaskClaimRecord,
+  TaskTemplateRecord,
+} from "@/types/template";
 
-const FULL_VOLUNTEER_TASKS: VolunteerTaskSummary[] = [
-  ...PREVIEW_VOLUNTEER_TASKS,
-  {
-    id: "task-legal-pii-review",
-    title: "審閱《NGO 詐騙通報證據保全與個資法合規檢核表》初稿",
-    titleEn: "Review Draft: NGO Scam Evidence Preservation & Privacy Law Checklist",
-    organization: "法律法遵與個資合規工作小組",
-    organizationEn: "Legal Compliance & Data Governance Group",
-    summary: "協助確認通報範本符合個資法最小化原則與檢警受理報案實務要點。",
-    summaryEn:
-      "Verify that our intake templates meet data-minimization standards and law-enforcement evidence requirements.",
-    issueSlug: "digital-privacy-data-sovereignty",
-    mode: "remote",
-    commitment: "weekly_2_4h",
-    estimatedHours: "每週 2 小時",
-    estimatedHoursEn: "2 hrs / week",
-    skills: ["法律法遵", "內容寫作"],
-    skillsEn: ["Legal & Compliance", "Writing"],
-    rewardPoints: 400,
-    spotsLeft: 2,
-  },
-  {
-    id: "task-multilingual-fraud-card",
-    title: "翻譯「AI 語音詐騙 3 步驟自保卡」為英文與東南亞語版本",
-    titleEn: "Translate '3-Step AI Voice Scam Defense Card' into SE Asian Languages",
-    organization: "跨國公民科技協作小組",
-    organizationEn: "Cross-Border Civic Tech Group",
-    summary: "協助移工、新住民與跨國 NGO 夥伴即時取得可轉傳的圖卡文字。",
-    summaryEn:
-      "Deliver clear, shareable mobile safety cards for migrant workers, immigrant families, and regional NGOs.",
-    issueSlug: "ai-security-anti-fraud",
-    mode: "remote",
-    commitment: "micro_30m",
-    estimatedHours: "30 分鐘微任務",
-    estimatedHoursEn: "30-min micro-task",
-    skills: ["翻譯", "內容寫作"],
-    skillsEn: ["Translation", "Writing"],
-    rewardPoints: 160,
-    spotsLeft: 5,
-    urgent: true,
-  },
-  {
-    id: "task-community-workshop-host",
-    title: "擔任社區關懷據點「高齡防詐演練工作坊」實體協作助教",
-    titleEn: "Facilitate an Onsite 'Senior Anti-Fraud Drill' Community Workshop",
-    organization: "高齡社區防詐教案組",
-    organizationEn: "Senior Community Anti-Fraud Guild",
-    summary: "現場引導長輩演練家庭通關密語與辨識可疑 LINE 連結（台北／台中場次）。",
-    summaryEn:
-      "Guide older adults through family safe-word drills and phishing link checks (Taipei / Taichung hubs).",
-    issueSlug: "senior-anti-fraud-protection",
-    mode: "onsite",
-    commitment: "project",
-    estimatedHours: "單場 3 小時",
-    estimatedHoursEn: "3-hr session",
-    skills: ["設計", "內容寫作"],
-    skillsEn: ["Design", "Writing"],
-    rewardPoints: 350,
-    spotsLeft: 4,
-  },
-];
+const TONE_BADGE: Record<IssueTagTone, string> = {
+  alert: "bg-red-50 text-red-800 border-red-200",
+  gold: "bg-amber-50 text-amber-800 border-amber-200",
+  orange: "bg-orange-50 text-orange-800 border-orange-200",
+  sky: "bg-sky-50 text-sky-800 border-sky-200",
+  emerald: "bg-emerald-50 text-emerald-800 border-emerald-200",
+};
 
-const INITIAL_PASSPORT: PassportAssignment[] = [
-  {
-    id: "asg-init-1",
-    taskTitle: "【護照流程示範】協助社福團體檢視 SPF/DKIM/DMARC 防釣魚設定",
-    taskTitleEn: "[Passport Demo] Audit SPF/DKIM/DMARC Anti-Spoofing DNS for Grassroots NGOs",
-    organization: "NGO 數位隱私義診團（籌備組）",
-    organizationEn: "NGO Digital Privacy Clinic (Founding Track)",
-    status: "CLAIMED",
-    hours: 2.5,
-    points: 450,
-    date: "2026-12-15",
-  },
-  {
-    id: "asg-init-2",
-    taskTitle: "【護照流程示範】審閱《中小型 NGO 釣魚應變 SOP v1.2》第 3 節範本",
-    taskTitleEn: "[Passport Demo] Review Section 3 of NGO Phishing Response SOP v1.2",
-    organization: "水月道場資安籌備組（邀請共筆中）",
-    organizationEn: "Haven of Hope Security Track (Inviting Co-Editors)",
-    status: "CLAIMED",
-    hours: 3.0,
-    points: 300,
-    date: "2026-12-13",
-  },
-];
+const MODE_LABELS: Record<ParticipationMode, { zh: string; en: string }> = {
+  microtask: { zh: "個別義工微任務", en: "Micro-Task" },
+  ngo: { zh: "NGO 整團模板", en: "NGO Package" },
+  forum: { zh: "論壇懸賞共筆", en: "Forum Bounty" },
+  group: { zh: "專題工作小組", en: "Working Group" },
+};
 
-export function VolunteerPageHeader() {
+function SwarmRoleIcon({ iconKey, className }: { iconKey: string; className?: string }) {
+  switch (iconKey) {
+    case "radar":
+      return <Radar className={className} />;
+    case "microscope":
+      return <Microscope className={className} />;
+    case "sparkles":
+      return <Sparkles className={className} />;
+    case "wrench":
+      return <Wrench className={className} />;
+    case "compass":
+      return <Compass className={className} />;
+    default:
+      return <ShieldCheck className={className} />;
+  }
+}
+
+export function VolunteerPageHeader({ storage }: { storage: "d1" | "memory-fallback" }) {
   const { isEn } = useLocale();
   return (
     <div className="border-b border-[var(--color-border-subtle)] pb-5 space-y-2">
-      <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-action-coral)]">
-        Volunteer Task Wall & Passport
-      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-action-coral)]">
+          Anti-Fraud Swarm · Data-Driven Recruitment
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-[var(--color-border-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-ink-secondary)]">
+          <Database className="w-3 h-3" />
+          {storage === "d1"
+            ? isEn
+              ? "Live D1 + M365 SharePoint Ready"
+              : "D1 動態驅動・M365 SharePoint 就緒"
+            : isEn
+              ? "Seed Preview Mode"
+              : "種子預覽模式"}
+        </span>
+      </div>
       <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
-        {isEn ? "Volunteer Recruitment & Mission Wall" : "義工招募與任務篩選牆"}
+        {isEn
+          ? "Anti-Fraud Swarm Volunteer Recruitment Hub"
+          : "打詐蜂群義工招募中心與任務護照"}
       </h1>
       <p className="text-sm text-[var(--color-ink-secondary)] max-w-3xl leading-relaxed">
         {isEn
-          ? "We welcome mission-aligned volunteers and NGOs to join us—applications open. Pick a 30-minute remote micro-task or apply for a thematic working group; once your account is approved, every verified contribution is logged in your Volunteer Passport and double-entry points ledger."
-          : "我們歡迎理念相同的義工與公益團體加入，接受申請中。可依專長挑選 30 分鐘遠端微任務或申請加入專題工作小組；帳號經審核通過後，每筆貢獻皆透明記錄於義工護照與複式點數帳本。"}
+          ? "All squad roles and mission templates are metadata-driven and extensible via M365 SharePoint. Sign in with Google or Microsoft OAuth (no M365 license required), claim a mission, submit deliverables online, and earn verified WP & governance Credit."
+          : "所有蜂群職能分隊與任務樣板皆由 Metadata 動態驅動，支援透過 M365 SharePoint 後台隨時擴充。使用 Google 或 Microsoft OAuth 登入（不消耗 M365 授權），即可一鍵加入樣板、線上交件並於護照累積核實點數。"}
       </p>
     </div>
   );
 }
 
-export function VolunteerHub() {
+export function VolunteerHub({ initialPayload }: { initialPayload: HomepageApiPayload }) {
   const { isEn } = useLocale();
-  const [filters, setFilters] = useState<VolunteerFilterState>({
-    mode: "all",
-    commitment: "all",
-    skill: "ALL",
-  });
-  const [assignments, setAssignments] = useState<PassportAssignment[]>(INITIAL_PASSPORT);
-  const [claimedIds, setClaimedIds] = useState<string[]>([]);
-  const [activeTask, setActiveTask] = useState<VolunteerTaskSummary | null>(null);
+  const { member, openAuthModal } = useMemberPortal();
+  const [templates, setTemplates] = useState<TaskTemplateRecord[]>(initialPayload.task_templates);
+  const swarmRoles: SwarmMetadataRecord[] = initialPayload.swarm_roles ?? [];
 
-  const [displayName, setDisplayName] = useState("");
-  const [contact, setContact] = useState("volunteer@example.org");
-  const [role, setRole] = useState<"volunteer" | "stipend_partner" | "ngo_partner">("volunteer");
-  const [skillsNote, setSkillsNote] = useState("");
-  const [consent, setConsent] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [activeRole, setActiveRole] = useState<string>("all");
+  const [activeMode, setActiveMode] = useState<"all" | ParticipationMode>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [modalTemplate, setModalTemplate] = useState<TaskTemplateRecord | null>(null);
+  const [memberClaims, setMemberClaims] = useState<MemberClaimItem[]>([]);
+  const [claimsLoading, setClaimsLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const filteredTasks = useMemo(() => {
-    return FULL_VOLUNTEER_TASKS.filter((task) => {
-      if (filters.mode !== "all" && task.mode !== filters.mode) return false;
-      if (filters.commitment !== "all" && task.commitment !== filters.commitment) return false;
-      if (filters.skill !== "ALL" && !task.skills.includes(filters.skill)) return false;
+  const roleMap = useMemo(
+    () => new Map(swarmRoles.map((r) => [r.code, r])),
+    [swarmRoles]
+  );
+
+  const loadMemberClaims = useCallback(async () => {
+    if (!member) {
+      setMemberClaims([]);
+      return;
+    }
+    setClaimsLoading(true);
+    try {
+      const resp = await fetch("/api/v1/members/me/claims", { cache: "no-store" });
+      if (resp.ok) {
+        const data = (await resp.json()) as { claims?: MemberClaimItem[] };
+        setMemberClaims(data.claims ?? []);
+      }
+    } catch {
+      // ignore offline
+    } finally {
+      setClaimsLoading(false);
+    }
+  }, [member]);
+
+  useEffect(() => {
+    void loadMemberClaims();
+  }, [loadMemberClaims]);
+
+  // Resume pending claim modal after OAuth callback redirect
+  useEffect(() => {
+    if (typeof window === "undefined" || !member) return;
+    try {
+      const pendingId = window.sessionStorage.getItem(PENDING_CLAIM_TEMPLATE_KEY);
+      if (!pendingId) return;
+      const target = templates.find((t) => t.id === pendingId);
+      if (target) {
+        window.sessionStorage.removeItem(PENDING_CLAIM_TEMPLATE_KEY);
+        setModalTemplate(target);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [member, templates]);
+
+  const claimedTemplateIds = useMemo(
+    () => new Set(memberClaims.filter((c) => c.status !== "cancelled").map((c) => c.template_id)),
+    [memberClaims]
+  );
+
+  const filteredTemplates = useMemo(() => {
+    const kw = searchQuery.trim().toLowerCase();
+    return templates.filter((tpl) => {
+      if (activeRole !== "all" && tpl.extra_metadata?.swarm_role !== activeRole) return false;
+      if (activeMode !== "all" && tpl.participation_mode !== activeMode) return false;
+      if (kw) {
+        const en = tpl.extra_metadata?.i18n?.en;
+        const hay = [
+          tpl.title,
+          tpl.summary,
+          tpl.extra_metadata?.swarm_role ?? "",
+          ...tpl.skills_required,
+          en?.title ?? "",
+          en?.summary ?? "",
+          ...(en?.skills_required ?? []),
+        ]
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(kw);
+      }
       return true;
     });
-  }, [filters]);
+  }, [templates, activeRole, activeMode, searchQuery]);
 
-  async function handleClaimSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!activeTask) return;
-    setError(null);
-    setSubmitting(true);
-
-    const finalName = displayName.trim() || (isEn ? "Haven of Hope Volunteer" : "希望之園義工夥伴");
-
-    try {
-      const res = await fetch("/api/volunteer", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          display_name: finalName,
-          contact,
-          role,
-          task_id: activeTask.id,
-          skills_note:
-            skillsNote.trim() ||
-            (isEn ? `Claimed mission: ${activeTask.titleEn}` : `認領任務：${activeTask.title}`),
-          consent,
-        }),
-      });
-      const data = (await res.json()) as { ok?: boolean; id?: string; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error ?? (isEn ? "Submission failed. Please check all fields." : "送出失敗，請檢查欄位。"));
-        return;
-      }
-
-      setClaimedIds((prev) => (prev.includes(activeTask.id) ? prev : [...prev, activeTask.id]));
-      setAssignments((prev) => [
-        {
-          id: data.id ?? `asg-${Date.now()}`,
-          taskTitle: activeTask.title,
-          taskTitleEn: activeTask.titleEn,
-          organization: activeTask.organization,
-          organizationEn: activeTask.organizationEn,
-          status: "CLAIMED",
-          hours: activeTask.commitment === "micro_30m" ? 0.5 : 2.0,
-          points: activeTask.rewardPoints,
-          date: new Date().toISOString().slice(0, 10),
-        },
-        ...prev,
-      ]);
-      setSuccessMsg(
-        isEn
-          ? `Mission claimed (Ref: ${data.id}) and added to your Volunteer Passport below!`
-          : `已成功認領任務（報名編號 ${data.id}），紀錄已同步寫入下方義工護照！`
-      );
-      setActiveTask(null);
-      setSkillsNote("");
-    } catch {
-      setError(isEn ? "Network error. Please try again later." : "連線失敗，請稍後再試。");
-    } finally {
-      setSubmitting(false);
-    }
+  async function handleClaimed(claim: TaskClaimRecord, updatedTemplate: TaskTemplateRecord) {
+    setTemplates((prev) =>
+      prev.map((t) => (t.id === updatedTemplate.id ? updatedTemplate : t))
+    );
+    setSuccessMsg(
+      isEn
+        ? `Joined swarm mission (Ref: ${claim.claim_id}). View status and submit deliverables in your Passport below.`
+        : `已成功加入打詐蜂群任務（編號 ${claim.claim_id}），紀錄已同步保存至下方蜂群護照！`
+    );
+    await loadMemberClaims();
   }
 
   return (
     <div className="space-y-8">
-      <TaskFilterBar
-        filters={filters}
-        onChange={setFilters}
-        matchedCount={filteredTasks.length}
-      />
+      {/* Extensible Anti-Fraud Swarm Squad Selector (driven by swarm_metadata) */}
+      <section className="ngo-card p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-extrabold text-[var(--color-trust-navy)]">
+              {isEn ? "1. Choose a Swarm Squad Role (Extensible)" : "1. 選擇打詐蜂群職能分隊（可由 Metadata 擴充）"}
+            </h2>
+            <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
+              {activeRole === "all"
+                ? isEn
+                  ? `${swarmRoles.length} active squad roles loaded from metadata tier.`
+                  : `目前載入 ${swarmRoles.length} 個啟用中的蜂群職能分隊，未來可於 SharePoint 隨時新增。`
+                : isEn
+                  ? roleMap.get(activeRole)?.description_en ?? ""
+                  : roleMap.get(activeRole)?.description_zh ?? ""}
+            </p>
+          </div>
+          <span className="tabular-nums-strict text-xs font-bold text-[var(--color-eco-teal-deep)]">
+            {isEn
+              ? `${filteredTemplates.length} missions shown`
+              : `符合條件 ${filteredTemplates.length} 個樣板`}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveRole("all")}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+              activeRole === "all"
+                ? "bg-[var(--color-trust-navy)] border-[var(--color-trust-navy)] text-white"
+                : "bg-white border-[var(--color-border-subtle)] text-[var(--color-ink-secondary)] hover:bg-slate-50"
+            }`}
+          >
+            {isEn ? "All Squads" : "全部蜂群分隊"}
+          </button>
+          {swarmRoles.map((role) => {
+            const active = activeRole === role.code;
+            const count = templates.filter((t) => t.extra_metadata?.swarm_role === role.code).length;
+            return (
+              <button
+                key={role.code}
+                type="button"
+                onClick={() => setActiveRole(role.code)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  active
+                    ? "bg-[var(--color-action-coral)] border-[var(--color-action-coral)] text-white"
+                    : "bg-white border-[var(--color-border-subtle)] text-[var(--color-ink-secondary)] hover:bg-slate-50"
+                }`}
+              >
+                <SwarmRoleIcon iconKey={role.icon_key} className="w-3.5 h-3.5 shrink-0" />
+                <span>{isEn ? role.label_en : role.label_zh}</span>
+                <span className="tabular-nums-strict opacity-75">({count})</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Mode & Search bar */}
+        <div className="pt-3 border-t border-[var(--color-border-subtle)] flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+          <div className="flex flex-wrap gap-1.5">
+            {(["all", "microtask", "ngo", "forum", "group"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setActiveMode(m)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                  activeMode === m
+                    ? "bg-[var(--color-trust-navy-soft)] text-[var(--color-trust-navy)]"
+                    : "text-[var(--color-ink-muted)] hover:bg-slate-100"
+                }`}
+              >
+                {m === "all"
+                  ? isEn
+                    ? "All Modes"
+                    : "全部模式"
+                  : isEn
+                    ? MODE_LABELS[m].en
+                    : MODE_LABELS[m].zh}
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={isEn ? "Search missions or skills..." : "搜尋任務或技能關鍵字..."}
+              className="w-full rounded-lg border border-[var(--color-border-subtle)] bg-white pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-[var(--color-trust-navy)]"
+            />
+          </div>
+        </div>
+      </section>
 
       {successMsg && (
         <div className="rounded-xl bg-[var(--color-eco-teal-soft)] border border-teal-300 px-4 py-3 text-sm font-bold text-[var(--color-eco-teal-deep)] flex items-center gap-2">
@@ -222,54 +299,63 @@ export function VolunteerHub() {
         </div>
       )}
 
-      {filteredTasks.length > 0 ? (
+      {/* Dynamic D1 Task Templates Grid */}
+      {filteredTemplates.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredTasks.map((task) => {
-            const isClaimed = claimedIds.includes(task.id);
-            const skills = isEn ? task.skillsEn : task.skills;
+          {filteredTemplates.map((tpl) => {
+            const en = tpl.extra_metadata?.i18n?.en;
+            const title = isEn && en ? en.title : tpl.title;
+            const summary = isEn && en ? en.summary : tpl.summary;
+            const timeLabel = isEn && en ? en.time_label : tpl.effort.time_label;
+            const rewardLabel = isEn && en ? en.reward_label : tpl.incentive.reward_label;
+            const skills = isEn && en?.skills_required ? en.skills_required : tpl.skills_required;
+            const roleMeta = tpl.extra_metadata?.swarm_role
+              ? roleMap.get(tpl.extra_metadata.swarm_role)
+              : undefined;
+            const remaining = Math.max(0, tpl.capacity.slots_total - tpl.capacity.slots_claimed);
+            const isClaimed = claimedTemplateIds.has(tpl.id);
+
             return (
               <article
-                key={task.id}
+                key={tpl.id}
                 className="ngo-card p-6 flex flex-col justify-between gap-5 hover:border-[var(--color-action-coral)]/50 transition-colors"
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-trust-navy-soft)] text-[var(--color-trust-navy)] px-2.5 py-0.5 text-xs font-bold">
-                      {task.mode === "remote" ? (
-                        <>
-                          <Laptop className="w-3.5 h-3.5" />
-                          {isEn ? "Remote" : "線上遠端"}
-                        </>
-                      ) : (
-                        <>
-                          <MapPin className="w-3.5 h-3.5" />
-                          {task.mode === "onsite"
-                            ? isEn
-                              ? "Onsite"
-                              : "實體現場"
-                            : isEn
-                              ? "Hybrid"
-                              : "混合協作"}
-                        </>
-                      )}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {roleMeta ? (
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${
+                            TONE_BADGE[roleMeta.badge_tone]
+                          }`}
+                        >
+                          <SwarmRoleIcon iconKey={roleMeta.icon_key} className="w-3 h-3" />
+                          {isEn ? roleMeta.label_en : roleMeta.label_zh}
+                        </span>
+                      ) : tpl.extra_metadata?.swarm_role ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                          {tpl.extra_metadata.swarm_role}
+                        </span>
+                      ) : null}
+                      <span className="rounded-full bg-[var(--color-trust-navy-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-trust-navy)]">
+                        {isEn
+                          ? MODE_LABELS[tpl.participation_mode].en
+                          : MODE_LABELS[tpl.participation_mode].zh}
+                      </span>
+                    </div>
 
                     <span className="tabular-nums-strict inline-flex items-center gap-1 rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-2.5 py-0.5 text-xs font-bold">
-                      <Coins className="w-3.5 h-3.5" />+{task.rewardPoints} WP
+                      <Coins className="w-3.5 h-3.5" />
+                      {rewardLabel}
                     </span>
                   </div>
 
-                  <div>
-                    <div className="text-xs font-semibold text-[var(--color-ink-muted)]">
-                      {isEn ? task.organizationEn : task.organization}
-                    </div>
-                    <h2 className="mt-1 text-base font-bold text-[var(--color-ink-primary)] leading-snug">
-                      {isEn ? task.titleEn : task.title}
-                    </h2>
-                  </div>
+                  <h2 className="text-base font-bold text-[var(--color-ink-primary)] leading-snug">
+                    {title}
+                  </h2>
 
-                  <p className="text-sm text-[var(--color-ink-secondary)] leading-relaxed">
-                    {isEn ? task.summaryEn : task.summary}
+                  <p className="text-sm text-[var(--color-ink-secondary)] leading-relaxed line-clamp-3">
+                    {summary}
                   </p>
 
                   <div className="flex flex-wrap gap-1.5">
@@ -288,32 +374,31 @@ export function VolunteerHub() {
                   <div className="text-xs text-[var(--color-ink-muted)] space-y-0.5">
                     <div className="inline-flex items-center gap-1 font-semibold text-[var(--color-ink-secondary)]">
                       <Clock className="w-3.5 h-3.5" />
-                      <span>{isEn ? task.estimatedHoursEn : task.estimatedHours}</span>
+                      <span>{timeLabel}</span>
                     </div>
-                    <div>
-                      {isEn ? "Applications Open" : "接受申請中"}
+                    <div className="tabular-nums-strict">
+                      {isEn
+                        ? `${remaining} / ${tpl.capacity.slots_total} open`
+                        : `開放名額 ${remaining} / ${tpl.capacity.slots_total}`}
                     </div>
                   </div>
 
                   <button
                     type="button"
-                    disabled={isClaimed}
-                    onClick={() => {
-                      setError(null);
-                      setActiveTask(task);
-                    }}
-                    className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                    disabled={remaining === 0 && !isClaimed}
+                    onClick={() => setModalTemplate(tpl)}
+                    className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 ${
                       isClaimed
-                        ? "bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] cursor-default"
+                        ? "bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)]"
                         : "bg-[var(--color-action-coral)] hover:bg-[var(--color-action-coral-hover)] text-white"
                     }`}
                   >
                     {isClaimed
                       ? isEn
-                        ? "✓ Applied"
-                        : "✓ 已送出申請"
+                        ? "✓ Joined — View"
+                        : "✓ 已加入護照"
                       : isEn
-                        ? "Apply to Join"
+                        ? "Join Mission"
                         : "申請加入"}
                   </button>
                 </div>
@@ -324,157 +409,24 @@ export function VolunteerHub() {
       ) : (
         <div className="ngo-card p-8 text-center text-sm text-[var(--color-ink-muted)]">
           {isEn
-            ? "No missions match the selected filters. Try broadening your criteria."
-            : "目前篩選條件無符合任務，請放寬專長或時長條件再試。"}
+            ? "No missions match the selected squad or filters. Try broadening your criteria."
+            : "目前篩選條件無符合樣板，請切換蜂群分隊或放寬關鍵字再試。"}
         </div>
       )}
 
-      <VolunteerPassport assignments={assignments} />
+      <VolunteerPassport
+        claims={memberClaims}
+        member={member}
+        loading={claimsLoading}
+        onOpenAuth={openAuthModal}
+        onSubmitted={loadMemberClaims}
+      />
 
-      {activeTask && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={isEn ? "Claim Volunteer Mission" : "認領義工任務"}
-          onClick={() => setActiveTask(null)}
-        >
-          <form
-            onSubmit={handleClaimSubmit}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-2xl bg-white p-6 space-y-4 shadow-2xl border border-[var(--color-border-subtle)]"
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-3">
-              <div>
-                <div className="text-xs font-bold text-[var(--color-action-coral)]">
-                  {isEn
-                    ? `Claim Mission · +${activeTask.rewardPoints} WP`
-                    : `認領義工任務 · +${activeTask.rewardPoints} WP`}
-                </div>
-                <h3 className="text-base font-extrabold text-[var(--color-trust-navy)] mt-0.5">
-                  {isEn ? activeTask.titleEn : activeTask.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveTask(null)}
-                className="p-1 rounded-lg hover:bg-slate-100 text-[var(--color-ink-muted)] cursor-pointer"
-                aria-label={isEn ? "Close modal" : "關閉視窗"}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="block space-y-1 text-xs font-semibold">
-                <span>{isEn ? "Name / Organization *" : "稱呼／單位名稱 *"}</span>
-                <input
-                  type="text"
-                  required
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder={isEn ? "Haven of Hope Volunteer" : "希望之園義工夥伴"}
-                  className="w-full rounded-lg border border-[var(--color-border-strong)] px-3 py-2 text-sm font-normal"
-                />
-              </label>
-              <label className="block space-y-1 text-xs font-semibold">
-                <span>{isEn ? "Contact Email *" : "聯絡 Email 或方式 *"}</span>
-                <input
-                  type="text"
-                  required
-                  value={contact}
-                  onChange={(e) => setContact(e.target.value)}
-                  className="w-full rounded-lg border border-[var(--color-border-strong)] px-3 py-2 text-sm font-normal"
-                />
-              </label>
-            </div>
-
-            <label className="block space-y-1 text-xs font-semibold">
-              <span>{isEn ? "Participation Role" : "參與身分"}</span>
-              <select
-                value={role}
-                onChange={(e) =>
-                  setRole(e.target.value as "volunteer" | "stipend_partner" | "ngo_partner")
-                }
-                className="w-full rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm font-normal"
-              >
-                <option value="volunteer">
-                  {isEn
-                    ? "Civic Volunteer (Micro-tasks / Skills)"
-                    : "公益義工（微任務／專長協作）"}
-                </option>
-                <option value="stipend_partner">
-                  {isEn
-                    ? "Long-Term Stipend Collaborator"
-                    : "領取少量薪酬的長期協作夥伴"}
-                </option>
-                <option value="ngo_partner">
-                  {isEn ? "NGO Partner Representative" : "公益團體代表（預約交流）"}
-                </option>
-              </select>
-            </label>
-
-            <label className="block space-y-1 text-xs font-semibold">
-              <span>{isEn ? "Availability & Skills Note" : "可投入時段或專長備註"}</span>
-              <textarea
-                rows={3}
-                value={skillsNote}
-                onChange={(e) => setSkillsNote(e.target.value)}
-                placeholder={
-                  isEn
-                    ? "e.g., Available Wednesday evenings; background in DNS / cybersecurity"
-                    : "例如：本週三晚上可協助審閱，具備 DNS / 資安背景"
-                }
-                className="w-full rounded-lg border border-[var(--color-border-strong)] px-3 py-2 text-sm font-normal"
-              />
-            </label>
-
-            <label className="flex items-start gap-2 text-xs text-[var(--color-ink-secondary)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[var(--color-trust-navy)]"
-              />
-              <span>
-                {isEn
-                  ? "I consent to be contacted strictly regarding this mission under the Alliance Privacy Charter."
-                  : "同意聯盟僅於本任務協作範圍內與我聯繫，並遵守隱私保護原則。"}
-              </span>
-            </label>
-
-            {error && (
-              <div className="text-xs font-bold text-[var(--color-alert-crimson)]">{error}</div>
-            )}
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setActiveTask(null)}
-                className="rounded-lg border border-[var(--color-border-strong)] px-4 py-2 text-xs font-bold text-[var(--color-ink-secondary)] cursor-pointer"
-              >
-                {isEn ? "Cancel" : "取消"}
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-action-coral)] hover:bg-[var(--color-action-coral-hover)] px-4 py-2 text-xs font-bold text-white cursor-pointer"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>
-                  {submitting
-                    ? isEn
-                      ? "Submitting..."
-                      : "送出中..."
-                    : isEn
-                      ? "Confirm Claim & Add to Passport"
-                      : "確認認領並寫入護照"}
-                </span>
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <DynamicClaimModal
+        template={modalTemplate}
+        onClose={() => setModalTemplate(null)}
+        onClaimed={handleClaimed}
+      />
     </div>
   );
 }

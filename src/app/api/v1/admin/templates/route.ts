@@ -1,5 +1,21 @@
 import { NextResponse } from "next/server";
-import { upsertAdminTemplate, verifyAdminAuth } from "@/lib/templates/templateService";
+import {
+  listAllTemplatesForAdmin,
+  upsertAdminTemplate,
+  verifyAdminAuth,
+} from "@/lib/templates/templateService";
+
+export async function GET(request: Request) {
+  const auth = await verifyAdminAuth(request);
+  if (!auth.ok) {
+    return NextResponse.json({ ok: false, error: auth.error }, { status: auth.status });
+  }
+  const templates = await listAllTemplatesForAdmin();
+  return NextResponse.json(
+    { ok: true, templates },
+    { status: 200, headers: { "Cache-Control": "no-store" } }
+  );
+}
 
 export async function POST(request: Request) {
   const auth = await verifyAdminAuth(request);

@@ -68,6 +68,7 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
   const [member, setMember] = useState<MemberProfile | null>(null);
   const [providers, setProviders] = useState<OAuthAvailability>(DEFAULT_PROVIDERS);
   const [loading, setLoading] = useState(true);
+  const [dynamicIssueLabels, setDynamicIssueLabels] = useState(ISSUE_LABELS);
 
   const [authOpen, setAuthOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -155,6 +156,29 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     void refreshSession();
+    void fetch("/api/v1/homepage", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((raw) => {
+        const data = raw as {
+          issue_tracks?: Array<{
+            slug: string;
+            short_label: string;
+            i18n?: { en?: { short_label?: string } };
+          }>;
+        } | null;
+        if (data?.issue_tracks && data.issue_tracks.length > 0) {
+          setDynamicIssueLabels(
+            data.issue_tracks.map((t) => ({
+              slug: t.slug,
+              zh: t.short_label,
+              en: t.i18n?.en?.short_label || t.slug,
+            }))
+          );
+        }
+      })
+      .catch(() => {
+        // fallback to ISSUE_LABELS
+      });
   }, [refreshSession]);
 
   const loadIntakeForm = useCallback(async (key: IntakeFormKey) => {
@@ -649,7 +673,7 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
                     : "目前關注社會議題（可隨時切換增減）"}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {ISSUE_LABELS.map((item) => {
+                  {dynamicIssueLabels.map((item) => {
                     const active = member.interests.includes(item.slug);
                     return (
                       <button

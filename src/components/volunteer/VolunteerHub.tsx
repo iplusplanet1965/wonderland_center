@@ -7,7 +7,6 @@ import {
   Clock,
   Coins,
   Compass,
-  Database,
   Globe,
   Lock,
   Megaphone,
@@ -27,6 +26,7 @@ import {
 } from "@/components/home/DynamicClaimModal";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { VolunteerPassport } from "@/components/volunteer/VolunteerPassport";
+import { getFriendlyRoleLabel, humanizePublicText } from "@/config/plainLanguage";
 import type {
   HomepageApiPayload,
   IssueTagTone,
@@ -46,10 +46,10 @@ const TONE_BADGE: Record<IssueTagTone, string> = {
 };
 
 const MODE_LABELS: Record<ParticipationMode, { zh: string; en: string }> = {
-  microtask: { zh: "個別義工微任務", en: "Micro-Task" },
-  ngo: { zh: "NGO 整團模板", en: "NGO Package" },
-  forum: { zh: "論壇懸賞共筆", en: "Forum Bounty" },
-  group: { zh: "專題工作小組", en: "Working Group" },
+  microtask: { zh: "新手與個人任務", en: "Quick Action" },
+  ngo: { zh: "公益團體免費支援", en: "For Nonprofits" },
+  forum: { zh: "一起討論與投票", en: "Community Talk" },
+  group: { zh: "定期防詐小組", en: "Action Group" },
 };
 
 function SwarmRoleIcon({ iconKey, className }: { iconKey: string; className?: string }) {
@@ -81,34 +81,28 @@ function SwarmRoleIcon({ iconKey, className }: { iconKey: string; className?: st
   }
 }
 
-export function VolunteerPageHeader({ storage }: { storage: "d1" | "memory-fallback" }) {
+export function VolunteerPageHeader({ storage: _storage }: { storage: "d1" | "memory-fallback" }) {
   const { isEn } = useLocale();
   return (
     <div className="border-b border-[var(--color-border-subtle)] pb-5 space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-action-coral)]">
-          Anti-Fraud Swarm · Data-Driven Recruitment
+          {isEn ? "Anti-Fraud Swarm · Founding Volunteers" : "打詐蜂群計畫・招募熱心公民"}
         </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-[var(--color-border-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-ink-secondary)]">
-          <Database className="w-3 h-3" />
-          {storage === "d1"
-            ? isEn
-              ? "Live D1 + M365 SharePoint Ready"
-              : "D1 動態驅動・M365 SharePoint 就緒"
-            : isEn
-              ? "Seed Preview Mode"
-              : "種子預覽模式"}
+        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-eco-teal-soft)] border border-teal-200 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-eco-teal-deep)]">
+          <ShieldCheck className="w-3 h-3" />
+          {isEn ? "Free to Join · No Tech Skills Needed" : "免費加入・不用懂電腦也能幫忙"}
         </span>
       </div>
       <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
         {isEn
-          ? "Anti-Fraud Swarm Volunteer Recruitment Hub"
-          : "打詐蜂群義工招募中心與任務護照"}
+          ? "Anti-Fraud Swarm Volunteer Hub"
+          : "打詐蜂群招募中心｜人人都能出一份力"}
       </h1>
       <p className="text-sm text-[var(--color-ink-secondary)] max-w-3xl leading-relaxed">
         {isEn
-          ? "All squad roles and mission templates are metadata-driven and extensible via M365 SharePoint. Sign in with Google or Microsoft OAuth (no M365 license required), claim a mission, submit deliverables online, and earn verified WP & governance Credit."
-          : "所有蜂群職能分隊與任務樣板皆由 Metadata 動態驅動，支援透過 M365 SharePoint 後台隨時擴充。使用 Google 或 Microsoft OAuth 登入（不消耗 M365 授權），即可一鍵加入樣板、線上交件並於護照累積核實點數。"}
+          ? "Tired of scammers targeting families and communities? No IT background required. Pick a defense squad that fits your schedule, sign in free with your existing Google or Microsoft account (no new passwords), claim a 10–30 minute civic action, and help protect the next person."
+          : "討厭詐騙卻不知道怎麼幫上忙？不需要懂電腦或資安，只要挑一個符合您時間與習慣的防詐分隊，用現有的 Google 或 Microsoft 帳號免費登入（免記新密碼），花 10 到 30 分鐘認領任務、線上交件，就能把您的經驗變成守護下一個人的盾牌。"}
       </p>
     </div>
   );
@@ -220,22 +214,25 @@ export function VolunteerHub({ initialPayload }: { initialPayload: HomepageApiPa
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-extrabold text-[var(--color-trust-navy)]">
-              {isEn ? "1. Choose a Swarm Squad Role (Extensible)" : "1. 選擇打詐蜂群職能分隊（可由 Metadata 擴充）"}
+              {isEn ? "1. Choose Your Anti-Fraud Squad" : "1. 選擇您想加入的防詐分隊"}
             </h2>
             <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
               {activeRole === "all"
                 ? isEn
-                  ? `${swarmRoles.length} active squad roles loaded from metadata tier.`
-                  : `目前載入 ${swarmRoles.length} 個啟用中的蜂群職能分隊，未來可於 SharePoint 隨時新增。`
-                : isEn
-                  ? roleMap.get(activeRole)?.description_en ?? ""
-                  : roleMap.get(activeRole)?.description_zh ?? ""}
+                  ? `${swarmRoles.length} defense squads open now. Pick any role below to filter actions, or start with a beginner-friendly mission.`
+                  : `目前開放 ${swarmRoles.length} 個防詐分隊，點選任一分隊即可看對應的行動任務；不確定選哪個也可以直接從「新手推薦」開始。`
+                : humanizePublicText(
+                    isEn
+                      ? roleMap.get(activeRole)?.description_en ?? ""
+                      : roleMap.get(activeRole)?.description_zh ?? "",
+                    isEn
+                  )}
             </p>
           </div>
           <span className="tabular-nums-strict text-xs font-bold text-[var(--color-eco-teal-deep)]">
             {isEn
-              ? `${filteredTemplates.length} missions shown`
-              : `符合條件 ${filteredTemplates.length} 個樣板`}
+              ? `${filteredTemplates.length} actions shown`
+              : `符合條件 ${filteredTemplates.length} 個任務`}
           </span>
         </div>
 
@@ -317,21 +314,24 @@ export function VolunteerHub({ initialPayload }: { initialPayload: HomepageApiPa
         </div>
       )}
 
-      {/* Dynamic D1 Task Templates Grid */}
+      {/* Action Cards Grid */}
       {filteredTemplates.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredTemplates.map((tpl) => {
             const en = tpl.extra_metadata?.i18n?.en;
-            const title = isEn && en ? en.title : tpl.title;
-            const summary = isEn && en ? en.summary : tpl.summary;
-            const timeLabel = isEn && en ? en.time_label : tpl.effort.time_label;
-            const rewardLabel = isEn && en ? en.reward_label : tpl.incentive.reward_label;
-            const skills = isEn && en?.skills_required ? en.skills_required : tpl.skills_required;
+            const title = humanizePublicText(isEn && en ? en.title : tpl.title, isEn);
+            const summary = humanizePublicText(isEn && en ? en.summary : tpl.summary, isEn);
+            const timeLabel = humanizePublicText(isEn && en ? en.time_label : tpl.effort.time_label, isEn);
+            const rewardLabel = humanizePublicText(isEn && en ? en.reward_label : tpl.incentive.reward_label, isEn);
+            const skills = (isEn && en?.skills_required ? en.skills_required : tpl.skills_required).map((s) =>
+              humanizePublicText(s, isEn)
+            );
             const roleMeta = tpl.extra_metadata?.swarm_role
               ? roleMap.get(tpl.extra_metadata.swarm_role)
               : undefined;
             const remaining = Math.max(0, tpl.capacity.slots_total - tpl.capacity.slots_claimed);
             const isClaimed = claimedTemplateIds.has(tpl.id);
+            const isStarter = tpl.effort.difficulty === "starter";
 
             return (
               <article
@@ -341,6 +341,11 @@ export function VolunteerHub({ initialPayload }: { initialPayload: HomepageApiPa
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
+                      {isStarter && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                          {isEn ? "Beginner · No IT Needed" : "免電腦專長・新手推薦"}
+                        </span>
+                      )}
                       {roleMeta ? (
                         <span
                           className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${
@@ -352,7 +357,7 @@ export function VolunteerHub({ initialPayload }: { initialPayload: HomepageApiPa
                         </span>
                       ) : tpl.extra_metadata?.swarm_role ? (
                         <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
-                          {tpl.extra_metadata.swarm_role}
+                          {getFriendlyRoleLabel(tpl.extra_metadata.swarm_role, isEn, roleMap)}
                         </span>
                       ) : null}
                       <span className="rounded-full bg-[var(--color-trust-navy-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-trust-navy)]">
@@ -417,7 +422,7 @@ export function VolunteerHub({ initialPayload }: { initialPayload: HomepageApiPa
                         : "✓ 已加入護照"
                       : isEn
                         ? "Join Mission"
-                        : "申請加入"}
+                        : "我要幫忙"}
                   </button>
                 </div>
               </article>
@@ -427,8 +432,8 @@ export function VolunteerHub({ initialPayload }: { initialPayload: HomepageApiPa
       ) : (
         <div className="ngo-card p-8 text-center text-sm text-[var(--color-ink-muted)]">
           {isEn
-            ? "No missions match the selected squad or filters. Try broadening your criteria."
-            : "目前篩選條件無符合樣板，請切換蜂群分隊或放寬關鍵字再試。"}
+            ? "No actions match the selected squad or filters. Try broadening your criteria."
+            : "目前條件找不到符合的行動任務，請切換其他防詐分隊或清除關鍵字再試。"}
         </div>
       )}
 
@@ -438,12 +443,14 @@ export function VolunteerHub({ initialPayload }: { initialPayload: HomepageApiPa
         loading={claimsLoading}
         onOpenAuth={openAuthModal}
         onSubmitted={loadMemberClaims}
+        roleMap={roleMap}
       />
 
       <DynamicClaimModal
         template={modalTemplate}
         onClose={() => setModalTemplate(null)}
         onClaimed={handleClaimed}
+        roleMap={roleMap}
       />
     </div>
   );

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ArrowRight, Coins, Lock, Repeat } from "lucide-react";
 import { POINTS_BRIDGE_STEPS } from "@/config/homeData";
-import { FEATURE_FLAGS } from "@/config/featureFlags";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
 export function PointsBridgeBanner() {
@@ -19,20 +18,20 @@ export function PointsBridgeBanner() {
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-teal-200">
               <Repeat className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Bilateral Points Ledger · WonderPoints</span>
+              <span>{isEn ? "Public Civic Points" : "公開透明公益點數"}</span>
             </div>
             <h2
               id="points-bridge-heading"
               className="text-2xl sm:text-3xl font-extrabold tracking-tight"
             >
               {isEn
-                ? "Bilateral Civic Points & Immutable Double-Entry Ledger"
-                : "雙邊共用點數生態與不可竄改複式帳本"}
+                ? "Every Act of Help Is Clearly Recorded"
+                : "您每一份反詐幫忙，都有清楚公開的紀錄"}
             </h2>
             <p className="text-sm sm:text-base text-slate-100/90 leading-relaxed">
               {isEn
-                ? "Every verified scam report, playbook co-edit, and volunteer hour is transparently recorded—separating non-transferable Reputation from bilateral WonderPoints, with a feature-flagged boundary reserved for future TaiUS Coin interoperability."
-                : "讓每一次防詐通報、研究共筆與義工投入都有透明紀錄：區分「不可轉讓聲譽值」與「雙邊流通公益點數」，並預留未來與台美幣（TaiUS Coin）合規互通橋接介面。"}
+                ? "Every verified scam report, guide improvement, and volunteer hour earns transparent Civic Points and non-transferable Trust Score—all kept cleanly inside this platform."
+                : "每一次匿名回報詐騙、整理防詐指南與義工投入，都會透明記錄為「公益點數」與「不可轉讓榮譽積分」，用來支持防詐專案與學習活動。"}
             </p>
           </div>
 
@@ -42,7 +41,7 @@ export function PointsBridgeBanner() {
               className="inline-flex items-center gap-2 rounded-lg bg-white text-[var(--color-trust-navy-deep)] hover:bg-slate-100 px-5 py-2.5 text-sm font-bold shadow-xs transition-colors"
             >
               <Coins className="w-4 h-4 text-[var(--color-eco-teal-deep)]" aria-hidden="true" />
-              <span>{isEn ? "Open Points Hub & Ledger" : "前往點數中心與帳本"}</span>
+              <span>{isEn ? "View Points Hub" : "前往公益點數中心"}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
@@ -77,12 +76,12 @@ export function PointsBridgeBanner() {
             <Lock className="w-4 h-4 text-teal-300 shrink-0" aria-hidden="true" />
             <span>
               {isEn
-                ? "Compliance Isolation: Phase 1 operates strictly off-chain. The core site never generates, stores, or handles any blockchain private keys."
-                : "合規安全隔離：Phase 1 採純鏈下複式記帳，核心網站絕不生成、儲存或經手任何區塊鏈私鑰。"}
+                ? "Safety Pledge: Civic points only—this site never handles financial custody or cryptocurrency private keys."
+                : "安全承諾：純公益點數紀錄，不涉金錢交易，絕不生成、儲存或索取任何虛擬貨幣私鑰。"}
             </span>
           </div>
-          <span className="shrink-0 font-mono text-[11px] rounded bg-white/10 px-2 py-0.5 text-teal-200">
-            TAIUS_BRIDGE: {FEATURE_FLAGS.ENABLE_TAIUS_COIN_BRIDGE ? "ENABLED" : "LOCKED (Phase 2+)"}
+          <span className="shrink-0 text-[11px] font-semibold rounded bg-white/10 px-2.5 py-0.5 text-teal-200">
+            {isEn ? "Non-Financial · Protected" : "純公益・獨立安全隔離"}
           </span>
         </div>
       </div>

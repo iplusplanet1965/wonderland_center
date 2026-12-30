@@ -122,7 +122,7 @@ export function LegalDocumentView({
         </Link>
         <span className="text-slate-300">·</span>
         <Link href="/report-scam" className="hover:underline">
-          {isEn ? "De-Identified Scam Report" : "去識別化詐騙通報"}
+          {isEn ? "Anonymous Scam Report" : "匿名詐騙通報"}
         </Link>
       </div>
     </div>

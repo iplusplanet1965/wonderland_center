@@ -14,8 +14,13 @@ import {
   X,
 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { getFriendlyRoleLabel, humanizePublicText } from "@/config/plainLanguage";
 import type { MemberProfile } from "@/types/governance";
-import type { DynamicFieldDefinition, MemberClaimItem } from "@/types/template";
+import type {
+  DynamicFieldDefinition,
+  MemberClaimItem,
+  SwarmMetadataRecord,
+} from "@/types/template";
 
 interface VolunteerPassportProps {
   claims: MemberClaimItem[];
@@ -23,22 +28,23 @@ interface VolunteerPassportProps {
   loading: boolean;
   onOpenAuth: () => void;
   onSubmitted: () => Promise<void>;
+  roleMap?: Map<string, SwarmMetadataRecord>;
 }
 
 const DEFAULT_FALLBACK_SUBMISSION_FIELDS: DynamicFieldDefinition[] = [
   {
     key: "deliverable_summary",
-    label: "交付成果摘要（將自動進行個資遮罩檢查）",
-    label_en: "Deliverable Summary (Auto PII-Masked)",
+    label: "成果說明（系統會自動隱藏電話與帳號等個資）",
+    label_en: "Contribution Summary (Personal details auto-hidden)",
     type: "textarea",
     required: true,
-    placeholder: "簡述您完成的拆解、標註、查核或教案重點...",
-    placeholder_en: "Summarize your completed output...",
+    placeholder: "簡單寫下您完成的提醒重點、觀察或教案連結...",
+    placeholder_en: "Briefly describe what you completed...",
   },
   {
     key: "deliverable_url",
-    label: "成果連結（選填）",
-    label_en: "Deliverable URL (Optional)",
+    label: "成果連結（如 Google 雲端、Canva 或公開網址，選填）",
+    label_en: "Link to Your Work (Optional)",
     type: "url",
     required: false,
     placeholder: "https://...",
@@ -52,6 +58,7 @@ export function VolunteerPassport({
   loading,
   onOpenAuth,
   onSubmitted,
+  roleMap,
 }: VolunteerPassportProps) {
   const { isEn } = useLocale();
   const [submittingClaim, setSubmittingClaim] = useState<MemberClaimItem | null>(null);
@@ -193,8 +200,8 @@ export function VolunteerPassport({
           </div>
           <p className="text-xs text-[var(--color-ink-secondary)] max-w-md mx-auto leading-relaxed">
             {isEn
-              ? "Your joined templates, online deliverable submissions, Secretariat / SharePoint review notes, and ledger receipts sync securely under your Google or Microsoft OAuth account."
-              : "使用 Google 或 Microsoft OAuth 登入後，您加入的所有蜂群樣板、線上交件紀錄、審核備註與複式帳本憑證都會永久保存並跨裝置同步。"}
+              ? "Sign in free with Google or Microsoft to save your joined anti-fraud actions, online submissions, reviewer feedback, and verified points across devices."
+              : "使用 Google 或 Microsoft 帳號免費登入後，您參與過的每一項防詐任務、線上交件紀錄、審核回饋與公益點數都會安全保存並跨裝置同步。"}
           </p>
           <button
             type="button"
@@ -207,17 +214,17 @@ export function VolunteerPassport({
         </div>
       ) : loading ? (
         <div className="py-8 text-center text-xs text-[var(--color-ink-muted)]">
-          {isEn ? "Loading your Swarm Passport from D1..." : "正在讀取您的蜂群護照紀錄..."}
+          {isEn ? "Loading your Volunteer Passport..." : "正在讀取您的義工護照紀錄..."}
         </div>
       ) : claims.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[var(--color-border-subtle)] bg-slate-50/60 p-8 text-center space-y-1.5">
           <div className="text-sm font-bold text-[var(--color-trust-navy)]">
-            {isEn ? "No claimed missions yet" : "目前尚未加入任何打詐蜂群樣板"}
+            {isEn ? "No joined actions yet" : "目前尚未加入任何防詐行動任務"}
           </div>
           <p className="text-xs text-[var(--color-ink-muted)]">
             {isEn
-              ? "Select any squad role and click Join Mission above to start contributing."
-              : "請於上方選擇適合您的蜂群職能分隊與任務樣板，點擊「申請加入」即可開始協作。"}
+              ? "Select any squad and click Join Mission above to start helping."
+              : "請於上方選擇適合您的防詐分隊與任務卡，點擊「申請加入」即可開始幫忙。"}
           </p>
         </div>
       ) : (
@@ -229,7 +236,7 @@ export function VolunteerPassport({
             const badge = isApproved
               ? {
                   cls: "bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)]",
-                  label: isEn ? "Verified & Settled" : "已核實結算",
+                  label: isEn ? "Verified & Credited" : "已核實入帳",
                 }
               : isRevision
                 ? {
@@ -243,9 +250,12 @@ export function VolunteerPassport({
                     }
                   : {
                       cls: "bg-amber-50 text-amber-800",
-                      label: isEn ? "Claimed · In Progress" : "已認領・執行中",
+                      label: isEn ? "Joined · In Progress" : "已加入・進行中",
                     };
-            const displayTitle = isEn && item.template_title_en ? item.template_title_en : item.template_title;
+            const displayTitle = humanizePublicText(
+              isEn && item.template_title_en ? item.template_title_en : item.template_title,
+              isEn
+            );
             const canSubmit = item.status === "claimed" || item.status === "revision_requested";
 
             return (
@@ -269,8 +279,8 @@ export function VolunteerPassport({
                         {badge.label}
                       </span>
                       {item.swarm_role && (
-                        <span className="rounded-full bg-[var(--color-trust-navy-soft)] px-2 py-0.5 text-[11px] font-bold uppercase text-[var(--color-trust-navy)]">
-                          {item.swarm_role}
+                        <span className="rounded-full bg-[var(--color-trust-navy-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-trust-navy)]">
+                          {getFriendlyRoleLabel(item.swarm_role, isEn, roleMap)}
                         </span>
                       )}
                       <span className="font-mono text-[11px] text-[var(--color-ink-muted)]">
@@ -315,14 +325,14 @@ export function VolunteerPassport({
                     {item.reviewer_notes && (
                       <div>
                         <strong className="text-[var(--color-trust-navy)]">
-                          {isEn ? "Reviewer Notes: " : "審核備註："}
+                          {isEn ? "Reviewer Notes: " : "審核回饋："}
                         </strong>
                         {item.reviewer_notes}
                       </div>
                     )}
                     {item.ledger_entry_id && (
                       <div className="font-mono text-[11px] text-[var(--color-eco-teal-deep)]">
-                        {isEn ? "Ledger Receipt: " : "複式帳本憑證："}
+                        {isEn ? "Points Receipt: " : "點數入帳編號："}
                         {item.ledger_entry_id}
                       </div>
                     )}
@@ -340,8 +350,8 @@ export function VolunteerPassport({
           className="text-xs font-bold text-[var(--color-trust-navy)] hover:text-[var(--color-action-coral)] underline"
         >
           {isEn
-            ? "View full double-entry ledger in Bilateral Points Hub →"
-            : "前往雙邊點數中心查看完整複式帳本 →"}
+            ? "View full points history in Points Hub →"
+            : "前往公益點數中心查看完整明細 →"}
         </Link>
       </div>
 
@@ -505,7 +515,7 @@ export function VolunteerPassport({
                       : "送出中..."
                     : isEn
                       ? "Submit for Review"
-                      : "送出交件並同步審核"}
+                      : "送出成果等待審核"}
                 </span>
               </button>
             </div>

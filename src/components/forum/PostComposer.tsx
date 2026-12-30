@@ -28,8 +28,8 @@ const POST_TYPE_OPTIONS: {
     value: "scam_report",
     label: "詐騙樣本通報",
     labelEn: "Scam Report",
-    hint: "去識別話術與破綻分析",
-    hintEn: "De-identified red flags",
+    hint: "匿名話術與破綻分享",
+    hintEn: "Anonymous red flags",
     icon: ShieldAlert,
   },
   {
@@ -92,7 +92,7 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
         openAuthModal();
         setError(
           data.error ??
-            (isEn ? "Please sign in with OAuth to publish." : "請先登入 OAuth 會員帳號再發布。")
+            (isEn ? "Please sign in first to publish." : "請先登入會員帳號再發文。")
         );
         return;
       }
@@ -119,12 +119,12 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-extrabold text-[var(--color-trust-navy)]">
-            {isEn ? "Start a Structured Thread or Co-Edit Proposal" : "發起結構化討論或共筆提案"}
+            {isEn ? "Share a Scam Script or Start a Discussion" : "分享可疑話術，或一起討論防詐對策"}
           </h2>
           <p className="text-xs text-[var(--color-ink-muted)]">
             {isEn
-              ? "Supports 4 structured post types with automatic PII de-identification screening."
-              : "支援 4 種貼文類型，送出前自動檢查去識別化個資規範。"}
+              ? "Pick a post type below—personal details like phone numbers are automatically hidden before saving."
+              : "可自由選擇討論、通報或投票；送出前系統會自動檢查並隱藏電話與帳號等個資。"}
           </p>
         </div>
         <button
@@ -213,7 +213,7 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
             </label>
 
             <div className="block space-y-1 text-xs font-semibold text-[var(--color-ink-primary)]">
-              <span>{isEn ? "Posting As (OAuth Verified)" : "發文身分（OAuth 驗證）"}</span>
+              <span>{isEn ? "Posting As (Verified Member)" : "發文身分（已驗證會員）"}</span>
               <div className="w-full rounded-lg border border-[var(--color-border-subtle)] bg-slate-50 px-3 py-2 text-sm font-semibold text-[var(--color-trust-navy)] flex items-center justify-between gap-2">
                 <span className="truncate">{member?.display_name ?? ""}</span>
                 {member && (
@@ -221,8 +221,10 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
                     {member.actor_type === "ngo_organization"
                       ? isEn
                         ? "NGO"
-                        : "NGO"
-                      : `${member.effective_credit} Credit`}
+                        : "公益團體"
+                      : isEn
+                        ? `${member.effective_credit} pts`
+                        : `${member.effective_credit} 分`}
                   </span>
                 )}
               </div>
@@ -238,8 +240,8 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
               onChange={(e) => setTitle(e.target.value)}
               placeholder={
                 isEn
-                  ? "Concise summary of the issue, scam pattern, or co-edit goal"
-                  : "簡明描述議題、詐騙手法或共筆目的"
+                  ? "Concise summary of the scam script, question, or guide suggestion"
+                  : "簡單說明遇到的詐騙手法、問題或建議"
               }
               className="w-full rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm font-normal"
             />
@@ -249,7 +251,7 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
             <span>
               {isEn
                 ? "Body (Never include real personal data or case records) *"
-                : "內容（嚴禁包含他人個資或病歷細節）*"}
+                : "內容（請勿填入真實姓名、電話或帳號）*"}
             </span>
             <textarea
               rows={4}
@@ -258,8 +260,8 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
               onChange={(e) => setBody(e.target.value)}
               placeholder={
                 isEn
-                  ? "Share context, verifiable red flags, poll options, or playbook outline..."
-                  : "補充脈絡、可驗證線索、投票選項或共筆大綱..."
+                  ? "Share what happened, suspicious lines, poll options, or tips to warn others..."
+                  : "分享對方說了什麼、可疑的地方，或想提醒大家的防詐經驗..."
               }
               className="w-full rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm font-normal"
             />
@@ -270,8 +272,8 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
               <AlertTriangle className="w-4 h-4 text-[var(--color-alert-crimson)] shrink-0 mt-0.5" />
               <span>
                 {isEn
-                  ? `Potential PII detected (${piiScan.findings.map((f) => f.labelEn).join(", ")}). Sensitive fields will be auto-redacted on submission.`
-                  : `偵測到疑似個資（${piiScan.findings.map((f) => f.label).join("、")}），送出時系統將自動遮罩保護隱私。`}
+                  ? `Personal details detected (${piiScan.findings.map((f) => f.labelEn).join(", ")}). They will be automatically hidden before posting.`
+                  : `提醒：偵測到疑似個資（${piiScan.findings.map((f) => f.label).join("、")}），送出時系統會自動打碼隱藏保護隱私。`}
               </span>
             </div>
           )}
@@ -285,8 +287,8 @@ export function PostComposer({ onCreated }: { onCreated: (post: ForumPostItem) =
             />
             <span>
               {isEn
-                ? "I confirm this post follows the Alliance De-Identification Charter and contains no personal data."
-                : "我確認本貼文遵守聯盟去識別化討論公約，未揭露任何當事人真實個資。"}
+                ? "I confirm this post contains no real names, phone numbers, or bank details."
+                : "我確認這則內容沒有揭露他人的真實姓名、電話或銀行帳號。"}
             </span>
           </label>
 

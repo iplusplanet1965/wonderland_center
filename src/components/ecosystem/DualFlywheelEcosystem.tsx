@@ -11,9 +11,9 @@ const MICRO_JOBS = [
   {
     code: "01",
     zhT: "投稿新詐騙情節",
-    zhD: "貼上去識別化後的新話術（假客服、飆股、假檢警、AI 變聲），追蹤變體劇本。",
+    zhD: "貼上已隱藏個資的新話術（假客服、飆股、假檢警、AI 變聲），追蹤變體劇本。",
     enT: "Scam Narratives",
-    enD: "Submit de-identified emerging scripts and track new variants.",
+    enD: "Submit anonymized emerging scripts and track new variants.",
   },
   {
     code: "02",
@@ -55,44 +55,46 @@ const COHORT_OPTIONS: Array<{ id: CohortKey; zh: string; en: string }> = [
 function resolveRoutePreview(loc: LocaleKey, coh: CohortKey, isEn: boolean) {
   const isEnt = coh === "enterprise";
   const isTw = loc === "zh-TW";
-  const slugMap: Record<CohortKey, string> = {
-    general_public: "public-antiscam",
-    seniors: "seniors-antiscam",
-    ecommerce: "ecommerce-antiscam",
-    enterprise: "private-ip-rag",
-  };
   const guides: Record<string, string> = {
     "zh-TW:general_public": "遇可疑立即掛斷並撥打 165 反詐騙專線；保存對話截圖與匯款紀錄。",
     "zh-TW:seniors": "白話大字提醒：不操作 ATM、不說密碼；先與家人或里長確認再撥 165。",
     "zh-TW:ecommerce": "核對官方訂單後台、停用不明退款連結；整理賣家專屬詐騙時間軸存證表。",
-    "zh-TW:enterprise": "私鑰級密態保護與企業專屬私有知識庫隔離（需搭配 SealCore 載具）。",
+    "zh-TW:enterprise": "提供企業專屬隱私保護與內部資料隔離（由合作夥伴技術支援）。",
     "en:general_public": "Verify independently via official channels, keep screenshots, and report locally.",
     "en:seniors": "Plain-language checklist plus a trusted family callback before any transfer.",
     "en:ecommerce": "Verify inside the merchant console and export a dispute evidence timeline.",
-    "en:enterprise": "Key-protected confidential channel with isolated tenant knowledge base (vehicle required).",
+    "en:enterprise": "Dedicated privacy protection for internal documents and teams (partner-supported).",
   };
   return {
     isEnt,
     tierLabel: isEnt
       ? isEn
-        ? "Tier 2 | SealCore IP Channel (SLM Vehicle required)"
-        : "軌道 2｜SealCore IP 通道（需搭配專屬載具）"
+        ? "Enterprise Track | Private Protection (Partner Tech Support)"
+        : "企業守護軌道｜專屬隱私保護方案（合作夥伴技術支援）"
       : isEn
-        ? "Tier 1 | Shield Lite (no vehicle · rulepack ready)"
-        : "軌道 1｜Shield 輕量防詐（免載具・可訂閱規則包）",
-    profileId: `${isTw ? "tw" : "global"}-${coh.replace("_", "-")}`,
-    namespace: isEnt ? "tenant/<org-id>/private-ip-rag" : `ngo/${loc}/${slugMap[coh]}`,
+        ? "Public Track | Free Anti-Fraud Guides & Alert Updates"
+        : "一般民眾軌道｜免費防詐指引與提醒更新",
+    audienceLabel: `${isTw ? "台灣" : "Global"} · ${
+      COHORT_OPTIONS.find((o) => o.id === coh)?.[isEn ? "en" : "zh"] ?? coh
+    }`,
+    focusLabel: isEnt
+      ? isEn
+        ? "Protected internal documents & team privacy"
+        : "保護公司機密文件與內部資料不外洩"
+      : isEn
+        ? "Shared community scam warnings & recovery steps"
+        : "整理常見詐騙話術、辨識口訣與自保步驟",
     status: isEnt
       ? isEn
-        ? "Enterprise Pilot (wonderland.expert)"
-        : "企業試點（wonderland.expert）"
+        ? "Partner Pilot (wonderland.expert)"
+        : "合作夥伴企業試點（wonderland.expert）"
       : isTw && coh === "general_public"
         ? isEn
-          ? "Priority Pilot Design"
-          : "優先試點設計中"
+          ? "Priority Track"
+          : "優先開放中"
         : isEn
-          ? "Planned · Seeking Seed Volunteers"
-          : "籌備中・徵求種子義工",
+          ? "Welcoming Volunteers"
+          : "籌備中・徵求熱心志工",
     guide: guides[`${loc}:${coh}`],
   };
 }
@@ -125,7 +127,7 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
           <div className="space-y-2 max-w-3xl">
             <span className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${eyebrow}`}>
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              {isEn ? "Double Flywheel · Funding × Intelligence" : "雙向加成飛輪 · 資金 25% × 群眾情資"}
+              {isEn ? "Double Flywheel · Funding × Community" : "雙向加成飛輪 · 資金 25% × 群眾力量"}
             </span>
             <h2 id="dual-flywheel-heading" className={`text-2xl sm:text-3xl font-extrabold ${heading}`}>
               {isEn
@@ -134,8 +136,8 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
             </h2>
             <p className={`text-sm sm:text-base leading-relaxed ${muted}`}>
               {isEn
-                ? "Wonderland.ngo volunteers curate scam scripts, official advisory negatives, recovery playbooks, and lawful police-reporting guides. After PII scrubbing and consensus QA, signed snapshots strengthen VeritasHE & SealCore — while 25% of net software sales from wonderland.expert flows back to sustain this community."
-                : "wonderland.ngo 透過義工微任務蒐集最新詐騙情節、官方宣導負例、止損自保與合法警政存證指南；經去識別化與多人共識 QA 簽章後，持續灌溉 VeritasHE 防詐盾牌；同時，商業端 wonderland.expert 純軟體售價的 25% 也回饋公益池，讓社群長期運作。"}
+                ? "Wonderland.ngo volunteers gather scam scripts, official advisory examples, recovery steps, and lawful reporting guides. After personal details are automatically hidden and reviewed by volunteers, these insights strengthen public anti-fraud shields—while 25% of net pure-software sales from wonderland.expert helps sustain this community."
+                : "wonderland.ngo 的熱心志工幫忙蒐集最新詐騙話術、區分官方宣導訊息、整理自保與合法報案步驟；經過自動隱藏個資與志工團隊核對後，會變成保護大家的即時提醒。同時，技術支持夥伴 wonderland.expert 也將純軟體收入（未稅）的 25% 回饋公益，讓反詐行動能長久運作。"}
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
@@ -145,7 +147,7 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#C8B182] hover:bg-[#d7c296] px-4 py-2.5 text-sm font-bold text-[#0F2438] transition"
             >
-              <span>{isEn ? "See VeritasHE Demo" : "體驗 VeritasHE 成果"}</span>
+              <span>{isEn ? "See Protection Demo" : "看看防詐成果示範"}</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
@@ -158,7 +160,7 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
                   : "border-[var(--color-border-strong)] text-[var(--color-trust-navy)] hover:bg-slate-50"
               }`}
             >
-              <span>{isEn ? "25% Giving Model" : "25% 回饋透明原則"}</span>
+              <span>{isEn ? "25% Giving Model" : "25% 公益回饋說明"}</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
           </div>
@@ -169,8 +171,8 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
             src="/images/watermoon/ngo-expert-flywheel.jpg"
             alt={
               isEn
-                ? "Double-flywheel diagram linking wonderland.ngo volunteer micro-jobs and wonderland.expert (25% software revenue) through a configurable KB and RAG hub."
-                : "雙向加成架構圖：wonderland.ngo 義工微任務與 wonderland.expert 純軟體 25% 回饋，透過可配置防詐知識庫形成雙循環。"
+                ? "Double-flywheel diagram showing how volunteer anti-fraud contributions and 25% software revenue support reinforce each other."
+                : "雙向加成示意圖：熱心志工整理防詐線索，搭配技術夥伴純軟體收入 25% 公益回饋，形成持續守護大家的循環。"
             }
             width={1344}
             height={756}
@@ -179,23 +181,23 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
           />
           <figcaption className={`text-xs ${muted}`}>
             {isEn
-              ? "Architecture preview: closed-source internals are not disclosed. Cross-site links never include donor, wallet, or order identifiers."
-              : "架構示意（不揭露閉源實作細節）。所有跨站連結皆不夾帶捐贈、錢包、Email 或訂單資訊。"}
+              ? "Illustration only. Cross-site links never carry donor, wallet, email, or order details."
+              : "運作示意圖。所有跨站連結皆不會夾帶捐贈、錢包、Email 或個人資訊。"}
           </figcaption>
         </figure>
 
-        {/* 5 Micro-Job Knowledge Tracks */}
+        {/* 5 Volunteer Action Tracks */}
         <div className="space-y-3">
           <h3 className={`text-base sm:text-lg font-bold ${heading}`}>
             {isEn
-              ? "5 Volunteer Micro-Job Knowledge Tracks (Planned / Seeking Seed Editors)"
-              : "5 大防詐義工微任務軌道（規劃建置中・歡迎登記種子編輯）"}
+              ? "5 Ways Anyone Can Contribute (No Tech Skills Required)"
+              : "5 種人人都做得到的幫忙方式（免電腦專長）"}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {MICRO_JOBS.map((item) => (
               <div key={item.code} className={subCard}>
                 <div className="text-[11px] font-mono font-bold text-[#C8B182] mb-1">
-                  TRACK {item.code}
+                  {isEn ? `WAY ${item.code}` : `方式 ${item.code}`}
                 </div>
                 <div className={`text-sm font-bold leading-snug ${dark ? "text-[#F5F2EB]" : "text-[var(--color-ink-primary)]"}`}>
                   {isEn ? item.enT : item.zhT}
@@ -208,14 +210,14 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
           </div>
         </div>
 
-        {/* Configurable Locale x Cohort Routing Preview */}
+        {/* Audience Guidance Preview */}
         <div className={`${subCard} space-y-4`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className={`flex items-center gap-2 text-sm font-bold ${heading}`}>
               <Globe2 className="w-4 h-4 text-[#0F9D8A]" aria-hidden="true" />
               {isEn
-                ? "Configurable Locale × Cohort Knowledge Routing (Preview)"
-                : "可配置「國家 × 群體」知識庫路由預覽（架構示意）"}
+                ? "Different Safety Guides for Different People"
+                : "依對象切換防詐守護重點（預覽）"}
             </div>
             <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-400/40 self-start">
               {r.status}
@@ -237,7 +239,7 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
                         : "border-slate-300 text-slate-700 hover:border-[#0F9D8A]"
                   }`}
                 >
-                  {k === "zh-TW" ? "🇹🇼 台灣 (zh-TW)" : "🌏 Global (en)"}
+                  {k === "zh-TW" ? "🇹🇼 台灣 (繁中)" : "🌏 國際 (EN)"}
                 </button>
               ))}
             </div>
@@ -279,28 +281,28 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
             }`}>
               {r.tierLabel}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-1 sm:gap-2">
-              <span className={muted}>kb_profile</span>
-              <code className="font-mono font-semibold break-all">{r.profileId}</code>
-              <span className={muted}>rag_namespace</span>
-              <code className="font-mono font-semibold break-all">{r.namespace}</code>
-              <span className={muted}>{isEn ? "Guidance Focus" : "自保／通報導向"}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-1 sm:gap-2">
+              <span className={muted}>{isEn ? "Target Group" : "服務地區與對象"}</span>
+              <span className="font-semibold">{r.audienceLabel}</span>
+              <span className={muted}>{isEn ? "Protection Focus" : "防詐指引重點"}</span>
+              <span className="font-semibold">{r.focusLabel}</span>
+              <span className={muted}>{isEn ? "First Step" : "遇到可疑先這樣做"}</span>
               <span className={dark ? "text-[#F5F2EB]" : "text-[var(--color-ink-primary)]"}>{r.guide}</span>
             </div>
           </div>
         </div>
 
-        {/* Real Chrome Walkthrough Video */}
+        {/* Real Walkthrough Video */}
         <div className="space-y-2">
           <h3 className={`text-base sm:text-lg font-bold ${heading}`}>
             {isEn
-              ? "See Your Contributions Become a Real Shield (30s Chrome Capture)"
-              : "成果眼見為憑：VeritasHE @WLE 實拍 30 秒操作影片"}
+              ? "See How Community Insights Become Real Scam Alerts (30s Video)"
+              : "成果眼見為憑：30 秒看懂防詐提醒如何運作"}
           </h3>
           <p className={`text-xs sm:text-sm ${muted}`}>
             {isEn
-              ? "Captured directly in real Google Chrome running the Phase 1 local build (synthetic demo data). Also links cleanly to wonderland.expert."
-              : "真實 Google Chrome 載入 Phase 1 外掛本機版實拍（示範資料皆為合成測試文字）。"}
+              ? "30-second real walkthrough showing how community insights power scam alerts (using sample test messages)."
+              : "實際操作畫面示範（30 秒看懂防詐提醒如何運作，畫面皆為模擬測試文字）。"}
           </p>
           <video
             controls
@@ -320,7 +322,7 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
               rel="noopener noreferrer"
               className={`text-xs font-bold underline underline-offset-4 ${eyebrow}`}
             >
-              {isEn ? "Open lightweight GIF (1.33 MB) →" : "開啟輕量 GIF 預覽（1.33 MB）→"}
+              {isEn ? "Open animated preview (1.3 MB) →" : "開啟輕量動態預覽（1.3 MB）→"}
             </a>
           </div>
         </div>

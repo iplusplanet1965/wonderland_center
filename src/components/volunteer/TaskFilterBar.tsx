@@ -19,7 +19,7 @@ const MODE_OPTIONS: { value: "all" | ParticipationMode; label: string; labelEn: 
 
 const COMMITMENT_OPTIONS: { value: "all" | TimeCommitment; label: string; labelEn: string }[] = [
   { value: "all", label: "全部時長", labelEn: "All Durations" },
-  { value: "micro_30m", label: "30 分鐘微任務", labelEn: "30-Min Micro" },
+  { value: "micro_30m", label: "30 分鐘小任務", labelEn: "30-Min Starter" },
   { value: "weekly_2_4h", label: "每週 2–4 小時", labelEn: "2–4 hrs / week" },
   { value: "project", label: "專案制", labelEn: "Project-Based" },
 ];

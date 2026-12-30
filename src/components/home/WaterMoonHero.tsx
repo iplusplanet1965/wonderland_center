@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import { humanizePublicText } from "@/config/plainLanguage";
 import type { IssueTagTone, IssueTrackRecord, IssueTrackSlug } from "@/types/template";
 
 interface MosaicActor {
@@ -44,41 +45,72 @@ const ISSUE_RING: Record<IssueTrackSlug, string> = {
   "global-civic-tech": "#C8B182",
 };
 
-// 4 staggered rows of pure-image nodes (12 realistic volunteer avatars v01-v12 + rounded-square NGO badges)
+// 4 staggered rows of pure-image nodes (12 illustrative volunteer avatars + rounded-square NGO badges)
 const MOSAIC_ROWS: MosaicActor[][] = [
   [
-    { id: "v01", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v01.jpg", name: "AI 資安志工", nameEn: "AI Security Vol.", role: "深偽與詐騙話術拆解", roleEn: "Deepfake & Scam Analysis", region: "遠端開放", regionEn: "Remote", issue: "ai-fraud" },
-    { id: "n01", type: "ngo", name: "社區關懷據點", nameEn: "Senior Care Hubs", role: "高齡防詐教案推廣軌道", roleEn: "Community Elder Kits", region: "歡迎申請", regionEn: "Open", issue: "senior-shield", icon: "home" },
-    { id: "v02", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v02.jpg", name: "法遵與隱私志工", nameEn: "Legal & Privacy", role: "個資合規與 SOP 共筆", roleEn: "Privacy SOP Co-Edit", region: "遠端開放", regionEn: "Remote", issue: "digital-privacy" },
-    { id: "v03", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v03.jpg", name: "無障礙設計師", nameEn: "A11y Designer", role: "WCAG AA 大字體折頁排版", roleEn: "16pt+ Printable Flyers", region: "遠端開放", regionEn: "Remote", issue: "senior-shield" },
-    { id: "n02", type: "ngo", name: "防詐情資實驗室", nameEn: "Fraud Intel Lab", role: "每週三線上樣本拆解小組", roleEn: "Weekly Deepfake Triage", region: "工作小組", regionEn: "Working Group", issue: "ai-fraud", icon: "shield" },
-    { id: "v04", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v04.jpg", name: "多語翻譯志工", nameEn: "Translator", role: "跨國防詐教案校對", roleEn: "Multilingual Kits", region: "跨時區", regionEn: "Global", issue: "global-civic-tech" },
+    { id: "v01", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v01.jpg", name: "防詐話術志工", nameEn: "Scam Script Vol.", role: "整理換臉與變聲詐騙提醒", roleEn: "Voice & Video Scam Notes", region: "遠端開放", regionEn: "Remote", issue: "ai-fraud" },
+    { id: "n01", type: "ngo", name: "社區關懷據點", nameEn: "Senior Care Hubs", role: "長輩防詐大字教案推廣", roleEn: "Community Elder Kits", region: "歡迎申請", regionEn: "Open", issue: "senior-shield", icon: "home" },
+    { id: "v02", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v02.jpg", name: "法遵與隱私志工", nameEn: "Legal & Privacy", role: "整理防詐自保與報案步驟", roleEn: "Safety & Reporting Guides", region: "遠端開放", regionEn: "Remote", issue: "digital-privacy" },
+    { id: "v03", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v03.jpg", name: "無障礙設計師", nameEn: "A11y Designer", role: "長輩大字防詐折頁排版", roleEn: "Large-Print Flyers", region: "遠端開放", regionEn: "Remote", issue: "senior-shield" },
+    { id: "n02", type: "ngo", name: "防詐拆解小組", nameEn: "Scam Breakdown Team", role: "每週三一起拆解新詐騙", roleEn: "Weekly Scam Review", region: "志工小隊", regionEn: "Action Group", issue: "ai-fraud", icon: "shield" },
+    { id: "v04", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v04.jpg", name: "多語翻譯志工", nameEn: "Translator", role: "翻譯各國防詐提醒卡片", roleEn: "Multilingual Safety Cards", region: "跨時區", regionEn: "Global", issue: "global-civic-tech" },
   ],
   [
-    { id: "n03", type: "ngo", name: "NGO 隱私義診團", nameEn: "NGO Privacy Clinic", role: "隔週二 DMARC 防釣魚駐診", roleEn: "Bi-weekly DMARC Clinic", region: "工作小組", regionEn: "Working Group", issue: "digital-privacy", icon: "lock" },
-    { id: "v05", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v05.jpg", name: "系統／DNS 工程師", nameEn: "DNS Engineer", role: "公益團體網域防冒名健檢", roleEn: "Domain Security Audit", region: "遠端開放", regionEn: "Remote", issue: "digital-privacy" },
-    { id: "v06", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v06.jpg", name: "跨國志工夥伴", nameEn: "Global Fellow", role: "跨時區情資翻譯與協作", roleEn: "Cross-Border Intel", region: "跨時區", regionEn: "Global", issue: "global-civic-tech" },
-    { id: "n04", type: "ngo", name: "媒體識讀共筆軌", nameEn: "Media Literacy", role: "合成影像查核與闢謠圖卡", roleEn: "Debunk Cards & Checks", region: "歡迎加入", regionEn: "Open", issue: "fact-check", icon: "search" },
-    { id: "v07", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v07.jpg", name: "多語有聲配音員", nameEn: "Voice Actor", role: "台客越印高齡防詐語音", roleEn: "Multilingual Audio Kits", region: "遠端錄音", regionEn: "Remote", issue: "senior-shield" },
-    { id: "n05", type: "ngo", name: "水月道場・希望之園", nameEn: "Haven of Hope", role: "開放帳本與聯盟秘書處", roleEn: "Founding Platform", region: "發起平台", regionEn: "Core", issue: "global-civic-tech", icon: "sparkles" },
+    { id: "n03", type: "ngo", name: "公益信箱義診團", nameEn: "NGO Safety Clinic", role: "隔週二幫公益團體防假勸募信", roleEn: "Anti-Spoofing Checkups", region: "志工小隊", regionEn: "Action Group", issue: "digital-privacy", icon: "lock" },
+    { id: "v05", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v05.jpg", name: "公益信箱防護志工", nameEn: "Email Safety Vol.", role: "幫公益團體擋掉冒名信", roleEn: "Stop Spoofed Charity Mail", region: "遠端開放", regionEn: "Remote", issue: "digital-privacy" },
+    { id: "v06", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v06.jpg", name: "海外志工夥伴", nameEn: "Global Fellow", role: "跨地區防詐提醒協作", roleEn: "Cross-Border Sharing", region: "跨時區", regionEn: "Global", issue: "global-civic-tech" },
+    { id: "n04", type: "ngo", name: "假消息查核小組", nameEn: "Fact-Check Team", role: "辨識假圖片與闢謠圖卡", roleEn: "Debunk Cards & Checks", region: "歡迎加入", regionEn: "Open", issue: "fact-check", icon: "search" },
+    { id: "v07", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v07.jpg", name: "多語有聲配音員", nameEn: "Voice Volunteer", role: "台客越印長輩防詐語音", roleEn: "Multilingual Audio Kits", region: "遠端錄音", regionEn: "Remote", issue: "senior-shield" },
+    { id: "n05", type: "ngo", name: "水月道場・希望之園", nameEn: "Haven of Hope", role: "發起與公開透明平台", roleEn: "Founding Platform", region: "發起平台", regionEn: "Core", issue: "global-civic-tech", icon: "sparkles" },
   ],
   [
-    { id: "v08", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v08.jpg", name: "事實查核研究員", nameEn: "Fact Checker", role: "生成式內容溯源與查證", roleEn: "Provenance Checks", region: "遠端開放", regionEn: "Remote", issue: "fact-check" },
-    { id: "n06", type: "ngo", name: "法律與隱私夥伴軌", nameEn: "Legal NGO Track", role: "案主資料主權倡議", roleEn: "Beneficiary Rights", region: "歡迎申請", regionEn: "Open", issue: "digital-privacy", icon: "scale" },
-    { id: "v09", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v09.jpg", name: "社工與長照志工", nameEn: "Care Worker", role: "社區演練工作坊引導", roleEn: "Community Workshops", region: "實體／線上", regionEn: "Hybrid", issue: "senior-shield" },
-    { id: "n07", type: "ngo", name: "社福與長照據點", nameEn: "Welfare Hubs", role: "大字折頁與家庭通關卡應用", roleEn: "Large-Print Kits", region: "歡迎申請", regionEn: "Open", issue: "senior-shield", icon: "heart" },
-    { id: "v10", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v10.jpg", name: "資訊視覺設計師", nameEn: "Visual Designer", role: "防詐懶人包圖卡視覺", roleEn: "Alert Graphics", region: "遠端開放", regionEn: "Remote", issue: "fact-check" },
+    { id: "v08", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v08.jpg", name: "事實查核志工", nameEn: "Fact Checker", role: "查證假新聞與假截圖", roleEn: "Source Verification", region: "遠端開放", regionEn: "Remote", issue: "fact-check" },
+    { id: "n06", type: "ngo", name: "法律與隱私夥伴", nameEn: "Legal NGO Track", role: "守護受害者個資與權益", roleEn: "Beneficiary Rights", region: "歡迎申請", regionEn: "Open", issue: "digital-privacy", icon: "scale" },
+    { id: "v09", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v09.jpg", name: "社工與長照志工", nameEn: "Care Worker", role: "帶長輩練習防詐通關密語", roleEn: "Family Safety Drills", region: "實體／線上", regionEn: "Hybrid", issue: "senior-shield" },
+    { id: "n07", type: "ngo", name: "社福與長照據點", nameEn: "Welfare Hubs", role: "使用免費大字防詐折頁", roleEn: "Large-Print Kits", region: "歡迎申請", regionEn: "Open", issue: "senior-shield", icon: "heart" },
+    { id: "v10", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v10.jpg", name: "圖卡設計志工", nameEn: "Visual Designer", role: "製作好轉傳的防詐懶人包", roleEn: "Shareable Alert Cards", region: "遠端開放", regionEn: "Remote", issue: "fact-check" },
     { id: "n08", type: "ngo", name: "wonderland.expert", nameEn: "wonderland.expert", role: "隱私安全科技支持夥伴", roleEn: "Privacy Tech Supporter", region: "技術夥伴", regionEn: "Supporter", issue: "ai-fraud", icon: "cpu" },
   ],
   [
-    { id: "v11", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v11.jpg", name: "開源工具開發者", nameEn: "OSS Developer", role: "PII 去識別與自動化工具", roleEn: "PII Masking Tooling", region: "GitHub", regionEn: "Open Source", issue: "global-civic-tech" },
-    { id: "n09", type: "ngo", name: "跨國公民科技網", nameEn: "Civic Tech Track", role: "CC BY-SA 4.0 開放共編", roleEn: "Open Co-Creation", region: "歡迎申請", regionEn: "Open", issue: "global-civic-tech", icon: "globe" },
-    { id: "v12", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v12.jpg", name: "AI 破綻測試員", nameEn: "Red-Team Vol.", role: "語音克隆與話術實測比對", roleEn: "Voice Clone Red-Team", region: "遠端開放", regionEn: "Remote", issue: "ai-fraud" },
-    { id: "n10", type: "ngo", name: "高齡社區教案組", nameEn: "Senior Safety Guild", role: "每月工作坊教案研發", roleEn: "Monthly Workshop", region: "工作小組", regionEn: "Working Group", issue: "senior-shield", icon: "home" },
-    { id: "v01b", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v01.jpg", name: "企業志工聯絡人", nameEn: "Civic Advisor", role: "跨界技能媒合與引導", roleEn: "Skill Matching", region: "歡迎加入", regionEn: "Open", issue: "global-civic-tech" },
-    { id: "n11", type: "ngo", name: "資安與防詐夥伴軌", nameEn: "Cyber NGO Track", role: "去識別化情資聯防", roleEn: "Shared Threat Intel", region: "歡迎申請", regionEn: "Open", issue: "ai-fraud", icon: "shield" },
+    { id: "v11", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v11.jpg", name: "免費工具志工", nameEn: "Free Tools Vol.", role: "協助製作自動藏個資小工具", roleEn: "Privacy Helper Tools", region: "遠端協作", regionEn: "Remote", issue: "global-civic-tech" },
+    { id: "n09", type: "ngo", name: "跨國防詐共享網", nameEn: "Global Safety Net", role: "跨國免費防詐教案共創", roleEn: "Shared Safety Guides", region: "歡迎申請", regionEn: "Open", issue: "global-civic-tech", icon: "globe" },
+    { id: "v12", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v12.jpg", name: "防詐實測志工", nameEn: "Scam Test Vol.", role: "測試假變聲與詐騙話術破綻", roleEn: "Voice & Script Testing", region: "遠端開放", regionEn: "Remote", issue: "ai-fraud" },
+    { id: "n10", type: "ngo", name: "高齡社區教案組", nameEn: "Senior Safety Guild", role: "每月研發好懂的防詐教材", roleEn: "Monthly Workshop", region: "志工小隊", regionEn: "Action Group", issue: "senior-shield", icon: "home" },
+    { id: "v01b", type: "volunteer", avatarUrl: "/images/watermoon/avatars/v01.jpg", name: "熱心社區引導員", nameEn: "Community Guide", role: "協助新加入志工快速上手", roleEn: "Helper Onboarding", region: "歡迎加入", regionEn: "Open", issue: "global-civic-tech" },
+    { id: "n11", type: "ngo", name: "反詐聯盟夥伴", nameEn: "Anti-Fraud Partners", role: "匿名分享最新詐騙案例", roleEn: "Shared Scam Alerts", region: "歡迎申請", regionEn: "Open", issue: "ai-fraud", icon: "shield" },
   ],
 ];
+
+const SWARM_LEAD_SLIDE: IssueTrackRecord = {
+  slug: "ai-fraud",
+  sort_order: 0,
+  short_label: "打詐蜂群計畫",
+  title: "痛恨詐騙嗎？不用懂電腦，花 10 分鐘就能幫下一個人躲過陷阱",
+  subtitle:
+    "把您遇過的可疑話術變成提醒、幫忙測試長輩看得懂的大字防詐卡，或協助公益團體擋下假冒詐騙信。人人都能依照自己的時間加入「打詐蜂群」。",
+  description:
+    "免費加入、免記新密碼、免電腦專長。挑一個 10 到 30 分鐘的防詐小任務，就能用真實行動保護更多家庭。",
+  tag_label: "打詐蜂群計畫・創始招募中",
+  tag_tone: "alert",
+  cover_image_url: "/images/watermoon/ai_fraud.jpg",
+  metrics: [
+    { val: "免電腦專長", lbl: "零門檻輕鬆加入", val_en: "No IT Needed", lbl_en: "Anyone Can Help" },
+    { val: "10–30 分鐘", lbl: "隨時隨地遠端幫忙", val_en: "10–30 Mins", lbl_en: "Flexible & Remote" },
+    { val: "完全透明", lbl: "每份貢獻公開記錄", val_en: "Transparent", lbl_en: "Public Impact Log" },
+  ],
+  i18n: {
+    en: {
+      short_label: "Anti-Fraud Swarm",
+      title: "Tired of Scams? No Tech Skills Needed—10 Minutes Protects Someone Next",
+      subtitle:
+        "Turn suspicious scripts into public warnings, test easy-to-read family safety cards, or help grassroots nonprofits stop fake appeals. Join the Anti-Fraud Swarm at your own pace.",
+      description:
+        "Free to join, no new passwords, no IT background required. Pick a 10–30 minute civic action and protect more families.",
+      tag_label: "Anti-Fraud Swarm · Open Now",
+    },
+  },
+  is_active: true,
+};
 
 const NGO_ICONS = {
   home: Home,
@@ -104,14 +136,17 @@ interface WaterMoonHeroProps {
   issues: IssueTrackRecord[];
   onFilterByIssue: (issueSlug: IssueTrackSlug) => void;
   onFilterNgoMode: () => void;
+  onScrollToActionWall?: () => void;
 }
 
 export function WaterMoonHero({
   issues,
   onFilterByIssue,
   onFilterNgoMode,
+  onScrollToActionWall,
 }: WaterMoonHeroProps) {
   const { isEn } = useLocale();
+  const slides = [SWARM_LEAD_SLIDE, ...issues];
   const [activeIdx, setActiveIdx] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isMarqueePaused, setIsMarqueePaused] = useState(false);
@@ -119,8 +154,9 @@ export function WaterMoonHero({
   const [popoverActor, setPopoverActor] = useState<MosaicActor | null>(null);
   const touchStartX = useRef<number | null>(null);
 
-  const total = issues.length;
-  const active = issues[activeIdx] ?? issues[0];
+  const total = slides.length;
+  const active = slides[activeIdx] ?? slides[0];
+  const isLeadSlide = activeIdx === 0;
 
   const goNext = useCallback(() => {
     setActiveIdx((prev) => (prev + 1) % total);
@@ -132,17 +168,17 @@ export function WaterMoonHero({
 
   useEffect(() => {
     if (!isAutoPlaying || total <= 1) return;
-    const timer = window.setInterval(goNext, 7500);
+    const timer = window.setInterval(goNext, 9000);
     return () => window.clearInterval(timer);
   }, [isAutoPlaying, goNext, total]);
 
   if (!active) return null;
 
   const en = active.i18n?.en;
-  const shortLabel = isEn && en ? en.short_label : active.short_label;
-  const title = isEn && en ? en.title : active.title;
-  const subtitle = isEn && en ? en.subtitle : active.subtitle;
-  const tagLabel = isEn && en ? en.tag_label : active.tag_label;
+  const shortLabel = humanizePublicText(isEn && en ? en.short_label : active.short_label, isEn);
+  const title = humanizePublicText(isEn && en ? en.title : active.title, isEn);
+  const subtitle = humanizePublicText(isEn && en ? en.subtitle : active.subtitle, isEn);
+  const tagLabel = humanizePublicText(isEn && en ? en.tag_label : active.tag_label, isEn);
 
   const statusLineActor = popoverActor ?? hoveredActor;
   const statusLineText = statusLineActor
@@ -150,8 +186,8 @@ export function WaterMoonHero({
       ? `${statusLineActor.nameEn} · ${statusLineActor.roleEn} (${statusLineActor.regionEn})`
       : `${statusLineActor.name}・${statusLineActor.role}（${statusLineActor.region}）`
     : isEn
-      ? "Hover to preview role · Click any avatar or badge to filter templates"
-      : "滑過檢視角色 · 點擊任一頭像或 NGO 徽章展開微名片並連動篩選";
+      ? "Hover to preview · Click any icon to see matching actions"
+      : "滑過看看有哪些幫忙方式 · 點一下直接跳到相關任務";
 
   return (
     <section
@@ -285,12 +321,24 @@ export function WaterMoonHero({
             <div className="flex flex-wrap items-center gap-3 pt-4">
               <button
                 type="button"
-                onClick={() => onFilterByIssue(active.slug)}
+                onClick={() => {
+                  if (isLeadSlide && onScrollToActionWall) {
+                    onScrollToActionWall();
+                  } else {
+                    onFilterByIssue(active.slug);
+                  }
+                }}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#D97736] hover:bg-[#BF6425] text-white font-semibold text-sm shadow-lg shadow-[#D97736]/20 transition cursor-pointer"
               >
                 <Layers className="w-4 h-4" aria-hidden="true" />
                 <span>
-                  {isEn ? `Claim "${shortLabel}" Templates` : `認領「${shortLabel}」模板`}
+                  {isLeadSlide
+                    ? isEn
+                      ? "See How I Can Help"
+                      : "看看我可以怎麼幫忙"
+                    : isEn
+                      ? `Explore "${shortLabel}" Actions`
+                      : `查看「${shortLabel}」任務`}
                 </span>
               </button>
               <button
@@ -299,7 +347,7 @@ export function WaterMoonHero({
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-[#103A40]/85 hover:bg-[#19535B] border border-[#C8B182]/55 text-[#F5E9C8] font-semibold text-sm transition cursor-pointer"
               >
                 <Building2 className="w-4 h-4" aria-hidden="true" />
-                <span>{isEn ? "NGO Partner Tracks" : "NGO 社團整團進駐"}</span>
+                <span>{isEn ? "Nonprofits & Hubs" : "公益團體／社區據點加入"}</span>
               </button>
             </div>
           </div>
@@ -310,11 +358,11 @@ export function WaterMoonHero({
               <div className="flex flex-wrap items-center gap-3 text-xs text-[#F5F2EB]/80">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full border border-[#C8B182] bg-[#19535B]" />
-                  {isEn ? "Circle: Volunteer (Illustrative)" : "圓形頭像：個別義工（示意角色）"}
+                  {isEn ? "Circle: Everyday Volunteers" : "圓形：熱心公民義工"}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-[3px] border border-[#C8B182] bg-[#103A40]" />
-                  {isEn ? "Square: NGO Tracks" : "方形徽章：NGO 合作軌道"}
+                  {isEn ? "Square: Nonprofits & Hubs" : "方形：公益團體與合作據點"}
                 </span>
               </div>
               <button
@@ -342,8 +390,8 @@ export function WaterMoonHero({
               }`}
               aria-label={
                 isEn
-                  ? "Pure-image volunteer avatar and NGO badge mosaic"
-                  : "純圖像義工頭像與 NGO 徽章流動牆"
+                  ? "Volunteer and community partner mosaic"
+                  : "熱心義工與公益夥伴流動牆"
               }
             >
               {MOSAIC_ROWS.map((row, rowIdx) => {
@@ -357,7 +405,7 @@ export function WaterMoonHero({
                 return (
                   <div key={`m-row-${rowIdx}`} className={`wm-marquee-track ${trackClass}`}>
                     {doubled.map((actor, idx) => {
-                      const isMatch = actor.issue === active.slug;
+                      const isMatch = isLeadSlide || actor.issue === active.slug;
                       const NgoIcon = actor.icon ? NGO_ICONS[actor.icon] : Globe;
                       const ringColor = ISSUE_RING[actor.issue] ?? "#C8B182";
                       return (
@@ -430,20 +478,20 @@ export function WaterMoonHero({
                     <button
                       type="button"
                       onClick={() => {
-                        const idx = issues.findIndex((i) => i.slug === popoverActor.issue);
+                        const idx = slides.findIndex((i, n) => n > 0 && i.slug === popoverActor.issue);
                         if (idx >= 0) setActiveIdx(idx);
                         onFilterByIssue(popoverActor.issue);
                         setPopoverActor(null);
                       }}
                       className="px-3 py-1.5 rounded-lg bg-[#D97736] hover:bg-[#BF6425] text-white text-xs font-semibold cursor-pointer"
                     >
-                      {isEn ? "Filter Issue →" : "篩選此議題模板 →"}
+                      {isEn ? "See Actions →" : "看相關任務 →"}
                     </button>
                     <button
                       type="button"
                       onClick={() => setPopoverActor(null)}
                       className="p-1 text-[#F5F2EB]/60 hover:text-white cursor-pointer"
-                      aria-label={isEn ? "Close card" : "關閉微名片"}
+                      aria-label={isEn ? "Close card" : "關閉小卡"}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -462,18 +510,21 @@ export function WaterMoonHero({
           </div>
         </div>
 
-        {/* Bottom 5-Topic Carousel Switcher Pills */}
+        {/* Bottom Carousel Switcher Pills (Lead Campaign + 5 Issue Tracks) */}
         <div
-          className="mt-7 pt-4 border-t border-[#C8B182]/20 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
+          className="mt-7 pt-4 border-t border-[#C8B182]/20 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
           role="tablist"
-          aria-label={isEn ? "Switch featured social issue" : "五大聚焦社會議題輪播切換"}
+          aria-label={isEn ? "Switch spotlight topic" : "焦點主題切換"}
         >
-          {issues.map((issue, idx) => {
+          {slides.map((slide, idx) => {
             const isSelected = idx === activeIdx;
-            const lbl = isEn && issue.i18n?.en ? issue.i18n.en.short_label : issue.short_label;
+            const lbl = humanizePublicText(
+              isEn && slide.i18n?.en ? slide.i18n.en.short_label : slide.short_label,
+              isEn
+            );
             return (
               <button
-                key={issue.slug}
+                key={`${slide.slug}-${idx}`}
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
@@ -485,7 +536,7 @@ export function WaterMoonHero({
                 }`}
               >
                 <img
-                  src={issue.cover_image_url}
+                  src={slide.cover_image_url}
                   alt=""
                   className="w-9 h-7 rounded-md object-cover shrink-0 border border-[#C8B182]/30"
                 />

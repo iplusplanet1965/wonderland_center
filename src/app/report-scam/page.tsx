@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { ReportScamHeader, ScamReportForm } from "@/components/scam/ScamReportForm";
 
 export const metadata: Metadata = {
-  title: "Report AI Scam | 去識別化 AI 詐騙快速通報",
+  title: "Report AI Scam | 匿名 AI 詐騙快速通報",
   description:
-    "Anonymously submit AI voice-cloning, deepfake video, or phishing patterns with real-time PII detection and redaction.",
+    "Anonymously submit AI voice-cloning, deepfake video, or phishing patterns with automatic personal-data hiding.",
 };
 
 export default function ReportScamPage() {

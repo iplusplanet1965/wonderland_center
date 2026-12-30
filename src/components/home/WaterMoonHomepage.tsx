@@ -25,6 +25,7 @@ import {
   PENDING_CLAIM_TEMPLATE_KEY,
 } from "@/components/home/DynamicClaimModal";
 import { DualFlywheelEcosystem } from "@/components/ecosystem/DualFlywheelEcosystem";
+import { getFriendlyRoleLabel, humanizePublicText } from "@/config/plainLanguage";
 import type {
   HomepageApiPayload,
   IssueTrackSlug,
@@ -34,11 +35,11 @@ import type {
 } from "@/types/template";
 
 const MODE_TABS: { id: "all" | ParticipationMode; label: string; labelEn: string }[] = [
-  { id: "all", label: "全部模板", labelEn: "All Templates" },
-  { id: "microtask", label: "個別義工模板", labelEn: "Volunteer Micro-Tasks" },
-  { id: "ngo", label: "NGO 整團模板", labelEn: "NGO Packages" },
-  { id: "forum", label: "論壇懸賞共筆", labelEn: "Forum Bounties" },
-  { id: "group", label: "專題工作小組", labelEn: "Working Groups" },
+  { id: "all", label: "全部行動任務", labelEn: "All Actions" },
+  { id: "microtask", label: "新手與個人任務", labelEn: "Quick Actions" },
+  { id: "ngo", label: "公益團體免費支援", labelEn: "For Nonprofits" },
+  { id: "forum", label: "一起討論與投票", labelEn: "Community Talk" },
+  { id: "group", label: "定期防詐小組", labelEn: "Action Groups" },
 ];
 
 const MODE_COVER_TINT: Record<ParticipationMode, string> = {
@@ -55,10 +56,10 @@ const MODE_BADGE_STYLE: Record<ParticipationMode, string> = {
   group: "bg-[#103A40]/95 border-[#C8B182]/60 text-[#F5E9C8]",
 };
 const MODE_LABELS: Record<ParticipationMode, { zh: string; en: string }> = {
-  microtask: { zh: "個別義工模板", en: "Micro-Task" },
-  ngo: { zh: "NGO 整團模板", en: "NGO Package" },
-  forum: { zh: "論壇懸賞共筆", en: "Forum Bounty" },
-  group: { zh: "專題工作小組", en: "Working Group" },
+  microtask: { zh: "新手與個人任務", en: "Quick Action" },
+  ngo: { zh: "公益團體免費支援", en: "For Nonprofits" },
+  forum: { zh: "一起討論與投票", en: "Community Talk" },
+  group: { zh: "定期防詐小組", en: "Action Group" },
 };
 
 const TOOLKIT_QUESTIONS = [
@@ -98,6 +99,8 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
   const [templates, setTemplates] = useState<TaskTemplateRecord[]>(initialPayload.task_templates);
   const [activeMode, setActiveMode] = useState<"all" | ParticipationMode>("all");
   const [activeIssue, setActiveIssue] = useState<"all" | IssueTrackSlug>("all");
+  const [activeRole, setActiveRole] = useState<string>("all");
+  const [onlyStarter, setOnlyStarter] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [modalTemplate, setModalTemplate] = useState<TaskTemplateRecord | null>(null);
   const [myClaims, setMyClaims] = useState<TaskClaimRecord[]>([]);
@@ -109,10 +112,24 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
   const galleryRef = useRef<HTMLElement | null>(null);
 
   const issues = initialPayload.issue_tracks;
-  const swarmRoleMap = useMemo(
-    () => new Map((initialPayload.swarm_roles ?? []).map((r) => [r.code, r])),
+  const swarmRoles = useMemo(
+    () => initialPayload.swarm_roles ?? [],
     [initialPayload.swarm_roles]
   );
+  const swarmRoleMap = useMemo(
+    () => new Map(swarmRoles.map((r) => [r.code, r])),
+    [swarmRoles]
+  );
+
+  // Support deep links like /?role=scout
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const roleParam = new URLSearchParams(window.location.search).get("role");
+    if (roleParam && swarmRoleMap.has(roleParam)) {
+      setActiveRole(roleParam);
+      galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [swarmRoleMap]);
 
   useEffect(() => {
     if (!member) {
@@ -155,6 +172,8 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
     return templates.filter((tpl) => {
       if (activeMode !== "all" && tpl.participation_mode !== activeMode) return false;
       if (activeIssue !== "all" && tpl.issue_slug !== activeIssue) return false;
+      if (activeRole !== "all" && tpl.extra_metadata?.swarm_role !== activeRole) return false;
+      if (onlyStarter && tpl.effort.difficulty !== "starter") return false;
       if (kw) {
         const en = tpl.extra_metadata?.i18n?.en;
         const hay = [
@@ -171,7 +190,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
       }
       return true;
     });
-  }, [templates, activeMode, activeIssue, searchQuery]);
+  }, [templates, activeMode, activeIssue, activeRole, onlyStarter, searchQuery]);
 
   function showToast(msg: { zh: string; en: string }) {
     setToast(msg);
@@ -187,12 +206,16 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
   function handleHeroFilterByIssue(slug: IssueTrackSlug) {
     setActiveIssue(slug);
     setActiveMode("all");
+    setActiveRole("all");
+    setOnlyStarter(false);
     scrollToGallery();
   }
 
   function handleHeroNgoMode() {
     setActiveMode("ngo");
     setActiveIssue("all");
+    setActiveRole("all");
+    setOnlyStarter(false);
     scrollToGallery();
   }
 
@@ -203,8 +226,8 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
     setMyClaims((prev) => [claim, ...prev]);
     const enTitle = updatedTemplate.extra_metadata?.i18n?.en?.title;
     showToast({
-      en: `Claimed "${enTitle ?? updatedTemplate.title}"! Track it anytime in My Claims.`,
-      zh: `已送出「${updatedTemplate.title}」認領申請！可隨時於「我的已認領」檢視。`,
+      en: `Joined "${humanizePublicText(enTitle ?? updatedTemplate.title, true)}"! View it anytime in My Joined Actions.`,
+      zh: `已送出「${humanizePublicText(updatedTemplate.title, false)}」加入申請！可隨時於「我的已加入」檢視。`,
     });
   }
 
@@ -215,22 +238,27 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
   }
 
   const hasActiveFilters =
-    activeMode !== "all" || activeIssue !== "all" || searchQuery.trim().length > 0;
+    activeMode !== "all" ||
+    activeIssue !== "all" ||
+    activeRole !== "all" ||
+    onlyStarter ||
+    searchQuery.trim().length > 0;
 
   return (
     <div className="bg-[#0A1929] text-[#F5F2EB] min-h-screen">
-      {/* UPPER HALF: 5-Slide Water-Moon Topic Carousel + Flowing Mosaic Wall */}
+      {/* UPPER HALF: Anti-Fraud Swarm Lead Slide + 5 Issue Slides + Mosaic Wall */}
       <WaterMoonHero
         issues={issues}
         onFilterByIssue={handleHeroFilterByIssue}
         onFilterNgoMode={handleHeroNgoMode}
+        onScrollToActionWall={scrollToGallery}
       />
 
       {/* COMPACT RAPID ANTI-FRAUD BAR + 4 TRUST PRINCIPLES */}
       <section
         id="rapid-response"
         className="bg-[#081523] border-b border-[#C8B182]/15"
-        aria-label={isEn ? "Rapid anti-fraud response tools" : "AI 防詐快速回應區"}
+        aria-label={isEn ? "Rapid anti-fraud response tools" : "防詐快速自救與回報區"}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -240,12 +268,12 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
             >
               <div className="min-w-0">
                 <div className="text-[11px] font-semibold text-red-300">
-                  {isEn ? "High-Risk Alert · Live Brief" : "高風險警報・最新手法"}
+                  {isEn ? "Latest Scam Alert" : "最新詐騙警報"}
                 </div>
                 <div className="text-xs sm:text-sm font-bold text-[#F5F2EB] truncate mt-0.5">
                   {isEn
-                    ? "Fake Charity Appeals & AI Voice-Clone Breakdown"
-                    : "假冒社福勸募＋AI 語音克隆拆解"}
+                    ? "Fake Charity & AI Voice-Clone Breakdown"
+                    : "假冒公益勸募＋AI 變聲借錢手法拆解"}
                 </div>
               </div>
               <ArrowUpRight className="w-4 h-4 text-red-300 shrink-0" aria-hidden="true" />
@@ -258,12 +286,12 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
             >
               <div className="min-w-0">
                 <div className="text-[11px] font-semibold text-[#F5E9C8]">
-                  {isEn ? "3-Minute Self-Defense v2.1" : "3 分鐘自保工具 v2.1"}
+                  {isEn ? "3-Minute Self-Check" : "3 分鐘自我檢查"}
                 </div>
                 <div className="text-xs sm:text-sm font-bold text-[#F5F2EB] truncate mt-0.5">
                   {isEn
-                    ? "Stop-Verify-Ask 6-Point Deepfake Self-Check"
-                    : "「停、查、問」6 題防詐自測清單"}
+                    ? "Stop-Verify-Ask 6-Point Scam Check"
+                    : "遇到怪電話怎麼辦？「停、查、問」6 題快篩"}
                 </div>
               </div>
               <ShieldAlert className="w-4 h-4 text-[#F5E9C8] shrink-0" aria-hidden="true" />
@@ -275,10 +303,10 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
             >
               <div className="min-w-0">
                 <div className="text-[11px] font-semibold text-orange-200">
-                  {isEn ? "Anonymous PII-Masked Intake · +150 WP" : "匿名 PII 去識別通報・+150 WP"}
+                  {isEn ? "Anonymous Report · +150 pts" : "匿名分享詐騙話術・+150 點"}
                 </div>
                 <div className="text-xs sm:text-sm font-bold text-[#F5F2EB] truncate mt-0.5">
-                  {isEn ? "Submit Suspicious AI Scam Sample in 30s" : "30 秒提交可疑 AI 詐騙樣本"}
+                  {isEn ? "Share Suspicious Scam Script in 30s" : "30 秒匿名回報可疑詐騙（自動藏個資）"}
                 </div>
               </div>
               <Send className="w-4 h-4 text-orange-200 shrink-0" aria-hidden="true" />
@@ -289,36 +317,36 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#C8B182] shrink-0" aria-hidden="true" />
               <span>
-                <strong className="text-[#F5F2EB]">{isEn ? "Auto PII Masking" : "PII 自動遮罩"}</strong>
-                {isEn ? " · Safe intel" : "・匿名安全情資"}
+                <strong className="text-[#F5F2EB]">{isEn ? "Auto Privacy Mask" : "自動隱藏個資"}</strong>
+                {isEn ? " · Safe sharing" : "・電話帳號自動打碼"}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#C8B182] shrink-0" aria-hidden="true" />
               <span>
-                <strong className="text-[#F5F2EB]">{isEn ? "30-Min Start" : "30 分鐘起跳"}</strong>
-                {isEn ? " · Remote-first" : "・免綁約即時認領"}
+                <strong className="text-[#F5F2EB]">{isEn ? "Start in 10 Mins" : "10 分鐘起跳"}</strong>
+                {isEn ? " · Flexible & remote" : "・免綁約隨時幫忙"}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <BookOpenCheck className="w-4 h-4 text-[#C8B182] shrink-0" aria-hidden="true" />
               <span>
-                <strong className="text-[#F5F2EB]">{isEn ? "D1 Double-Entry" : "D1 複式帳本"}</strong>
-                {isEn ? " · Auditable WP" : "・WP 與聲譽透明記帳"}
+                <strong className="text-[#F5F2EB]">{isEn ? "Transparent Points" : "公開透明點數"}</strong>
+                {isEn ? " · Every action logged" : "・每份貢獻清楚記錄"}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4 text-[#C8B182] shrink-0" aria-hidden="true" />
               <span>
-                <strong className="text-[#F5F2EB]">{isEn ? "Off-Chain Isolated" : "純鏈下隔離"}</strong>
-                {isEn ? " · Zero private keys" : "・絕不經手區塊鏈私鑰"}
+                <strong className="text-[#F5F2EB]">{isEn ? "Pure Civic Points" : "純公益不涉金錢"}</strong>
+                {isEn ? " · Zero crypto keys" : "・不碰虛擬貨幣私鑰"}
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* LOWER HALF: MICROWORKERS-STYLE CLAIMABLE TEMPLATE GALLERY */}
+      {/* LOWER HALF: BEGINNER-FRIENDLY ACTION GALLERY */}
       <section
         id="action-wall"
         ref={galleryRef}
@@ -327,17 +355,17 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-[#C8B182]">
-              Ready-to-Claim Volunteer &amp; NGO Templates
+              {isEn ? "Anti-Fraud Swarm · Action Wall" : "打詐蜂群行動牆"}
             </div>
             <h2 className="font-serif-tc text-2xl sm:text-3xl font-bold text-[#F5F2EB] mt-1">
               {isEn
-                ? "Pick a Civic Template & Apply Immediately"
-                : "直接挑選任務模板・加入並立即認領"}
+                ? "No Tech Skills Needed—Pick an Anti-Fraud Action"
+                : "不懂電腦也能幫忙！挑一個防詐行動馬上開始"}
             </h2>
             <p className="text-xs sm:text-sm text-[#F5F2EB]/75 mt-1.5 max-w-2xl">
               {isEn
-                ? "We welcome mission-aligned volunteers and NGOs—applications open. Pick a structured template matching your expertise and submit a quick claim without starting from scratch."
-                : "我們歡迎理念相同的義工與公益團體加入，接受申請中。挑一張符合專長的標準化模板，無須從零開始即可投入協作。"}
+                ? "Not sure where to start? Pick a defense squad below or tap Beginner to see easy 10-minute actions anyone can do."
+                : "不知道從哪裡開始？先點下方最有共鳴的「防詐分隊」，或直接篩選「免電腦專長・新手推薦」的 10 分鐘小任務，一起把詐騙擋在門外。"}
             </p>
           </div>
 
@@ -349,7 +377,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
-                  isEn ? "Search templates, skills, issues..." : "搜尋模板名稱、專長或議題..."
+                  isEn ? "Search actions, skills, topics..." : "搜尋想幫忙的任務或主題..."
                 }
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0F2438] border border-[#C8B182]/30 text-sm text-[#F5F2EB] placeholder-[#F5F2EB]/45 focus:outline-none focus:border-[#F5E9C8] transition"
               />
@@ -362,17 +390,63 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
             >
               <ClipboardCheck className="w-4 h-4 text-[#C8B182]" />
               <span>
-                {isEn ? `My Claims (${myClaims.length})` : `我的已認領 (${myClaims.length})`}
+                {isEn ? `My Actions (${myClaims.length})` : `我的已加入 (${myClaims.length})`}
               </span>
             </button>
           </div>
         </div>
 
+        {/* Filter Layer 0: 6 Swarm Squads + Beginner Quick Filter */}
+        {swarmRoles.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[#C8B182]/15">
+            <button
+              type="button"
+              onClick={() => setOnlyStarter((prev) => !prev)}
+              aria-pressed={onlyStarter}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+                onlyStarter
+                  ? "bg-emerald-600 border-emerald-400 text-white shadow-sm"
+                  : "bg-emerald-950/50 border-emerald-500/40 text-emerald-200 hover:border-emerald-300"
+              }`}
+            >
+              {isEn ? "★ Beginner · No IT Needed" : "★ 免電腦專長・新手推薦"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveRole("all")}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                activeRole === "all"
+                  ? "bg-[#C8B182] border-[#C8B182] text-[#0A1929]"
+                  : "bg-[#0F2438] border-[#C8B182]/25 text-[#F5F2EB]/80 hover:border-[#C8B182]/60"
+              }`}
+            >
+              {isEn ? "All Squads" : "全部分隊"}
+            </button>
+            {swarmRoles.map((role) => {
+              const selected = activeRole === role.code;
+              return (
+                <button
+                  key={role.code}
+                  type="button"
+                  onClick={() => setActiveRole(role.code)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                    selected
+                      ? "bg-[#C8B182] border-[#C8B182] text-[#0A1929]"
+                      : "bg-[#0F2438] border-[#C8B182]/25 text-[#F5F2EB]/85 hover:border-[#C8B182]/60"
+                  }`}
+                >
+                  {isEn ? role.label_en : role.label_zh}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Filter Layer 1: Participation Mode Tabs */}
         <div
-          className="flex flex-wrap items-center gap-2 pb-4 border-b border-[#C8B182]/15"
+          className="flex flex-wrap items-center gap-2 py-4 border-b border-[#C8B182]/15"
           role="tablist"
-          aria-label={isEn ? "Filter by template mode" : "模板類型篩選"}
+          aria-label={isEn ? "Filter by action type" : "任務類型篩選"}
         >
           {MODE_TABS.map((tab) => {
             const isSelected = activeMode === tab.id;
@@ -410,11 +484,14 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                   : "bg-[#0F2438]/70 border-[#C8B182]/20 text-[#F5F2EB]/70 hover:border-[#C8B182]/50"
               }`}
             >
-              {isEn ? "All Issues" : "全部議題"}
+              {isEn ? "All Topics" : "全部主題"}
             </button>
             {issues.map((issue) => {
               const isSelected = activeIssue === issue.slug;
-              const lbl = isEn && issue.i18n?.en ? issue.i18n.en.short_label : issue.short_label;
+              const lbl = humanizePublicText(
+                isEn && issue.i18n?.en ? issue.i18n.en.short_label : issue.short_label,
+                isEn
+              );
               return (
                 <button
                   key={issue.slug}
@@ -437,12 +514,12 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
               {isEn ? (
                 <>
                   Showing <strong className="text-[#F5E9C8]">{filteredTemplates.length}</strong>{" "}
-                  open templates
+                  open actions
                 </>
               ) : (
                 <>
                   顯示 <strong className="text-[#F5E9C8]">{filteredTemplates.length}</strong>{" "}
-                  組可認領模板
+                  個可加入任務
                 </>
               )}
             </span>
@@ -452,6 +529,8 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                 onClick={() => {
                   setActiveMode("all");
                   setActiveIssue("all");
+                  setActiveRole("all");
+                  setOnlyStarter(false);
                   setSearchQuery("");
                 }}
                 className="text-[#C8B182] hover:text-[#F5E9C8] underline underline-offset-2 cursor-pointer"
@@ -462,16 +541,18 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
           </div>
         </div>
 
-        {/* 3-Column Claimable Template Wall */}
+        {/* 3-Column Action Card Wall */}
         {filteredTemplates.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredTemplates.map((tpl) => {
               const en = tpl.extra_metadata?.i18n?.en;
-              const title = isEn && en ? en.title : tpl.title;
-              const summary = isEn && en ? en.summary : tpl.summary;
-              const timeLabel = isEn && en ? en.time_label : tpl.effort.time_label;
-              const rewardLabel = isEn && en ? en.reward_label : tpl.incentive.reward_label;
-              const skills = isEn && en?.skills_required ? en.skills_required : tpl.skills_required;
+              const title = humanizePublicText(isEn && en ? en.title : tpl.title, isEn);
+              const summary = humanizePublicText(isEn && en ? en.summary : tpl.summary, isEn);
+              const timeLabel = humanizePublicText(isEn && en ? en.time_label : tpl.effort.time_label, isEn);
+              const rewardLabel = humanizePublicText(isEn && en ? en.reward_label : tpl.incentive.reward_label, isEn);
+              const skills = (isEn && en?.skills_required ? en.skills_required : tpl.skills_required).map((s) =>
+                humanizePublicText(s, isEn)
+              );
               const modeLabel = isEn
                 ? MODE_LABELS[tpl.participation_mode].en
                 : MODE_LABELS[tpl.participation_mode].zh;
@@ -481,6 +562,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                 Math.round((tpl.capacity.slots_claimed / Math.max(1, tpl.capacity.slots_total)) * 100)
               );
               const alreadyClaimed = claimedTemplateIds.has(tpl.id);
+              const isStarter = tpl.effort.difficulty === "starter";
 
               return (
                 <article
@@ -512,11 +594,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                           </span>
                           {tpl.extra_metadata?.swarm_role && (
                             <span className="px-2 py-0.5 rounded-full bg-[#0A1929]/85 backdrop-blur-sm border border-[#C8B182]/45 text-[#F5E9C8] font-semibold">
-                              {(() => {
-                                const rm = swarmRoleMap.get(tpl.extra_metadata.swarm_role);
-                                if (!rm) return tpl.extra_metadata.swarm_role;
-                                return isEn ? rm.label_en : rm.label_zh;
-                              })()}
+                              {getFriendlyRoleLabel(tpl.extra_metadata.swarm_role, isEn, swarmRoleMap)}
                             </span>
                           )}
                         </div>
@@ -524,6 +602,13 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                           {rewardLabel}
                         </span>
                       </div>
+                      {isStarter && (
+                        <div className="absolute bottom-2 left-2.5">
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-700/90 backdrop-blur-sm border border-emerald-300/45 text-[10px] font-bold text-white">
+                            {isEn ? "Beginner · No IT Needed" : "免電腦專長・新手推薦"}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="p-5 space-y-3">
@@ -579,11 +664,11 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                     >
                       {alreadyClaimed
                         ? isEn
-                          ? "✓ Claimed — Apply Again / View"
-                          : "✓ 已送出認領・檢視細節"
+                          ? "✓ Joined — View Details"
+                          : "✓ 已加入・檢視細節"
                         : isEn
-                          ? "Claim Template"
-                          : "直接認領"}
+                          ? "Count Me In"
+                          : "我要幫忙"}
                     </button>
                   </div>
                 </article>
@@ -594,29 +679,31 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
           <div className="text-center py-14 px-4 rounded-2xl border border-dashed border-[#C8B182]/30 bg-[#0F2438]/40">
             <Compass className="w-10 h-10 text-[#C8B182]/70 mx-auto mb-3" />
             <p className="text-base font-semibold text-[#F5F2EB]">
-              {isEn ? "No matching templates found" : "找不到符合目前篩選條件的任務模板"}
+              {isEn ? "No matching actions found" : "找不到符合目前條件的任務"}
             </p>
             <p className="text-xs text-[#F5F2EB]/65 mt-1">
               {isEn
-                ? "Try switching issue pills or clearing your search keyword."
-                : "請試著切換其他議題標籤或清除關鍵字。"}
+                ? "Try switching squads, turning off the filter, or clearing your search."
+                : "請試著切換其他防詐分隊或清除關鍵字。"}
             </p>
             <button
               type="button"
               onClick={() => {
                 setActiveMode("all");
                 setActiveIssue("all");
+                setActiveRole("all");
+                setOnlyStarter(false);
                 setSearchQuery("");
               }}
               className="mt-4 px-4 py-2 rounded-lg bg-[#C8B182]/20 hover:bg-[#C8B182]/30 border border-[#C8B182]/45 text-[#F5E9C8] text-xs font-semibold transition cursor-pointer"
             >
-              {isEn ? "Show All Templates" : "顯示全部任務模板"}
+              {isEn ? "Show All Actions" : "顯示全部任務"}
             </button>
           </div>
         )}
       </section>
 
-      {/* DUAL-TRACK CONVERGENCE, FORUM & SOCIAL COMMUNITY ONBOARDING + WONDERPOINTS */}
+      {/* DUAL-TRACK CONVERGENCE, FORUM & CIVIC POINTS */}
       <section
         id="dual-track"
         className="bg-gradient-to-b from-[#0A1929] via-[#0C2532] to-[#0A1929] border-t border-[#C8B182]/20 py-14"
@@ -629,8 +716,8 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                   src="/images/watermoon/convergence.jpg"
                   alt={
                     isEn
-                      ? "Water-Moon convergence illustration of volunteers and NGOs collaborating"
-                      : "水月道場・希望之園：個別義工與 NGO 社團沿金色水紋匯聚協作意象圖"
+                      ? "Water-Moon convergence illustration of volunteers and nonprofits collaborating"
+                      : "水月道場・希望之園：熱心民眾與公益團體沿金色水紋匯聚協作意象圖"
                   }
                   className="w-full h-auto block object-cover"
                 />
@@ -638,11 +725,11 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#F5F2EB]/70 px-1">
                 <span>
                   {isEn
-                    ? "Bilateral Double-Entry Ledger · WonderPoints"
-                    : "雙邊共用複式帳本（Bilateral Points Ledger · WonderPoints）"}
+                    ? "Transparent Public Civic Points"
+                    : "公開透明公益點數紀錄"}
                 </span>
-                <span className="px-2.5 py-0.5 rounded bg-[#0F2438] border border-[#C8B182]/30 text-[#C8B182] font-mono text-[11px]">
-                  TAIUS_BRIDGE: LOCKED (Phase 2+)
+                <span className="px-2.5 py-0.5 rounded bg-[#0F2438] border border-[#C8B182]/30 text-[#C8B182] text-[11px]">
+                  {isEn ? "Pure Civic Points · Non-Financial" : "純公益點數紀錄・不涉金錢交易"}
                 </span>
               </div>
             </div>
@@ -650,17 +737,17 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
             <div className="lg:col-span-6 space-y-5">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-widest text-[#C8B182]">
-                  Individual × NGO Convergence &amp; Community Forum
+                  {isEn ? "Citizens × Nonprofits Together" : "個人力量 × 團體攜手"}
                 </div>
                 <h2 className="font-serif-tc text-2xl sm:text-3xl font-bold text-[#F5F2EB] mt-1">
                   {isEn
-                    ? "Individual Sparks & NGO Coalitions on One Open Ledger"
-                    : "個人微光與團體力量，在同一個帳本累積"}
+                    ? "Individual Sparks & Nonprofit Teams, Side by Side"
+                    : "個人微光與團體力量，一起守護更多家庭"}
                 </h2>
                 <p className="text-sm text-[#F5F2EB]/75 mt-2 leading-relaxed">
                   {isEn
-                    ? "We welcome mission-aligned volunteers and NGOs—applications open. Official communities are also rolling out on Facebook, Instagram, YouTube, and X (x.com), allowing members to apply for verified Alliance Forum accounts as they join."
-                    : "我們歡迎理念相同的個人義工與公益團體加入，接受申請中。聯盟亦將於 Facebook、Instagram、YouTube 與 X（x.com）陸續推出公開社群，加入社群時即可同步申請論壇帳號，經審核通過後參與三欄式論壇共筆與工作小組。"}
+                    ? "Whether you have 10 spare minutes as an individual or run a local community center, you can join free with your existing Google or Microsoft account—no IT skills required."
+                    : "不論您只是想利用 10 分鐘出一份力的熱心民眾，或是守護社區的公益團體，只要用現有的 Google 或 Microsoft 帳號免費登入，就能一起把詐騙擋在門外。"}
                 </p>
               </div>
 
@@ -669,12 +756,12 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                   <div>
                     <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5E9C8] mb-2">
                       <span className="w-2.5 h-2.5 rounded-full border border-[#C8B182] bg-[#19535B]" />
-                      {isEn ? "Individual Volunteers" : "個別義工加入"}
+                      {isEn ? "Everyday Volunteers" : "熱心民眾加入"}
                     </div>
                     <ul className="space-y-1.5 text-xs text-[#F5F2EB]/80">
-                      <li>{isEn ? "• Claim 30-minute remote templates" : "• 30 分鐘遠端模板自由認領"}</li>
-                      <li>{isEn ? "• Earn WP & non-transferable REP" : "• 累積 WP 點數與不可轉讓聲譽值"}</li>
-                      <li>{isEn ? "• Join weekly thematic working groups" : "• 加入每週線上專題工作小組"}</li>
+                      <li>{isEn ? "• Start with 10-minute beginner actions" : "• 從 10 分鐘新手小任務輕鬆開始"}</li>
+                      <li>{isEn ? "• Earn Civic Points & Trust Score" : "• 累積公益點數與不可轉讓榮譽積分"}</li>
+                      <li>{isEn ? "• Join friendly weekly online chats" : "• 自由參加每週線上防詐小隊"}</li>
                     </ul>
                   </div>
                   <button
@@ -682,7 +769,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                     onClick={() => openIntakeModal("individual_join")}
                     className="mt-4 w-full py-2 rounded-lg bg-[#D97736] hover:bg-[#BF6425] text-white text-xs font-semibold transition cursor-pointer"
                   >
-                    {isEn ? "Onboard as Volunteer" : "填寫義工加入設定"}
+                    {isEn ? "Join as a Volunteer" : "填寫義工加入資料"}
                   </button>
                 </div>
 
@@ -690,12 +777,12 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                   <div>
                     <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5E9C8] mb-2">
                       <span className="w-2.5 h-2.5 rounded-[3px] border border-[#C8B182] bg-[#C8B182]/30" />
-                      {isEn ? "NGO Partner Onboarding" : "NGO 社團整團進駐"}
+                      {isEn ? "Nonprofits & Community Hubs" : "公益團體／社區據點"}
                     </div>
                     <ul className="space-y-1.5 text-xs text-[#F5F2EB]/80">
-                      <li>{isEn ? "• Co-create frontline micro-task templates" : "• 提出前線痛點建立微任務模板"}</li>
-                      <li>{isEn ? "• Request free DMARC & privacy clinics" : "• 免費申請防釣魚與案主隱私義診"}</li>
-                      <li>{isEn ? "• Share CC BY-SA 4.0 community kits" : "• 共編 CC BY-SA 4.0 開放社區教案"}</li>
+                      <li>{isEn ? "• Share frontline scam needs safely" : "• 提出第一線遇過的詐騙難題"}</li>
+                      <li>{isEn ? "• Request free email-spoofing checkups" : "• 免費申請防冒名詐騙信與隱私健檢"}</li>
+                      <li>{isEn ? "• Get free printable large-print kits" : "• 免費使用大字版社區防詐折頁"}</li>
                     </ul>
                   </div>
                   <button
@@ -703,7 +790,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                     onClick={() => openIntakeModal("ngo_onboarding")}
                     className="mt-4 w-full py-2 rounded-lg bg-[#C8B182]/20 hover:bg-[#C8B182]/30 border border-[#C8B182]/60 text-[#F5E9C8] text-xs font-semibold transition cursor-pointer"
                   >
-                    {isEn ? "Apply as NGO Partner" : "申請 NGO 整團進駐"}
+                    {isEn ? "Partner as a Nonprofit" : "申請公益團體免費支援"}
                   </button>
                 </div>
               </div>
@@ -717,16 +804,16 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                     <MessageSquare className="w-3 h-3" /> 01 FORUM
                   </div>
                   <div className="text-xs font-semibold text-[#F5F2EB] mt-0.5">
-                    {isEn ? "3-Col Forum & Social" : "三欄論壇與社群導流"}
+                    {isEn ? "Community Forum" : "反詐交流廣場"}
                   </div>
                 </Link>
                 <Link
                   href="/points"
                   className="p-3 rounded-xl bg-[#0A1929]/80 border border-[#C8B182]/20 hover:border-[#C8B182]/55 transition"
                 >
-                  <div className="text-[10px] font-mono text-[#C8B182]">02 VERIFY &amp; EARN</div>
+                  <div className="text-[10px] font-mono text-[#C8B182]">02 POINTS</div>
                   <div className="text-xs font-semibold text-[#F5F2EB] mt-0.5">
-                    {isEn ? "Double-Entry Ledger" : "複式帳本累積 WP"}
+                    {isEn ? "Public Points Log" : "公開透明公益點數"}
                   </div>
                 </Link>
                 <a
@@ -735,9 +822,9 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                   rel="noopener noreferrer"
                   className="p-3 rounded-xl bg-[#0A1929]/80 border border-[#C8B182]/20 hover:border-[#C8B182]/55 transition"
                 >
-                  <div className="text-[10px] font-mono text-[#C8B182]">03 DUAL-TRACK</div>
+                  <div className="text-[10px] font-mono text-[#C8B182]">03 PARTNER</div>
                   <div className="text-xs font-semibold text-[#F5F2EB] mt-0.5">
-                    {isEn ? "wonderland.expert ↗" : "科技夥伴生態 ↗"}
+                    {isEn ? "wonderland.expert ↗" : "技術支持夥伴 ↗"}
                   </div>
                 </a>
               </div>
@@ -753,15 +840,16 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
         template={modalTemplate}
         onClose={() => setModalTemplate(null)}
         onClaimed={handleClaimed}
+        roleMap={swarmRoleMap}
       />
 
-      {/* My Claimed Templates Drawer */}
+      {/* My Joined Actions Drawer */}
       {drawerOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label={isEn ? "My claimed templates" : "我的已認領任務模板"}
+          aria-label={isEn ? "My joined actions" : "我的已加入任務"}
           onClick={() => setDrawerOpen(false)}
         >
           <div
@@ -771,10 +859,10 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
             <div className="px-5 py-4 bg-[#0A1929] border-b border-[#C8B182]/20 flex items-center justify-between">
               <div>
                 <div className="text-[11px] text-[#C8B182] font-semibold uppercase tracking-wider">
-                  My Claimed Templates
+                  {isEn ? "My Joined Actions" : "我的反詐行動"}
                 </div>
                 <h3 className="font-serif-tc text-lg font-bold text-[#F5F2EB]">
-                  {isEn ? "My Claimed Templates" : "我的已認領任務模板"}
+                  {isEn ? "My Joined Actions" : "我的已加入任務"}
                 </h3>
               </div>
               <button
@@ -791,24 +879,37 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
               {myClaims.length === 0 ? (
                 <div className="text-center py-8 text-[#F5F2EB]/65">
                   {isEn
-                    ? "You haven't claimed any templates in this session yet. Pick any card below to begin."
-                    : "目前尚未認領任務模板，點擊首頁任一張模板卡即可快速申請加入。"}
+                    ? "You haven't joined any actions yet. Pick any card below to begin."
+                    : "目前尚未加入任何任務，點選首頁任一張卡片就能馬上開始幫忙。"}
                 </div>
               ) : (
                 myClaims.map((claim) => {
                   const tpl = templates.find((t) => t.id === claim.template_id);
-                  const tplTitle =
+                  const tplTitle = humanizePublicText(
                     isEn && tpl?.extra_metadata?.i18n?.en
                       ? tpl.extra_metadata.i18n.en.title
-                      : tpl?.title ?? claim.template_id;
+                      : tpl?.title ?? claim.template_id,
+                    isEn
+                  );
                   return (
                     <div
                       key={claim.claim_id}
                       className="p-3.5 rounded-xl bg-[#0A1929]/80 border border-[#C8B182]/25 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-mono text-emerald-300">
-                          {claim.status.toUpperCase()} · {claim.claim_id}
+                        <span className="text-[11px] font-semibold text-emerald-300">
+                          {claim.status === "approved"
+                            ? isEn ? "Approved" : "已通過"
+                            : claim.status === "submitted"
+                              ? isEn ? "Submitted · Under Review" : "已送出・審核中"
+                              : claim.status === "under_review"
+                                ? isEn ? "Under Review" : "審核中"
+                                : claim.status === "revision_requested"
+                                  ? isEn ? "Needs Update" : "待補充修改"
+                                  : claim.status === "cancelled"
+                                    ? isEn ? "Cancelled" : "已取消"
+                                    : isEn ? "Joined" : "已報名"}{" "}
+                          · {claim.claim_id}
                         </span>
                         <span className="text-[11px] text-[#C8B182]">
                           {claim.actor_display_name}
@@ -824,8 +925,8 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
             <div className="px-5 py-3.5 bg-[#0A1929] border-t border-[#C8B182]/20 flex items-center justify-between text-xs">
               <Link href="/points" className="text-[#F5E9C8] hover:underline">
                 {isEn
-                  ? `Points Ledger: ${initialPayload.wallet.pointsBalance.toLocaleString()} WP →`
-                  : `點數帳本：${initialPayload.wallet.pointsBalance.toLocaleString()} WP →`}
+                  ? `Civic Points: ${initialPayload.wallet.pointsBalance.toLocaleString()} pts →`
+                  : `公益點數：${initialPayload.wallet.pointsBalance.toLocaleString()} 點 →`}
               </Link>
               <button
                 type="button"
@@ -845,7 +946,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label={isEn ? "3-Minute AI Anti-Fraud Self-Check" : "3 分鐘 AI 防詐自測清單"}
+          aria-label={isEn ? "3-Minute Anti-Fraud Self-Check" : "3 分鐘防詐自我檢查"}
           onClick={() => setToolkitOpen(false)}
         >
           <div
@@ -855,12 +956,12 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
             <div className="px-5 py-4 bg-[#0A1929] border-b border-[#C8B182]/25 flex items-center justify-between">
               <div>
                 <div className="text-[11px] text-[#C8B182] font-semibold uppercase tracking-wider">
-                  Anti-Fraud Toolkit v2.1
+                  {isEn ? "Quick Self-Check" : "3 分鐘快速自救"}
                 </div>
                 <h3 className="font-serif-tc text-lg font-bold text-[#F5F2EB]">
                   {isEn
                     ? "3-Minute Stop-Verify-Ask Self-Check"
-                    : "3 分鐘「停、查、問」AI 防詐自測清單"}
+                    : "3 分鐘「停、查、問」防詐自測"}
                 </h3>
               </div>
               <button
@@ -877,7 +978,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
               <p className="text-[#F5F2EB]/75 text-xs">
                 {isEn
                   ? "Check any warning signs you encountered to receive immediate guidance:"
-                  : "勾選您剛才遭遇的情境，系統將即時給出處置建議："}
+                  : "勾選您剛才遇到的狀況，馬上判斷是否可能是詐騙："}
               </p>
               <div className="space-y-2">
                 {TOOLKIT_QUESTIONS.map((q, idx) => {
@@ -925,13 +1026,18 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
               </div>
             </div>
 
-            <div className="px-5 py-3.5 bg-[#0A1929] border-t border-[#C8B182]/20 flex items-center justify-between gap-2">
-              <Link
-                href="/issues/ai-security-anti-fraud"
-                className="text-xs text-[#C8B182] hover:text-[#F5E9C8] underline"
+            <div className="px-5 py-3.5 bg-[#0A1929] border-t border-[#C8B182]/20 flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setToolkitOpen(false);
+                  setOnlyStarter(true);
+                  scrollToGallery();
+                }}
+                className="text-xs text-[#F5E9C8] hover:underline font-semibold cursor-pointer"
               >
-                {isEn ? "Full Dual-Audience Playbook →" : "前往完整雙受眾防詐專題 →"}
-              </Link>
+                {isEn ? "Want to help warn others? Pick a 10-min action →" : "想幫別人躲過詐騙？挑 1 個 10 分鐘任務 →"}
+              </button>
               <button
                 type="button"
                 onClick={() => setToolkitOpen(false)}

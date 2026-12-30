@@ -44,24 +44,24 @@ const TERMS_SECTIONS: LegalSection[] = [
     headingZh: "會員帳號、NGO 認證與加權治理",
     headingEn: "Member Accounts, NGO Verification & Governance",
     paragraphsZh: [
-      "會員須透過本人合法持有之 Google 或 Microsoft 帳號完成 OAuth 登入。首次註冊可選擇「一般民眾／義工」或「NGO 團體代表」，但官方「已認證 NGO（is_verified_ngo）」徽章與初始治理點數僅於秘書處完成書面或實質審核核准後授予。",
-      "論壇新議題提案與連署門檻由系統治理參數（governance_config）動態公告，每位會員對同一提案僅得連署一次。",
+      "會員須透過本人合法持有之 Google 或 Microsoft 帳號登入。首次註冊可選擇「一般民眾／義工」或「公益團體代表」，但官方「已認證公益團體」徽章與初始治理點數僅於秘書處完成書面或實質審核核准後授予。",
+      "論壇新議題提案與連署門檻由平台公開之治理參數動態公告，每位會員對同一提案僅得連署一次。",
     ],
     paragraphsEn: [
-      "Members authenticate via their own Google or Microsoft account using OAuth 2.0. You may select a volunteer/citizen or NGO representative role during onboarding, but Verified NGO badges and initial governance credit are granted exclusively after Secretariat review and approval.",
-      "Issue proposal and endorsement thresholds are governed dynamically by published system parameters (governance_config), limited to one endorsement per member per proposal.",
+      "Members sign in with their own Google or Microsoft account. You may select a volunteer/citizen or NGO representative role during onboarding, but Verified NGO badges and initial governance credit are granted exclusively after Secretariat review and approval.",
+      "Issue proposal and endorsement thresholds are governed dynamically by published platform parameters, limited to one endorsement per member per proposal.",
     ],
   },
   {
-    headingZh: "鏈下點數（WonderPoints）與非託管聲明",
-    headingEn: "Off-Chain WonderPoints & Non-Custodial Notice",
+    headingZh: "站內點數（WonderPoints）與非託管聲明",
+    headingEn: "Platform Points (WonderPoints) & Non-Custodial Notice",
     paragraphsZh: [
-      "平台目前使用之 WonderPoints 與不可轉讓聲譽積分（reputation_score）皆為鏈下複式帳本紀錄之公益貢獻衡量指標，不構成法定貨幣、證券、電子支付工具或可兌現金融商品。",
-      "未來任何跨生態橋接計畫均受 Feature Flag 隔離控制並另行公告合規條款；本網站絕不託管、生成或存取任何加密貨幣私鑰。",
+      "平台目前使用之 WonderPoints 與不可轉讓榮譽積分皆為站內公開帳本紀錄之公益貢獻衡量指標，不構成法定貨幣、證券、電子支付工具或可兌現金融商品。",
+      "未來任何跨生態橋接計畫均將維持停用與隔離狀態並另行公告合規條款；本網站絕不託管、生成或存取任何加密貨幣私鑰。",
     ],
     paragraphsEn: [
-      "WonderPoints and non-transferable reputation scores are off-chain double-entry ledger metrics recognizing civic contributions. They are not legal tender, securities, stored-value instruments, or redeemable financial assets.",
-      "Any future cross-ecosystem bridge initiative remains strictly isolated behind feature flags and subject to separate compliance terms. This site never generates, stores, or custodies cryptocurrency private keys.",
+      "WonderPoints and non-transferable Trust Scores are internal ledger metrics recognizing civic contributions. They are not legal tender, securities, stored-value instruments, or redeemable financial assets.",
+      "Any future cross-ecosystem bridge initiative remains strictly disabled and isolated, subject to separate compliance terms. This site never generates, stores, or custodies cryptocurrency private keys.",
     ],
   },
   {

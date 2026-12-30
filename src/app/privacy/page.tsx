@@ -30,14 +30,14 @@ const PRIVACY_SECTIONS: LegalSection[] = [
       "When you sign in via Google or Microsoft OAuth 2.0 / OIDC, we request only minimal identity scopes (openid, email, profile). We never store passwords and never access your drive files, contacts, calendar, or mailbox contents.",
     ],
     bulletsZh: [
-      "基本識別資料：供應商唯一識別碼（oauth_subject）、驗證信箱（email）、公開顯示名稱（display_name）。",
-      "平台參與資訊：您自行選擇之關注議題（interests）、身分屬性（一般民眾／義工或 NGO 團體代表）、申請表單提交內容、論壇貼文／回覆與連署紀錄。",
-      "去識別化通報資料：/report-scam 與論壇內容在寫入前均經 piiSanitizer 自動偵測並遮罩疑似身分證字號、台灣手機號碼與銀行帳號。",
+      "基本識別資料：登入服務提供的唯一帳號代碼、已驗證電子郵件信箱，以及公開顯示名稱。",
+      "平台參與資訊：您自行選擇之關注議題、身分屬性（一般民眾／義工或公益團體代表）、申請表單提交內容、論壇貼文／回覆與連署紀錄。",
+      "匿名通報資料：防詐通報站（/report-scam）與論壇內容在寫入前均經自動隱私遮罩機制偵測並隱藏疑似身分證字號、台灣手機號碼與銀行帳號。",
     ],
     bulletsEn: [
-      "Basic identity fields: immutable provider subject ID (oauth_subject), verified email address, and public display name.",
+      "Basic identity fields: immutable provider account identifier, verified email address, and public display name.",
       "Participation records: self-selected focus issues, account role (volunteer/citizen or NGO representative), intake form submissions, forum posts/replies, and proposal endorsements.",
-      "De-identified fraud reports: submissions on /report-scam and forum threads pass through automated piiSanitizer redaction for ID numbers, phone numbers, and bank account patterns.",
+      "De-identified fraud reports: submissions on /report-scam and forum threads pass through automated redaction checks for ID numbers, phone numbers, and bank account patterns.",
     ],
   },
   {

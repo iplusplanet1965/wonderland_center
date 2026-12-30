@@ -13,88 +13,87 @@ import {
 } from "lucide-react";
 import { PointsSummaryCard } from "@/components/points/PointsSummaryCard";
 import { LedgerTable } from "@/components/points/LedgerTable";
-import { FEATURE_FLAGS } from "@/config/featureFlags";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { PointsLedgerEntry, UserWalletProfile } from "@/types/points";
 
 const EARN_MISSIONS = [
   {
     id: "earn-scam-report",
-    title: "匿名通報可疑 AI 詐騙樣本（通過情資組驗證）",
-    titleEn: "Submit a Verified De-Identified AI Scam Sample",
+    title: "匿名回報可疑詐騙話術（經志工團隊確認）",
+    titleEn: "Submit a Verified Anonymous Scam Script",
     points: 150,
     reputation: 30,
-    tag: "AI 防詐情資",
-    tagEn: "Threat Intel",
+    tag: "防詐線索",
+    tagEn: "Scam Alert",
     href: "/report-scam",
-    ctaLabel: "前往通報站",
-    ctaLabelEn: "Open Scam Portal",
+    ctaLabel: "前往匿名回報",
+    ctaLabelEn: "Report a Scam",
   },
   {
     id: "earn-micro-volunteer",
-    title: "完成 30 分鐘遠端防詐／翻譯微任務",
-    titleEn: "Complete a 30-Minute Remote Anti-Fraud or Translation Micro-Task",
+    title: "完成 10–30 分鐘新手防詐小任務",
+    titleEn: "Complete a 10–30 Minute Anti-Fraud Action",
     points: 180,
     reputation: 40,
-    tag: "遠端義工",
-    tagEn: "Remote Volunteer",
+    tag: "熱心義工",
+    tagEn: "Volunteer Action",
     href: "/volunteer",
-    ctaLabel: "認領微任務",
-    ctaLabelEn: "Claim Micro-Task",
+    ctaLabel: "挑選一個任務",
+    ctaLabelEn: "Pick an Action",
   },
   {
     id: "earn-sop-coedit",
-    title: "參與 NGO 資安檢核 SOP 或政策白皮書共筆定稿",
-    titleEn: "Co-Edit an NGO Cybersecurity SOP or Policy Whitepaper",
+    title: "協助整理防詐自保指南或參與討論投票",
+    titleEn: "Help Improve Anti-Fraud Guides or Vote on Priorities",
     points: 300,
     reputation: 80,
-    tag: "聯盟論壇共筆",
-    tagEn: "Forum Co-Edit",
+    tag: "反詐交流廣場",
+    tagEn: "Community Forum",
     href: "/forum",
-    ctaLabel: "參與論壇共筆",
-    ctaLabelEn: "Join Co-Editing",
+    ctaLabel: "前往交流廣場",
+    ctaLabelEn: "Join Forum",
   },
 ];
 
 const REDEEM_OPTIONS = [
   {
     id: "redeem-vote-senior-audio",
-    title: "公益專案投票分配：支持「高齡台語／客語防詐有聲教案」",
-    titleEn: "Civic Grant Vote: Fund Multilingual Senior Anti-Fraud Audio Kits",
-    description: "每投入 100 WP，聯盟合作基金即配捐對應資源投入錄製與社區據點印製。",
+    title: "投票支持專案：優先錄製「高齡台語／客語防詐有聲教案」",
+    titleEn: "Community Vote: Fund Multilingual Senior Anti-Fraud Audio Kits",
+    description: "每投入 100 公益點數，聯盟就會優先把資源投入錄製與社區據點免費發放。",
     descriptionEn:
-      "Every 100 WP allocated unlocks matched partner funding for recording and community distribution.",
+      "Every 100 pts allocated helps prioritize partner funding for recording and free community distribution.",
     cost: 100,
     side: "PARTNER_ECOSYSTEM" as const,
     sourceType: "GRANT_VOTE_ALLOCATION",
-    badge: "專案投票分配",
-    badgeEn: "Grant Voting",
+    badge: "專案投票",
+    badgeEn: "Project Vote",
   },
   {
     id: "redeem-ngo-clinic-voucher",
-    title: "公益兌換：贊助 1 家小型 NGO 網域防釣魚健檢名額",
-    titleEn: "Sponsor 1 Grassroots NGO Domain Anti-Phishing Clinic Slot",
-    description: "將你的公益點數轉化為偏鄉／小型社福團體的資安義診優先名額。",
+    title: "公益支持：贊助 1 家小型公益團體進行「防冒名詐騙信健檢」",
+    titleEn: "Sponsor 1 Grassroots Nonprofit Anti-Spoofing Checkup",
+    description: "把您的公益點數轉化為偏鄉／小型社福團體免費的信箱防詐騙協助名額。",
     descriptionEn:
-      "Convert WonderPoints into priority DNS/DMARC & privacy clinic hours for a small charity.",
+      "Convert your points into a free email-safety and privacy checkup slot for a small nonprofit.",
     cost: 250,
     side: "PARTNER_ECOSYSTEM" as const,
     sourceType: "PARTNER_RESOURCE_REDEEM",
-    badge: "雙邊生態兌換",
-    badgeEn: "Partner Redeem",
+    badge: "公益支持",
+    badgeEn: "Sponsor Slot",
   },
   {
     id: "redeem-workshop-pass",
-    title: "學習兌換：跨國公民資安與隱私實務線上工作坊席次",
-    titleEn: "Reserve a Seat: Global Civic Security & Privacy Hands-On Workshop",
-    description: "憑點數免費保留聯盟講師主持之深度實作工作坊名額與開源教材。",
+    title: "學習兌換：防詐與隱私自保線上工作坊名額",
+    titleEn: "Reserve a Seat: Practical Anti-Fraud & Privacy Workshop",
+    description: "用點數免費保留聯盟講師主持的實用線上教學名額與大字版教材。",
     descriptionEn:
-      "Redeem points for live practitioner workshops and CC-licensed curriculum materials.",
+      "Redeem points for a live practical workshop seat and free printable safety guides.",
     cost: 200,
     side: "PARTNER_ECOSYSTEM" as const,
     sourceType: "LEARNING_PASS_REDEEM",
     badge: "學習資源",
-    badgeEn: "Learning Pass",
+    badgeEn: "Workshop Seat",
   },
 ];
 
@@ -111,7 +110,6 @@ export function PointsCenterClient({
   const [activeTab, setActiveTab] = useState<"earn" | "redeem">("redeem");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
-  const [bridgeProbe, setBridgeProbe] = useState<string | null>(null);
 
   async function handleRedeem(opt: (typeof REDEEM_OPTIONS)[number]) {
     setBusyId(opt.id);
@@ -143,7 +141,7 @@ export function PointsCenterClient({
           type: "err",
           text:
             data.error ??
-            (isEn ? "Redemption failed. Please check your balance." : "兌換失敗，請確認可用點數餘額。"),
+            (isEn ? "Redemption failed. Please check your balance." : "兌換未完成，請確認可用點數是否足夠。"),
         });
         return;
       }
@@ -153,8 +151,8 @@ export function PointsCenterClient({
       setFeedback({
         type: "ok",
         text: isEn
-          ? `Appended immutable ledger entry ${data.entry.id} (-${opt.cost} WP). New balance: ${data.wallet.pointsBalance.toLocaleString("en-US")} WP.`
-          : `已寫入不可變複式分錄 ${data.entry.id}（-${opt.cost} WP），最新可用餘額 ${data.wallet.pointsBalance.toLocaleString("en-US")} WP。`,
+          ? `Completed! Receipt ${data.entry.id} (-${opt.cost} pts). Remaining balance: ${data.wallet.pointsBalance.toLocaleString("en-US")} pts.`
+          : `已完成兌換！紀錄編號 ${data.entry.id}（-${opt.cost} 點），目前可用公益點數：${data.wallet.pointsBalance.toLocaleString("en-US")} 點。`,
       });
     } catch {
       setFeedback({
@@ -163,18 +161,6 @@ export function PointsCenterClient({
       });
     } finally {
       setBusyId(null);
-    }
-  }
-
-  async function testBridgeGuard() {
-    try {
-      const res = await fetch("/api/bridge/taius");
-      const data = (await res.json()) as { code?: string; custodyPolicy?: string };
-      setBridgeProbe(
-        `HTTP ${res.status} · code=${data.code ?? "UNKNOWN"} · policy=${data.custodyPolicy ?? "NON_CUSTODIAL_NO_KEYS"}`
-      );
-    } catch {
-      setBridgeProbe(isEn ? "Unable to reach bridge endpoint" : "無法連線測試端點");
     }
   }
 
@@ -197,7 +183,7 @@ export function PointsCenterClient({
               }`}
             >
               <Sparkles className="w-4 h-4 text-[var(--color-eco-teal)]" />
-              <span>{isEn ? "Earn Points" : "獲得點數（Earn）"}</span>
+              <span>{isEn ? "How to Earn" : "如何獲得點數"}</span>
             </button>
             <button
               type="button"
@@ -211,16 +197,14 @@ export function PointsCenterClient({
               }`}
             >
               <Gift className="w-4 h-4 text-[var(--color-action-coral)]" />
-              <span>
-                {isEn ? "Redeem & Grant Voting" : "雙邊兌換／專案投票分配（Redeem）"}
-              </span>
+              <span>{isEn ? "Support & Redeem" : "投票支持／公益兌換"}</span>
             </button>
           </div>
 
           <span className="text-xs text-[var(--color-ink-muted)]">
             {isEn
-              ? "All redemptions append verified debit entries—balances are never overwritten"
-              : "所有兌換皆透過複式分錄扣點，無法直接竄改餘額"}
+              ? "Every point earned or used is logged transparently and cannot be altered"
+              : "每一筆點數獲得與使用都會公開留存紀錄，無法私自塗改。"}
           </span>
         </div>
 
@@ -255,7 +239,9 @@ export function PointsCenterClient({
                       {isEn ? m.tagEn : m.tag}
                     </span>
                     <span className="tabular-nums-strict font-extrabold text-[var(--color-eco-teal-deep)]">
-                      +{m.points} WP / +{m.reputation} REP
+                      {isEn
+                        ? `+${m.points} pts · +${m.reputation} trust`
+                        : `+${m.points} 公益點數 / +${m.reputation} 榮譽`}
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-[var(--color-ink-primary)] leading-snug">
@@ -286,7 +272,7 @@ export function PointsCenterClient({
                     </span>
                     <span className="tabular-nums-strict inline-flex items-center gap-1 font-extrabold text-[var(--color-action-coral)]">
                       <Coins className="w-3.5 h-3.5" />
-                      {opt.cost} WP
+                      {isEn ? `${opt.cost} pts` : `${opt.cost} 點`}
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-[var(--color-ink-primary)] leading-snug">
@@ -304,15 +290,15 @@ export function PointsCenterClient({
                 >
                   {busyId === opt.id
                     ? isEn
-                      ? "Recording Entry..."
-                      : "複式記帳寫入中..."
+                      ? "Processing..."
+                      : "處理中..."
                     : wallet.pointsBalance < opt.cost
                       ? isEn
-                        ? "Insufficient Balance"
-                        : "餘額不足"
+                        ? "Insufficient Points"
+                        : "點數不足"
                       : isEn
-                        ? `Allocate / Redeem ${opt.cost} WP`
-                        : `使用 ${opt.cost} WP 執行分配／兌換`}
+                        ? `Use ${opt.cost} pts`
+                        : `使用 ${opt.cost} 點參與支持`}
                 </button>
               </div>
             ))}
@@ -322,41 +308,28 @@ export function PointsCenterClient({
 
       <LedgerTable entries={entries} />
 
-      <section className="rounded-2xl bg-[var(--color-trust-navy-soft)] border border-[var(--color-trust-navy)]/20 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1.5 max-w-3xl">
-          <div className="flex items-center gap-2 text-sm font-extrabold text-[var(--color-trust-navy)]">
-            <Lock className="w-4 h-4 text-[var(--color-eco-teal-deep)]" />
-            <span>
-              {isEn
-                ? "TaiUS Coin Compliance Bridge Isolation Status"
-                : "台美幣（TaiUS Coin）合規橋接隔離狀態"}
-            </span>
+      <section className="rounded-2xl bg-[var(--color-trust-navy-soft)] border border-[var(--color-trust-navy)]/20 p-6 flex items-start gap-3">
+        <Lock className="w-5 h-5 text-[var(--color-eco-teal-deep)] shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="space-y-1.5 max-w-4xl">
+          <div className="text-sm font-extrabold text-[var(--color-trust-navy)]">
+            {isEn
+              ? "Safety & Transparency Pledge: Civic Points Only"
+              : "安全與透明承諾：純公益點數，不涉金錢或虛擬貨幣"}
           </div>
           <p className="text-xs sm:text-sm text-[var(--color-ink-secondary)] leading-relaxed">
             {isEn ? (
               <>
-                Currently `ENABLE_TAIUS_COIN_BRIDGE = {String(FEATURE_FLAGS.ENABLE_TAIUS_COIN_BRIDGE)}`. Every `/api/bridge/taius` endpoint and `TAIUS_COIN_BRIDGE` settlement rail safely blocks requests with `501 FEATURE_DISABLED`. <strong>The core platform never generates, stores, or handles any blockchain private keys.</strong>
+                WonderPoints recognize your anti-fraud civic impact—they are not cash or investment assets.{" "}
+                <strong>This platform never handles financial custody and never generates, stores, or asks for cryptocurrency private keys.</strong>
               </>
             ) : (
               <>
-                目前 `ENABLE_TAIUS_COIN_BRIDGE = {String(FEATURE_FLAGS.ENABLE_TAIUS_COIN_BRIDGE)}`。所有 `/api/bridge/taius` 端點與 `TAIUS_COIN_BRIDGE` 結算軌道皆安全攔截回傳 `501 FEATURE_DISABLED`；<strong>核心網站絕不生成、儲存或經手任何區塊鏈私鑰</strong>。
+                WonderPoints 是記錄您反詐公益貢獻的榮譽與回饋點數，非現金、非投資商品。
+                <strong>本網站絕不涉及金錢交易，也絕不生成、儲存或索取任何加密貨幣錢包私鑰，請安心參與。</strong>
               </>
             )}
           </p>
-          {bridgeProbe && (
-            <div className="font-mono text-xs text-[var(--color-trust-navy-deep)] bg-white/80 inline-block rounded px-2.5 py-1 border border-[var(--color-border-subtle)]">
-              {isEn ? `Live Probe: ${bridgeProbe}` : `實測回傳：${bridgeProbe}`}
-            </div>
-          )}
         </div>
-
-        <button
-          type="button"
-          onClick={testBridgeGuard}
-          className="shrink-0 rounded-lg border border-[var(--color-trust-navy)] bg-white hover:bg-[var(--color-trust-navy)] hover:text-white px-4 py-2 text-xs font-bold text-[var(--color-trust-navy)] transition-colors cursor-pointer"
-        >
-          {isEn ? "Verify Bridge Isolation (501)" : "驗證橋接端點安全攔截"}
-        </button>
       </section>
     </div>
   );

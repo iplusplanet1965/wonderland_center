@@ -237,7 +237,7 @@ export function HeroIssueCarousel() {
                     {isEn ? "Open Intake" : "開放通報"}
                   </div>
                   <div className="text-[11px] text-slate-200 mt-1">
-                    {isEn ? "Threat Intel" : "去識別情資庫"}
+                    {isEn ? "Warning Library" : "匿名防詐案例庫"}
                   </div>
                 </div>
                 <div className="rounded-lg bg-white/10 px-2 py-3">

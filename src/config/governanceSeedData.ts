@@ -28,9 +28,9 @@ export const SEED_FORM_DEFINITIONS: IntakeFormDefinition[] = [
     schema_version: "1.0.0",
     title_zh: "個別義工加入與關注設定",
     title_en: "Individual Volunteer Onboarding",
-    description_zh: "完成設定即可認領微任務並累積貢獻點數；關注議題日後可於個人頁隨時切換。",
+    description_zh: "完成設定即可加入小任務並累積公益點數；關注議題日後可於個人頁隨時切換。",
     description_en:
-      "Set up your volunteer profile to claim micro-tasks and earn Credit. You can switch focus issues anytime.",
+      "Set up your volunteer profile to join starter tasks and earn points. You can switch focus issues anytime.",
     requires_oauth: true,
     min_credit_config: null,
     fields: [
@@ -57,13 +57,13 @@ export const SEED_FORM_DEFINITIONS: IntakeFormDefinition[] = [
         label_en: "Skills & Interests",
         type: "text",
         required: false,
-        placeholder_zh: "例如：AI 資安、無障礙排版、多語配音、法律",
-        placeholder_en: "e.g., AI Security, A11y Design, Legal, Translation",
+        placeholder_zh: "例如：防詐觀察、大字排版、多語配音、法律",
+        placeholder_en: "e.g., Scam Spotting, Readable Design, Legal, Translation",
       },
       {
         key: "pii_pledge",
-        label_zh: "我同意遵守平台去識別化與隱私保護規範",
-        label_en: "I agree to the PII-masking & privacy guidelines",
+        label_zh: "我同意遵守平台匿名隱藏個資與隱私保護公約",
+        label_en: "I agree to the privacy protection & personal-data guidelines",
         type: "checkbox",
         required: true,
       },
@@ -75,9 +75,9 @@ export const SEED_FORM_DEFINITIONS: IntakeFormDefinition[] = [
     title_zh: "NGO / 公益社團整團進駐申請",
     title_en: "NGO Organization Alliance Application",
     description_zh:
-      "通過審核後將建立組織識別徽章並獲得初始基準 Credit，並於 Phase 2 接軌跨組織協作空間。",
+      "通過審核後將獲得公益夥伴認證徽章與起始榮譽積分，並可優先參與跨團體協作。",
     description_en:
-      "Approved organizations receive an alliance emblem, baseline Credit, and cross-org collaboration access.",
+      "Approved organizations receive a partner badge, starting Trust Score, and cross-group collaboration access.",
     requires_oauth: true,
     min_credit_config: null,
     fields: [
@@ -135,9 +135,9 @@ export const SEED_FORM_DEFINITIONS: IntakeFormDefinition[] = [
     title_zh: "發起新社會議題提案（送入論壇審議）",
     title_en: "Propose a New Issue Track (Forum Deliberation)",
     description_zh:
-      "需達提案 Credit 門檻方可送出；送出後自動建立論壇提案審議串，累積足夠貢獻權重即可升格為正式軌道。",
+      "需達提案榮譽積分門檻方可送出；送出後自動建立討論串，累積足夠支持即可成為正式議題。",
     description_en:
-      "Requires minimum Credit threshold. Automatically opens a Forum proposal thread for Credit-weighted endorsement.",
+      "Requires minimum Trust Score threshold. Automatically opens a forum thread for community endorsement.",
     requires_oauth: true,
     min_credit_config: "min_credit_to_propose",
     fields: [
@@ -157,8 +157,8 @@ export const SEED_FORM_DEFINITIONS: IntakeFormDefinition[] = [
       },
       {
         key: "initial_action_plan",
-        label_zh: "建議拆解出的首批微任務或 NGO 協作方向",
-        label_en: "Suggested Initial Micro-Tasks / NGO Actions",
+        label_zh: "建議拆解出的首批小任務或團體協作方向",
+        label_en: "Suggested Initial Starter Tasks / NGO Actions",
         type: "textarea",
         required: true,
       },
@@ -180,7 +180,7 @@ export const SEED_ISSUE_PROPOSALS: IssueProposalRecord[] = [
     proposer_member_id: "mem-haven-seed",
     proposer_name: "水月道場編輯組",
     proposed_slug: "youth-deepfake-safety",
-    title_zh: "青少年校園 Deepfake 影像濫用防護與輔導支援",
+    title_zh: "青少年校園 AI 換臉影像（Deepfake）濫用防護與輔導支援",
     title_en: "Youth Deepfake Abuse Prevention & School Response Kits",
     pain_point_summary:
       "校園與未成年族群面對合成不雅影像勒索時，缺乏低門檻的匿名證據保全與緊急下架指引。",

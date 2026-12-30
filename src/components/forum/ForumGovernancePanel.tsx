@@ -90,8 +90,8 @@ export function ForumGovernancePanel() {
           </div>
           <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
             {isEn
-              ? `Propose threshold: ${config.min_credit_to_propose} Credit · Endorse threshold: ${config.min_credit_to_endorse} Credit`
-              : `提案門檻：${config.min_credit_to_propose} Credit · 連署門檻：${config.min_credit_to_endorse} Credit（由系統參數動態讀取）`}
+              ? `Reach ${config.min_credit_to_propose} Trust pts to propose a new topic · ${config.min_credit_to_endorse} pts to endorse`
+              : `累積滿 ${config.min_credit_to_propose} 榮譽積分即可發起新議題 · 滿 ${config.min_credit_to_endorse} 分即可參與連署支持`}
           </p>
         </div>
 
@@ -155,7 +155,8 @@ export function ForumGovernancePanel() {
                     {isEn ? "Weighted Support Progress" : "總支持權重進度"} ({pct}%)
                   </span>
                   <span className="tabular-nums-strict text-[var(--color-trust-navy)]">
-                    {prop.weighted_credit_sum} / {prop.target_weight_threshold} Credit
+                    {prop.weighted_credit_sum} / {prop.target_weight_threshold}{" "}
+                    {isEn ? "pts" : "分"}
                   </span>
                 </div>
                 <div className="h-2 rounded-full bg-slate-200 overflow-hidden">

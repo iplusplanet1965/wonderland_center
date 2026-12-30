@@ -3,9 +3,9 @@ import { PointsCenterClient } from "@/components/points/PointsCenterClient";
 import { getWalletAndLedger } from "@/lib/points/ledgerService";
 
 export const metadata: Metadata = {
-  title: "雙邊共用點數中心",
+  title: "公益貢獻點數中心",
   description:
-    "WonderPoints 雙邊共用點數中心、不可轉讓聲譽積分、不可變複式記帳明細與台美幣合規隔離架構。",
+    "WonderPoints 公益點數中心：透明記錄每一筆志工與公益團體的防詐貢獻與榮譽積分。",
 };
 
 export default async function PointsPage() {

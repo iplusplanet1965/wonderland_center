@@ -46,24 +46,24 @@ export function ReportScamHeader() {
           <ShieldAlert className="w-4 h-4" />
           <span>
             {isEn
-              ? "Anonymous De-Identified Intake · Real-Time PII Auto-Redaction"
-              : "去識別化匿名通報・即時 PII 個資防呆遮罩"}
+              ? "Anonymous Safe Report · Auto-Hides Personal Info"
+              : "匿名安全通報・系統自動幫您隱藏個資"}
           </span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
           {isEn
-            ? "AI Scam Rapid Report & Emergency Response Station"
-            : "AI 詐騙樣本快速通報與防詐急救站"}
+            ? "Report a Suspicious Scam & Get Quick Help"
+            : "遇到詐騙？30 秒匿名回報與自保急救站"}
         </h1>
         <p className="text-sm text-[var(--color-ink-secondary)] leading-relaxed">
           {isEn ? (
             <>
               If you are currently on a suspicious call or suffered financial loss, hang up immediately and dial the{" "}
-              <strong>165 Anti-Fraud Hotline</strong> (or local emergency authorities). Share de-identified scam patterns below to protect others.
+              <strong>165 Anti-Fraud Hotline</strong> (or local emergency authorities). Share anonymous scam patterns below to protect others.
             </>
           ) : (
             <>
-              若您已遭受財損或正在通話中，請立即掛斷並撥打 <strong>165 反詐騙諮詢專線</strong>；若您願意分享可疑話術幫助他人避險，請於下方提交去識別樣本。
+              若您已遭受財損或正在通話中，請立即掛斷並撥打 <strong>165 反詐騙諮詢專線</strong>；若您願意分享可疑話術幫助他人避險，請於下方提交匿名案例。
             </>
           )}
         </p>
@@ -174,11 +174,11 @@ export function ScamReportForm() {
       <form onSubmit={handleSubmit} className="lg:col-span-7 ngo-card p-6 sm:p-8 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-4">
           <h2 className="text-lg sm:text-xl font-extrabold text-[var(--color-trust-navy)]">
-            {isEn ? "Anonymous De-Identified Report Form" : "匿名去識別通報表單"}
+            {isEn ? "Anonymous Scam Report Form" : "匿名防詐回報表單"}
           </h2>
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-3 py-1 text-xs font-bold">
             <Lock className="w-3.5 h-3.5" />
-            {isEn ? "Live PII Guard Active" : "PII 自動偵測防護中"}
+            {isEn ? "Auto Privacy Shield On" : "個資自動打碼保護中"}
           </span>
         </div>
 
@@ -199,7 +199,7 @@ export function ScamReportForm() {
           </label>
 
           <label className="block space-y-1.5 text-sm font-semibold text-[var(--color-ink-primary)]">
-            <span>{isEn ? "Suspected AI Scam Technique *" : "疑似 AI 詐騙手法 *"}</span>
+            <span>{isEn ? "Suspected Scam Type *" : "疑似詐騙手法 *"}</span>
             <select
               value={scamTechnique}
               onChange={(e) => setScamTechnique(e.target.value)}
@@ -227,7 +227,7 @@ export function ScamReportForm() {
               <option value="CRITICAL">
                 {isEn
                   ? "Critical (Wire transfer / Deepfake / Voice clone)"
-                  : "極高（涉金錢轉帳／深偽視訊／語音克隆）"}
+                  : "極高（涉金錢轉帳／換臉視訊／AI 變聲）"}
               </option>
               <option value="HIGH">
                 {isEn
@@ -256,8 +256,8 @@ export function ScamReportForm() {
         <label className="block space-y-1.5 text-sm font-semibold text-[var(--color-ink-primary)]">
           <span>
             {isEn
-              ? "Incident Pattern & Suspicious Script (Omit personal data—PII guard scans live) *"
-              : "事件經過與可疑話術特徵（請勿填入真實個資，系統會即時偵測）*"}
+              ? "What Happened & Suspicious Script (No personal info—auto-hidden if detected) *"
+              : "事件經過與可疑話術（請勿填入真實個資，系統會自動偵測打碼）*"}
           </span>
           <textarea
             rows={5}
@@ -266,8 +266,8 @@ export function ScamReportForm() {
             onChange={(e) => setDescription(e.target.value)}
             placeholder={
               isEn
-                ? "Describe the opening script, voice/video anomalies, lookalike domains, or urgency tactics (no real names, phone numbers, or bank accounts)..."
-                : "請描述對方開場話術、可疑語音／視訊破綻、誘導步驟或假網域特徵（例如：對方聲稱手機壞掉改打 0912-345-678 要求匯款...）"
+                ? "Describe the opening line, voice/video clues, fake links, or urgency tactics (no real names, phone numbers, or bank accounts)..."
+                : "請描述對方怎麼開場、哪裡聽起來怪怪的，或對方要求怎麼做（不用填真實姓名、電話或銀行帳號）"
             }
             className={`w-full rounded-lg border px-3.5 py-2.5 text-sm font-normal leading-relaxed ${
               piiScan.hasPii
@@ -288,13 +288,13 @@ export function ScamReportForm() {
               <div className="space-y-1">
                 <div className="text-sm font-extrabold text-[var(--color-alert-crimson)]">
                   {isEn
-                    ? `Detected ${piiScan.totalMatches} potential sensitive PII item(s)`
-                    : `偵測到 ${piiScan.totalMatches} 處疑似敏感個人資料（PII 去識別警示）`}
+                    ? `Detected ${piiScan.totalMatches} potential personal detail(s)`
+                    : `提醒：偵測到 ${piiScan.totalMatches} 處疑似個人資料（系統可幫您一鍵打碼）`}
                 </div>
                 <p className="text-xs text-red-900 leading-relaxed">
                   {isEn
-                    ? "To protect privacy, click below to redact sensitive fields immediately. Our API also enforces server-side redaction prior to storage."
-                    : "為保護當事人與通報者隱私，建議立即點擊下方按鈕自動遮罩；即使直接送出，API 端也會強制去識別化後才寫入情資庫。"}
+                    ? "Click below to hide sensitive details right away. Even if you submit directly, our system automatically masks phone numbers, IDs, and account details before saving."
+                    : "為了保護您與當事人的隱私，建議點擊下方按鈕一鍵打碼；即使直接送出，系統在存檔前也會自動把電話、身分證與帳號打碼隱藏，請放心分享。"}
                 </p>
               </div>
             </div>
@@ -318,7 +318,7 @@ export function ScamReportForm() {
               className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-alert-crimson)] hover:bg-red-800 px-3.5 py-2 text-xs font-bold text-white cursor-pointer transition-colors"
             >
               <EyeOff className="w-3.5 h-3.5" />
-              <span>{isEn ? "One-Click Auto-Redact PII" : "一鍵自動遮罩敏感個資"}</span>
+              <span>{isEn ? "One-Click Hide Personal Info" : "一鍵自動隱藏個資"}</span>
             </button>
           </div>
         )}
@@ -332,8 +332,8 @@ export function ScamReportForm() {
           />
           <span>
             {isEn
-              ? "I confirm this report omits real names and medical details, and I consent to publishing the de-identified pattern in the alliance threat library."
-              : "我確認本通報已移除真實姓名與病歷細節，並同意去識別化後的詐騙手法特徵公開於聯盟防詐情資庫供大眾預警。"}
+              ? "I confirm this report leaves out real names and private records, and agree to share the anonymous scam pattern to help warn others."
+              : "我確認已移除真實姓名與私密細節，並同意在隱藏個資後公開這則詐騙手法來提醒大家防範。"}
           </span>
         </label>
 
@@ -353,29 +353,29 @@ export function ScamReportForm() {
               <span>
                 {isEn
                   ? `Report received safely! Reference ID: ${submittedResult.report.id}`
-                  : `通報已安全收件！案件編號：${submittedResult.report.id}`}
+                  : `已安全收到您的回報！案件編號：${submittedResult.report.id}`}
               </span>
             </div>
             <p className="text-xs text-teal-950 leading-relaxed">
               {submittedResult.piiAutoRedacted
                 ? isEn
-                  ? "Sensitive PII was automatically redacted prior to storage. "
-                  : "系統已於儲存前自動遮罩文中敏感個資。"
+                  ? "Sensitive personal info was automatically hidden before saving. "
+                  : "系統已在存檔前自動幫您打碼隱藏個資。"
                 : isEn
-                  ? "No sensitive PII detected. "
+                  ? "No personal info detected. "
                   : "文中未偵測到個人敏感資訊。"}
-              {isEn ? "Logged " : "已於複式帳本登錄 "}
+              {isEn ? "Logged " : "已為您記錄 "}
               <strong className="tabular-nums-strict">
                 {isEn
-                  ? `+${submittedResult.pendingRewardPoints} WP (PENDING)`
-                  : `+${submittedResult.pendingRewardPoints} WP（審核中）`}
+                  ? `+${submittedResult.pendingRewardPoints} pts (Reviewing)`
+                  : `+${submittedResult.pendingRewardPoints} 公益點數（審核中）`}
               </strong>
               {isEn
-                ? " in the double-entry ledger, settling upon analyst verification."
-                : "，待情資組驗證後結算入帳。"}
+                ? ", credited automatically once confirmed by our volunteer team."
+                : "，待志工團隊確認為有效防詐案例後就會自動入帳。"}
             </p>
             <div className="rounded-lg bg-white p-3 text-xs text-[var(--color-ink-secondary)] border border-teal-200">
-              <strong>{isEn ? "Stored De-Identified Preview: " : "入庫去識別內容預覽："}</strong>
+              <strong>{isEn ? "Saved Anonymous Preview: " : "公開提醒預覽（已藏個資）："}</strong>
               {submittedResult.report.descriptionRedacted}
             </div>
             <Link
@@ -383,8 +383,8 @@ export function ScamReportForm() {
               className="inline-flex items-center gap-1 text-xs font-bold text-[var(--color-trust-navy)] underline"
             >
               {isEn
-                ? "View PENDING ledger entry in Points Hub →"
-                : "前往點數中心查看 PENDING 帳本紀錄 →"}
+                ? "View progress in Points Hub →"
+                : "前往公益點數中心查看進度 →"}
             </Link>
           </div>
         )}
@@ -398,11 +398,11 @@ export function ScamReportForm() {
           <span>
             {submitting
               ? isEn
-                ? "Sanitizing & Submitting..."
-                : "安全加密與去識別送出中..."
+                ? "Protecting & Sending..."
+                : "正在自動隱藏個資並送出..."
               : isEn
-                ? "Submit Anonymous De-Identified Scam Report"
-                : "提交匿名去識別 AI 詐騙通報"}
+                ? "Submit Anonymous Scam Report"
+                : "送出匿名詐騙回報"}
           </span>
         </button>
       </form>
@@ -413,14 +413,14 @@ export function ScamReportForm() {
             <Coins className="w-4 h-4 text-[var(--color-eco-teal-deep)]" />
             <span>
               {isEn
-                ? "Verified Sample Reward: +150 WonderPoints"
-                : "有效樣本激勵：+150 WonderPoints"}
+                ? "Helpful Report Reward: +150 Civic Points"
+                : "有效防詐回報：+150 公益點數"}
             </span>
           </div>
           <p className="text-xs text-[var(--color-ink-secondary)] leading-relaxed">
             {isEn
-              ? "Every submission records a PENDING double-entry credit; once the AI Fraud Intelligence Lab verifies the novel pattern, it settles to SETTLED alongside non-transferable Reputation."
-              : "送出通報即於複式帳本建立 PENDING 分錄；經 AI 詐騙情資拆解實驗室核實為有效新樣本後，結算為 SETTLED 並加計不可轉讓聲譽值。"}
+              ? "Every submission appears right away as Reviewing; once our volunteer team confirms it is a genuine new scam pattern, it credits automatically to your points and Trust Score."
+              : "送出後會先顯示「審核中」；待志工團隊確認為有效新手法後，就會自動入帳公益點數並累積榮譽積分。"}
           </p>
         </div>
 
@@ -428,7 +428,7 @@ export function ScamReportForm() {
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-[var(--color-trust-navy)] flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-[var(--color-action-coral)]" />
-              {isEn ? "Recent De-Identified Alerts" : "近期去識別化通報快報"}
+              {isEn ? "Recent Anonymous Alerts" : "近期匿名防詐快報"}
             </h3>
             <span className="tabular-nums-strict text-xs font-semibold text-[var(--color-ink-muted)]">
               {isEn ? `Latest ${recentReports.length}` : `最新 ${recentReports.length} 筆`}
@@ -454,9 +454,11 @@ export function ScamReportForm() {
                     }`}
                   >
                     {r.status === "VERIFIED"
-                      ? "Verified"
+                      ? isEn
+                        ? "Confirmed"
+                        : "已確認"
                       : isEn
-                        ? "Pending Review"
+                        ? "Reviewing"
                         : "審核中"}
                   </span>
                 </div>
@@ -468,10 +470,10 @@ export function ScamReportForm() {
                   <span>
                     {r.piiRedactedCount > 0
                       ? isEn
-                        ? `${r.piiRedactedCount} PII redacted`
-                        : `已自動遮罩 ${r.piiRedactedCount} 處 PII`
+                        ? `${r.piiRedactedCount} detail(s) hidden`
+                        : `已自動隱藏 ${r.piiRedactedCount} 處個資`
                       : isEn
-                        ? "Clean (no PII)"
+                        ? "No personal info"
                         : "無個資"}
                   </span>
                 </div>

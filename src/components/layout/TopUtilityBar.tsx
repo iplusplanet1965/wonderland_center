@@ -20,43 +20,43 @@ import type { HeroIssueItem } from "@/types/issue";
 
 const QUICK_ROUTES = [
   {
-    label: "AI 資訊安全與 AI 詐騙專題頁",
-    labelEn: "AI Security & Anti-Fraud Issue Hub",
+    label: "AI 換臉與變聲詐騙防範專區",
+    labelEn: "AI Voice & Deepfake Scam Guide",
     href: "/issues/ai-security-anti-fraud",
     category: "焦點議題",
     categoryEn: "Featured Issue",
   },
   {
-    label: "去識別化 AI 詐騙快速通報",
-    labelEn: "De-Identified AI Scam Report",
+    label: "匿名通報詐騙話術（免留個資）",
+    labelEn: "Anonymous Scam Report",
     href: "/report-scam",
     category: "緊急通報",
     categoryEn: "Urgent Report",
   },
   {
-    label: "聯盟論壇討論廣場",
-    labelEn: "Alliance Discussion Forum",
+    label: "反詐交流廣場",
+    labelEn: "Community Discussion Forum",
     href: "/forum",
     category: "聯盟論壇",
     categoryEn: "Forum",
   },
   {
-    label: "專題工作小組（Working Groups）",
-    labelEn: "Thematic Working Groups",
+    label: "防詐協作小組",
+    labelEn: "Anti-Fraud Action Groups",
     href: "/forum/groups",
     category: "聯盟論壇",
-    categoryEn: "Working Groups",
+    categoryEn: "Action Groups",
   },
   {
-    label: "義工招募與任務篩選牆",
-    labelEn: "Volunteer Task Wall & Passport",
+    label: "打詐蜂群義工招募中心",
+    labelEn: "Anti-Fraud Swarm Volunteer Hub",
     href: "/volunteer",
     category: "義工招募",
     categoryEn: "Volunteer",
   },
   {
-    label: "雙邊共用點數中心與複式帳本",
-    labelEn: "Bilateral Points Hub & Ledger",
+    label: "公益點數中心與公開明細",
+    labelEn: "Civic Points Hub & Public Log",
     href: "/points",
     category: "點數生態",
     categoryEn: "Points",
@@ -147,8 +147,8 @@ export function TopUtilityBar() {
             </span>
             <span className="truncate font-medium text-slate-100 group-hover:underline">
               {isEn
-                ? "AI Voice Cloning & Deepfake Anti-Fraud Toolkit v2.1 is live — View the 3-minute checklist"
-                : "AI 語音克隆與深偽視訊防詐急救包 v2.1 已上線 — 立即查看 3 分鐘自保檢核表"}
+                ? "AI Voice & Deepfake Scam Guide is live — 3-minute self-check"
+                : "AI 換臉與變聲詐騙防範指南已上線 — 3 分鐘學會辨識破綻"}
             </span>
           </Link>
 
@@ -198,11 +198,11 @@ export function TopUtilityBar() {
               <Link
                 href="/points"
                 className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[var(--color-eco-teal)]/25 border border-teal-300/40 px-2.5 py-0.5 text-teal-100 hover:bg-[var(--color-eco-teal)]/40 transition-colors"
-                title={isEn ? "Open Bilateral Points Hub" : "檢視雙邊共用點數中心"}
+                title={isEn ? "Open Civic Points Hub" : "檢視公益點數中心"}
               >
                 <Coins className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
                 <span className="tabular-nums-strict font-semibold">
-                  {member.effective_credit} Credit
+                  {isEn ? `${member.effective_credit} pts` : `${member.effective_credit} 分`}
                 </span>
               </Link>
             )}
@@ -218,8 +218,8 @@ export function TopUtilityBar() {
                     ? "Open member profile & focus issues"
                     : "開啟會員個人頁與關注議題設定"
                   : isEn
-                    ? "Sign in with Google or Microsoft OAuth"
-                    : "使用 Google / Microsoft OAuth 登入"
+                    ? "Sign in with Google or Microsoft"
+                    : "使用 Google 或 Microsoft 帳號登入"
               }
             >
               {member ? (
@@ -232,7 +232,7 @@ export function TopUtilityBar() {
               ) : (
                 <>
                   <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{isEn ? "OAuth Sign In" : "OAuth 登入"}</span>
+                  <span>{isEn ? "Sign In" : "會員登入"}</span>
                 </>
               )}
             </button>

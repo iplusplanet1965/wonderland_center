@@ -65,18 +65,18 @@ const POST_TYPE_BADGE: Record<
 
 const VERIFIED_CONTRIBUTORS = [
   {
-    name: "AI 防詐情資實驗室",
-    nameEn: "AI Fraud Intel Lab",
-    org: "深偽辨識、話術拆解與雙受眾警示",
-    orgEn: "Deepfake checks, scam scripts & dual alerts",
+    name: "AI 防詐拆解小組",
+    nameEn: "AI Fraud Breakdown Team",
+    org: "整理假變聲、換臉視訊與常見話術破綻",
+    orgEn: "Voice-clone, deepfake & script red flags",
     status: "開放申請",
     statusEn: "Open",
   },
   {
-    name: "NGO 數位隱私義診團",
-    nameEn: "NGO Digital Privacy Clinic",
-    org: "DMARC 防偽、表單去識別與權限健檢",
-    orgEn: "DMARC, intake redaction & access clinics",
+    name: "公益團體資安義診團",
+    nameEn: "Nonprofit Safety Clinic",
+    org: "幫公益團體防範冒名詐騙信與保護個資",
+    orgEn: "Email safety & privacy checkups for NGOs",
     status: "開放申請",
     statusEn: "Open",
   },
@@ -89,10 +89,10 @@ const VERIFIED_CONTRIBUTORS = [
     statusEn: "Open",
   },
   {
-    name: "跨國公民科技共筆組",
-    nameEn: "Cross-Border Civic Tech Track",
-    org: "多語開源共筆與標準情資格式協作",
-    orgEn: "Multilingual playbooks & open schemas",
+    name: "跨國防詐教案共享組",
+    nameEn: "Cross-Border Playbook Team",
+    org: "跨國多語防詐教案與匿名案例共享",
+    orgEn: "Multilingual guides & shared scam alerts",
     status: "開放申請",
     statusEn: "Open",
   },
@@ -103,20 +103,20 @@ export function ForumPageHeader() {
   return (
     <div className="border-b border-[var(--color-border-subtle)] pb-5 space-y-2.5">
       <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-eco-teal-deep)]">
-        Alliance Discussion & Threat Intelligence Forum
+        {isEn ? "Community Anti-Fraud Forum" : "全民反詐交流廣場"}
       </span>
       <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
-        {isEn ? "Alliance Discussion Plaza" : "聯盟論壇討論廣場"}
+        {isEn ? "Community Discussion Plaza" : "反詐交流廣場"}
       </h1>
       <p className="text-sm text-[var(--color-ink-secondary)] max-w-3xl">
         {isEn
-          ? "A structured three-column hub for de-identified scam breakdowns, policy polls, and open playbook co-editing. We welcome mission-aligned volunteers and NGOs—applications open."
-          : "採三欄式看板架構，聚焦去識別化防詐拆解、議題投票與指南共筆。我們歡迎理念相同的義工與公益團體加入，接受申請中。"}
+          ? "A friendly space to share suspicious scam scripts, vote on priorities, and improve public safety guides together. No IT background needed."
+          : "這裡是大家交流最新詐騙話術、一起整理防詐指南的開放廣場。不需要懂電腦，只要有熱心就能加入討論。"}
       </p>
       <div className="rounded-xl bg-[var(--color-trust-navy-soft)] border border-[var(--color-trust-navy)]/15 px-4 py-2.5 text-xs text-[var(--color-trust-navy)] leading-relaxed max-w-4xl">
         {isEn
-          ? "Multi-Channel Community Onboarding: Official communities are rolling out across Facebook, Instagram, YouTube, and X (x.com). Joining a community or signing up online submits your Alliance account application—once approved, you unlock full Forum posting, voting, and Working Group access."
-          : "多管道社群導流與帳號機制：聯盟將於 Facebook、Instagram、YouTube 與 X（x.com）陸續推出公開社群；加入社群或線上報名時即可同步申請聯盟帳號，經審核通過後正式加入論壇發文、共筆與工作小組協作。"}
+          ? "Sign in free with your existing Google or Microsoft account to post, reply, share anonymous scam experiences, or vote on community topics. All personal details are automatically hidden."
+          : "使用 Google 或 Microsoft 帳號免費登入，即可加入討論、分享匿名防詐經驗或參與投票；系統會自動隱藏電話與帳號等個資，歡迎所有關心反詐的民眾與公益團體同行。"}
       </div>
     </div>
   );
@@ -132,15 +132,15 @@ export function WorkingGroupsClient({ groups }: { groups: WorkingGroupSummary[] 
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-trust-navy)] hover:underline"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>{isEn ? "Back to Alliance Forum" : "返回聯盟論壇"}</span>
+          <span>{isEn ? "Back to Forum" : "返回反詐交流廣場"}</span>
         </Link>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
-          {isEn ? "Thematic Working Groups" : "專題工作小組（Working Groups）"}
+          {isEn ? "Anti-Fraud Action Groups" : "防詐協作小組"}
         </h1>
         <p className="text-sm text-[var(--color-ink-secondary)] max-w-3xl">
           {isEn
-            ? "Standing cross-organizational teams publishing open anti-fraud threat intelligence, privacy audit tools, and community curricula—with verified impact recorded on our double-entry ledger."
-            : "工作小組為本聯盟常設協作單位，每組定期產出開源防詐情資、隱私健檢工具與社區教案，成員貢獻皆記入雙邊點數與不可轉讓聲譽值。"}
+            ? "Regular online teams turning real scam reports into easy-to-read alerts, family guides, and nonprofit protection checkups. Every contribution earns transparent civic points."
+            : "定期聚會的志工小隊，把大家回報的詐騙案例整理成容易看懂的防詐提醒與社區教案，每一次投入都會公開記錄在公益點數與榮譽積分中。"}
         </p>
       </div>
 
@@ -213,7 +213,7 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
         openAuthModal();
         setReplyError((prev) => ({
           ...prev,
-          [postId]: data.error ?? (isEn ? "Sign-in required to reply." : "請先登入 OAuth 再回覆。"),
+          [postId]: data.error ?? (isEn ? "Please sign in to reply." : "請先登入會員帳號再回覆。"),
         }));
         return;
       }
@@ -286,7 +286,7 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
               onChange={(e) => setOnlyVerified(e.target.checked)}
               className="h-4 w-4 accent-[var(--color-eco-teal-deep)]"
             />
-            <span>{isEn ? "Verified Analyses Only" : "僅顯示 Verified（已驗證解析）"}</span>
+            <span>{isEn ? "Confirmed Cases Only" : "只看已查核案例"}</span>
           </label>
         </div>
 
@@ -298,10 +298,10 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
             <Users className="w-5 h-5 text-[var(--color-eco-teal)]" />
             <div>
               <div className="text-sm font-bold text-[var(--color-trust-navy)]">
-                {isEn ? "Working Groups" : "專題工作小組"}
+                {isEn ? "Action Groups" : "防詐協作小組"}
               </div>
               <div className="text-xs text-[var(--color-ink-muted)]">
-                {isEn ? "Join standing cross-org teams" : "加入常設跨組織編組"}
+                {isEn ? "Join regular volunteer teams" : "加入定期防詐志工小隊"}
               </div>
             </div>
           </div>
@@ -342,12 +342,13 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                   {post.verified && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-2.5 py-0.5 font-bold">
                       <BadgeCheck className="w-3.5 h-3.5" />
-                      {isEn ? "Verified Analysis" : "Verified 已驗證解析"}
+                      {isEn ? "Confirmed Case" : "已查核案例"}
                     </span>
                   )}
                   {post.bountyPoints && (
                     <span className="tabular-nums-strict inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 font-bold text-amber-800 ml-auto">
-                      <Coins className="w-3.5 h-3.5" />+{post.bountyPoints} WP
+                      <Coins className="w-3.5 h-3.5" />
+                      {isEn ? `+${post.bountyPoints} pts` : `+${post.bountyPoints} 點`}
                     </span>
                   )}
                 </div>
@@ -419,8 +420,8 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                             }
                             placeholder={
                               isEn
-                                ? `Reply as ${member.display_name} (de-identified)...`
-                                : `以 ${member.display_name} 身分新增去識別化回覆...`
+                                ? `Reply as ${member.display_name} (no personal info)...`
+                                : `以 ${member.display_name} 身分留言（請勿留個資）...`
                             }
                             className="flex-1 rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-2 text-xs"
                           />
@@ -443,8 +444,8 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
                       <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 border border-[var(--color-border-subtle)] px-3 py-2 text-xs text-[var(--color-ink-muted)]">
                         <span>
                           {isEn
-                            ? "Sign in with Google or Microsoft OAuth to reply."
-                            : "請先透過 Google 或 Microsoft OAuth 登入後回覆。"}
+                            ? "Sign in free with Google or Microsoft to reply."
+                            : "請先使用 Google 或 Microsoft 帳號免費登入後回覆。"}
                         </span>
                         <button
                           type="button"
@@ -463,19 +464,19 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
         </div>
       </div>
 
-      {/* Right 3 Cols: Verified Leaderboard & De-identification Pledge */}
+      {/* Right 3 Cols: Action Groups & Privacy Pledge */}
       <aside className="lg:col-span-3 space-y-4">
         <div className="ngo-card p-5 space-y-4">
           <div className="flex items-center gap-2">
             <Award className="w-5 h-5 text-[var(--color-eco-teal-deep)]" />
             <h2 className="text-sm font-extrabold text-[var(--color-trust-navy)]">
-              {isEn ? "Working Group Tracks" : "專題工作小組軌道"}
+              {isEn ? "Action Group Tracks" : "防詐協作小組一覽"}
             </h2>
           </div>
           <p className="text-[11px] text-[var(--color-ink-muted)] leading-relaxed">
             {isEn
-              ? "Welcome mission-aligned volunteers and NGOs—apply via our site or Facebook, Instagram, YouTube & X communities."
-              : "歡迎認同理念的義工與公益團體申請加入，亦可透過 Facebook、IG、YouTube 與 X 社群同步申請論壇帳號。"}
+              ? "Welcome mission-aligned volunteers and nonprofits—sign in free anytime to join discussions or pick a quick action."
+              : "歡迎所有痛恨詐騙、認同理念的熱心民眾與公益團體加入，免電腦專長也能一起幫忙。"}
           </p>
           <ul className="space-y-3">
             {VERIFIED_CONTRIBUTORS.map((c, idx) => (
@@ -504,20 +505,20 @@ export function ForumWorkspace({ initialPosts }: { initialPosts: ForumPostItem[]
         <div className="rounded-xl bg-[var(--color-trust-navy-soft)] border border-[var(--color-trust-navy)]/15 p-5 space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-extrabold text-[var(--color-trust-navy)]">
             <Lock className="w-4 h-4 text-[var(--color-eco-teal-deep)]" />
-            <span>{isEn ? "De-Identification Charter" : "去識別化安全討論公約"}</span>
+            <span>{isEn ? "Safe Discussion Rules" : "安全討論小公約"}</span>
           </div>
           <ul className="space-y-1.5 text-xs text-[var(--color-ink-secondary)] leading-relaxed list-disc pl-4">
             {isEn ? (
               <>
                 <li>Never post real names, national IDs, phone numbers, bank accounts, or medical records.</li>
-                <li>All posts and replies pass through automatic `piiSanitizer` redaction before storage.</li>
-                <li>For active fraud emergencies, use the AI Scam Report Portal or dial local emergency hotlines.</li>
+                <li>Our system automatically detects and hides personal details before saving posts and replies.</li>
+                <li>For active fraud emergencies, use the Anonymous Scam Report page or dial local emergency hotlines.</li>
               </>
             ) : (
               <>
-                <li>嚴禁張貼真實姓名、身分證字號、手機號碼、銀行帳號或病歷截圖。</li>
-                <li>所有發文與回覆皆經 `piiSanitizer` 自動偵測並強制遮罩敏感欄位。</li>
-                <li>若發現高急迫性詐騙案，請優先前往「AI 詐騙通報站」或撥打 165。</li>
+                <li>請勿張貼真實姓名、身分證字號、手機號碼、銀行帳號或病歷截圖。</li>
+                <li>所有留言與貼文在存檔前，系統都會自動偵測並幫您打碼隱藏個資。</li>
+                <li>若遇緊急詐騙，請立即前往「匿名詐騙回報」或撥打 165 反詐騙專線。</li>
               </>
             )}
           </ul>

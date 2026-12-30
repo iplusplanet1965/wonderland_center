@@ -105,32 +105,32 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
       switch (reason) {
         case "google_not_configured":
           return isEn
-            ? "Google OAuth credentials are not yet configured on this environment."
-            : "此環境尚未設定 Google OAuth 憑證（GOOGLE_CLIENT_ID / SECRET）。";
+            ? "Google sign-in is temporarily unavailable. Please try again shortly or use Microsoft."
+            : "Google 登入服務暫時維護中，請稍後再試或改用 Microsoft 帳號登入。";
         case "microsoft_not_configured":
           return isEn
-            ? "Microsoft OAuth credentials are not yet configured on this environment."
-            : "此環境尚未設定 Microsoft OAuth 憑證（MICROSOFT_CLIENT_ID / SECRET）。";
+            ? "Microsoft sign-in is temporarily unavailable. Please try again shortly or use Google."
+            : "Microsoft 登入服務暫時維護中，請稍後再試或改用 Google 帳號登入。";
         case "missing_session_secret":
           return isEn
-            ? "Session signing secret (AUTH_SESSION_SECRET) is not yet configured."
-            : "尚未設定 Session 簽章密鑰（AUTH_SESSION_SECRET）。";
+            ? "Sign-in service is temporarily unavailable. Please try again later."
+            : "登入服務暫時維護中，請稍後再試。";
         case "cancelled":
-          return isEn ? "Sign-in was cancelled." : "已取消 OAuth 授權登入。";
+          return isEn ? "Sign-in was cancelled." : "已取消登入。";
         case "csrf_state_mismatch":
         case "invalid_oauth_state":
         case "missing_oauth_state":
           return isEn
-            ? "Security verification expired. Please try signing in again."
-            : "安全驗證狀態已逾期或不符，請重新點擊登入。";
+            ? "Your sign-in link expired. Please try again."
+            : "登入驗證已逾時，請重新點擊登入。";
         case "email_not_verified":
           return isEn
-            ? "Your provider account email must be verified to sign in."
+            ? "Your account email must be verified before signing in."
             : "您的帳號信箱尚未通過驗證，無法登入。";
         default:
           return isEn
-            ? "OAuth sign-in failed. Please try again."
-            : "OAuth 登入驗證失敗，請稍後再試。";
+            ? "Sign-in did not complete. Please try again."
+            : "登入未完成，請稍後再試一次。";
       }
     },
     [isEn]
@@ -245,8 +245,8 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
       setAuthNotice({
         kind: "ok",
         text: isEn
-          ? `Signed in via ${label} OAuth.`
-          : `已透過 ${label} OAuth 完成登入。`,
+          ? `Signed in safely with ${label}.`
+          : `已透過 ${label} 帳號安全登入。`,
       });
       void refreshSession().then(() => {
         try {
@@ -437,7 +437,7 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label={isEn ? "Alliance Member OAuth Sign-In" : "水月道場會員 OAuth 登入"}
+          aria-label={isEn ? "Haven of Hope Sign-In" : "登入水月道場・希望之園"}
           onClick={() => setAuthOpen(false)}
         >
           <div
@@ -447,7 +447,7 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
             <div className="px-5 py-4 bg-[#0A1929] border-b border-[#C8B182]/20 flex items-center justify-between">
               <div>
                 <div className="text-[11px] font-semibold text-[#C8B182] uppercase tracking-wider">
-                  OAuth 2.0 / OIDC · PKCE · HttpOnly JWT
+                  {isEn ? "Free · Passwordless · Safe Sign-In" : "免費加入・免記新密碼・安全登入"}
                 </div>
                 <h2 className="font-serif-tc text-lg font-bold">
                   {isEn ? "Sign in to Haven of Hope" : "登入水月道場・希望之園"}
@@ -466,8 +466,8 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
             <div className="p-5 space-y-4 text-xs sm:text-sm">
               <p className="text-xs text-[#F5F2EB]/75 leading-relaxed">
                 {isEn
-                  ? "Sign in with Google or Microsoft OAuth (PKCE + HMAC-SHA256 HttpOnly cookie) to post, reply, endorse proposals, and sync your focus issues across pages."
-                  : "使用 Google 或 Microsoft OAuth（PKCE + HMAC-SHA256 HttpOnly Cookie）安全登入，即可跨頁維持登入狀態，並在論壇發文、回覆、連署提案與認領任務。"}
+                  ? "Sign in safely using your existing Google or Microsoft account (we never store passwords) to claim anti-fraud actions, save your Volunteer Passport, and join community discussions."
+                  : "使用您現有的 Google 或 Microsoft 帳號即可安全登入（本網站絕不儲存您的密碼），登入後就能認領防詐任務、保存護照進度，並在反詐廣場參與討論。"}
               </p>
 
               {/* Actor Type Selection (for new member registration) */}
@@ -529,11 +529,11 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
                   >
                     {providers.google && providers.sessionReady
                       ? isEn
-                        ? "Ready"
-                        : "已啟用"
+                        ? "Available"
+                        : "可使用"
                       : isEn
-                        ? "Setup needed"
-                        : "待設憑證"}
+                        ? "Unavailable"
+                        : "暫停中"}
                   </span>
                 </button>
 
@@ -552,11 +552,11 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
                   >
                     {providers.microsoft && providers.sessionReady
                       ? isEn
-                        ? "Ready"
-                        : "已啟用"
+                        ? "Available"
+                        : "可使用"
                       : isEn
-                        ? "Setup needed"
-                        : "待設憑證"}
+                        ? "Unavailable"
+                        : "暫停中"}
                   </span>
                 </button>
               </div>
@@ -643,7 +643,7 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
                 <div>
                   <div className="text-sm font-bold">{member.display_name}</div>
                   <div className="text-[11px] text-[#C8B182]">
-                    {member.oauth_provider.toUpperCase()} · {member.email}
+                    {member.oauth_provider === "microsoft" ? "Microsoft" : "Google"} · {member.email}
                   </div>
                 </div>
               </div>
@@ -659,10 +659,10 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
             <div className="p-5 space-y-4 text-xs sm:text-sm">
               <div className="p-3.5 rounded-xl bg-[#0A1929]/80 border border-[#C8B182]/25 flex items-center justify-between">
                 <span className="text-[#F5F2EB]/75">
-                  {isEn ? "Effective Governance Credit" : "有效治理貢獻點數（Credit）"}
+                  {isEn ? "Community Trust Score" : "累積榮譽積分"}
                 </span>
                 <strong className="tabular-nums-strict text-base text-[#F5E9C8]">
-                  {member.effective_credit} Credit
+                  {isEn ? `${member.effective_credit} pts` : `${member.effective_credit} 分`}
                 </strong>
               </div>
 
@@ -719,7 +719,7 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
         </div>
       )}
 
-      {/* 3. Unified Dynamic Intake Form Modal (Replaces all mailto: action links) */}
+      {/* 3. Unified Dynamic Intake Form Modal */}
       {intakeFormKey && formDef && (
         <div
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
@@ -735,7 +735,7 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
             <div className="px-5 py-4 bg-[#0A1929] border-b border-[#C8B182]/20 flex items-center justify-between">
               <div>
                 <div className="text-[11px] font-semibold text-[#C8B182] uppercase tracking-wider">
-                  {formDef.form_key.replace("_", " ")} · D1 Direct Intake
+                  {isEn ? "Online Application Form" : "站內安全申請表單"}
                 </div>
                 <h2 className="font-serif-tc text-lg font-bold">
                   {isEn ? formDef.title_en : formDef.title_zh}
@@ -755,12 +755,12 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
               <div className="p-6 space-y-4 text-center">
                 <CheckCircle2 className="w-12 h-12 text-[#0F9D8A] mx-auto" />
                 <h3 className="text-lg font-bold text-[#F5E9C8]">
-                  {isEn ? "Application Recorded in D1" : "申請已寫入聯盟資料庫"}
+                  {isEn ? "Application Received!" : "已收到您的申請！"}
                 </h3>
                 <p className="text-xs text-[#F5F2EB]/80">
                   {isEn
                     ? "Keep your case tracking code below for Secretariat follow-up:"
-                    : "請保留以下案件追蹤編號，供秘書處審核與後續進度查詢："}
+                    : "請保留以下案件追蹤編號，供聯盟團隊審核與後續進度查詢："}
                 </p>
                 <div className="inline-block px-5 py-2.5 rounded-xl bg-[#0A1929] border border-[#C8B182]/50 font-mono text-lg font-bold text-[#F5E9C8]">
                   {trackingResult}
@@ -771,8 +771,8 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
                       ? "A confirmation email with this tracking code has been sent to your verified address."
                       : "追蹤碼確認信已寄送至您的驗證信箱。"
                     : isEn
-                      ? "Saved securely in D1. Email delivery activates once Email Sending is enabled for the sender domain."
-                      : "已安全寫入 D1（寄信網域完成 Email Sending 開通後將同步自動寄出確認信）。"}
+                      ? "Your application is safely saved. Please keep your tracking code above; our team will follow up after review."
+                      : "您的申請已安全存檔，請記下上方案件編號，聯盟團隊審核後會主動與您聯繫。"}
                 </p>
                 <div>
                   <button
@@ -901,7 +901,7 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
                 <div className="pt-2 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1 text-[11px] text-[#F5F2EB]/60">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#C8B182]" />
-                    {isEn ? "No mailto redirect · Direct D1" : "免跳轉外部信箱・直寫 D1"}
+                    {isEn ? "Direct online submission · Private & secure" : "直接線上送出・個資安全保護"}
                   </span>
                   <button
                     type="submit"

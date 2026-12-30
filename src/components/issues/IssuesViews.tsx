@@ -22,29 +22,29 @@ import type { HeroIssueItem } from "@/types/issue";
 const AI_FRAUD_MILESTONES: TimelineMilestone[] = [
   {
     date: "2026-10",
-    title: "成立「AI 詐騙情資拆解實驗室」跨組織小組",
-    titleEn: "Launched the Cross-Org AI Fraud Intelligence Lab",
-    description: "整合 12 個社福與資安社群，建立匿名去識別通報格式與 PII 自動遮罩規則。",
+    title: "成立「AI 詐騙拆解實驗室」跨團體小隊",
+    titleEn: "Launched the Cross-Org AI Fraud Breakdown Lab",
+    description: "整合 12 個社福與資安社群，建立匿名通報格式與自動隱藏個資規則。",
     descriptionEn:
-      "United 12 civil-society and security communities around de-identified threat schemas and automated PII redaction.",
+      "United 12 civil-society and security communities around anonymous reporting and automatic personal-info hiding.",
     status: "done",
   },
   {
     date: "2026-12",
-    title: "發布雙受眾防詐急救包 v2.1 與線上通報站",
-    titleEn: "Released Dual-Audience Anti-Fraud Toolkit v2.1 & Portal",
-    description: "同步提供一般民眾 3 分鐘自測表與 NGO 15 分鐘冒名勸募應變 SOP。",
+    title: "發布民眾與團體防詐急救包 v2.1 與線上通報站",
+    titleEn: "Released Citizen & Nonprofit Anti-Fraud Toolkit v2.1 & Portal",
+    description: "同步提供一般民眾 3 分鐘自測表與公益團體 15 分鐘冒名勸募緊急處理步驟。",
     descriptionEn:
-      "Shipped the 3-minute citizen risk scorer alongside the 15-minute NGO spoofed-charity incident SOP.",
+      "Shipped the 3-minute citizen risk check alongside the 15-minute nonprofit spoofed-charity response guide.",
     status: "active",
   },
   {
     date: "2027-Q1",
-    title: "推出多語高齡防詐有聲教案與 30 個社區據點巡迴",
+    title: "推出多語高齡防詐有聲教材與 30 個社區據點巡迴",
     titleEn: "Multilingual Senior Audio Kits & 30-Hub Community Rollout",
-    description: "由聯盟雙邊點數生態投票支持錄製台語、客語、越南語與印尼語版本。",
+    description: "由公益點數投票支持錄製台語、客語、越南語與印尼語版本。",
     descriptionEn:
-      "Funded through bilateral civic points voting to produce audio guides across four regional languages.",
+      "Guided by civic points community voting to produce audio guides across four regional languages.",
     status: "upcoming",
   },
 ];
@@ -95,7 +95,7 @@ export function IssuesOverviewClient({ issues }: { issues: HeroIssueItem[] }) {
                 <span className="tabular-nums-strict text-xs font-semibold text-[var(--color-ink-muted)]">
                   {isEn
                     ? `Open Intake · ${issue.stats.activeTasks} missions open for application`
-                    : `開放情資通報 · ${issue.stats.activeTasks} 項任務接受申請中`}
+                    : `開放匿名通報 · ${issue.stats.activeTasks} 項任務接受申請中`}
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-[var(--color-trust-navy)]">
@@ -159,8 +159,8 @@ export function AiSecurityHubClient() {
         </h1>
         <p className="text-sm sm:text-base text-slate-100 max-w-3xl leading-relaxed">
           {isEn
-            ? "Confronting generative voice cloning, deepfake video calls, and spoofed NGO fundraising with dual-audience playbooks—separating practical citizen self-defense from organizational security governance."
-            : "面對生成式語音克隆、Deepfake 深偽視訊與假冒 NGO 釣魚勸募，我們將防禦知識拆分為「一般民眾即時自保」與「NGO／企業決策者治理 SOP」，並透過開放論壇與遠端義工即時更新情資。"}
+            ? "Confronting generative voice cloning, deepfake video calls, and spoofed NGO fundraising with clear playbooks—separating practical citizen self-defense from organizational safety checklists."
+            : "面對 AI 變聲、AI 換臉視訊（Deepfake）與假冒公益團體釣魚勸募，我們將防禦指南清楚分為「一般民眾即時自保」與「公益團體／企業安全處理步驟」，並透過開放討論區與遠端義工即時更新案例。"}
         </p>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -169,7 +169,7 @@ export function AiSecurityHubClient() {
             className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-action-coral)] hover:bg-[var(--color-action-coral-hover)] px-5 py-2.5 text-sm font-bold text-white transition-colors"
           >
             <span>
-              {isEn ? "Submit De-Identified AI Scam Report" : "立即去識別通報可疑 AI 詐騙"}
+              {isEn ? "Submit Anonymous AI Scam Report" : "立即匿名通報可疑 AI 詐騙"}
             </span>
             <ArrowRight className="w-4 h-4" />
           </Link>
@@ -177,7 +177,7 @@ export function AiSecurityHubClient() {
             href="/volunteer?issue=ai-security-anti-fraud"
             className="inline-flex items-center gap-2 rounded-lg border border-white/35 bg-white/10 hover:bg-white/20 px-5 py-2.5 text-sm font-bold text-white transition-colors"
           >
-            <span>{isEn ? "Claim Anti-Fraud Missions" : "認領防詐優先義工任務"}</span>
+            <span>{isEn ? "Join Anti-Fraud Missions" : "認領防詐優先義工任務"}</span>
           </Link>
         </div>
       </section>
@@ -194,13 +194,13 @@ export function AiSecurityHubClient() {
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-extrabold text-[var(--color-trust-navy)]">
-              {isEn ? "Related Forum Threads & Verified Analyses" : "關聯論壇熱議與已驗證拆解"}
+              {isEn ? "Related Forum Threads & Confirmed Guides" : "關聯討論區熱議與已確認整理"}
             </h2>
             <Link
               href="/forum?issue=ai-security-anti-fraud"
               className="text-sm font-bold text-[var(--color-trust-navy)] hover:text-[var(--color-action-coral)]"
             >
-              {isEn ? "All Discussions →" : "全部論壇討論 →"}
+              {isEn ? "All Discussions →" : "全部討論 →"}
             </Link>
           </div>
           <div className="space-y-3">
@@ -210,12 +210,12 @@ export function AiSecurityHubClient() {
                   {t.verified && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-2.5 py-0.5 font-bold">
                       <BadgeCheck className="w-3.5 h-3.5" />
-                      {isEn ? "Verified Analysis" : "Verified 已驗證"}
+                      {isEn ? "Confirmed" : "已確認"}
                     </span>
                   )}
                   {t.bountyPoints && (
                     <span className="tabular-nums-strict rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 font-bold text-amber-800">
-                      {isEn ? `Bounty +${t.bountyPoints} WP` : `懸賞 +${t.bountyPoints} WP`}
+                      {isEn ? `Reward +${t.bountyPoints} pts` : `獎勵 +${t.bountyPoints} 點`}
                     </span>
                   )}
                 </div>
@@ -251,7 +251,7 @@ export function AiSecurityHubClient() {
               href="/volunteer?issue=ai-security-anti-fraud"
               className="text-sm font-bold text-[var(--color-action-coral)] hover:underline"
             >
-              {isEn ? "View More →" : "認領更多 →"}
+              {isEn ? "View More →" : "查看更多 →"}
             </Link>
           </div>
           <div className="space-y-3">
@@ -262,7 +262,7 @@ export function AiSecurityHubClient() {
                     {isEn ? task.organizationEn : task.organization}
                   </span>
                   <span className="tabular-nums-strict inline-flex items-center gap-1 rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-2.5 py-0.5 font-bold">
-                    <Coins className="w-3.5 h-3.5" />+{task.rewardPoints} WP
+                    <Coins className="w-3.5 h-3.5" />+{task.rewardPoints} {isEn ? "pts" : "點"}
                   </span>
                 </div>
                 <h3 className="text-base font-bold text-[var(--color-ink-primary)]">
@@ -277,7 +277,7 @@ export function AiSecurityHubClient() {
                     href={`/volunteer?task=${task.id}`}
                     className="rounded-lg bg-[var(--color-action-coral)] px-3 py-1.5 font-bold text-white"
                   >
-                    {isEn ? "Claim Now" : "立即認領"}
+                    {isEn ? "Join Now" : "立即加入"}
                   </Link>
                 </div>
               </article>
@@ -299,24 +299,24 @@ export function IssueDetailClient({ issue }: { issue: HeroIssueItem }) {
       date: "2026-Q3",
       title: `啟動「${issue.shortTabLabel}」聯盟倡議與盤點`,
       titleEn: `Initiated "${issue.shortTabLabelEn}" Coalition Scoping`,
-      description: "蒐集第一線社福組織與公民社群痛點，定義公開行動指標。",
+      description: "蒐集第一線社福組織與公民社群難題，定義公開行動指標。",
       descriptionEn:
         "Gathered frontline civil-society needs and published open impact benchmarks.",
       status: "done",
     },
     {
       date: "2026-Q4",
-      title: "開放共筆指引與遠端義工微任務上線",
-      titleEn: "Open Playbooks & Remote Micro-Tasks Live",
-      description: `開放 ${issue.stats.workingGroups} 個專題工作小組與 ${issue.stats.activeTasks} 項遠端義工微任務，歡迎理念相同的夥伴申請加入。`,
-      descriptionEn: `Opening ${issue.stats.workingGroups} thematic working groups and ${issue.stats.activeTasks} remote volunteer missions—welcoming mission-aligned contributors to apply.`,
+      title: "開放共筆指引與遠端義工小任務上線",
+      titleEn: "Open Playbooks & Remote Starter Tasks Live",
+      description: `開放 ${issue.stats.workingGroups} 個行動小隊與 ${issue.stats.activeTasks} 項遠端義工小任務，歡迎理念相同的夥伴申請加入。`,
+      descriptionEn: `Opening ${issue.stats.workingGroups} action groups and ${issue.stats.activeTasks} remote volunteer missions—welcoming mission-aligned contributors to apply.`,
       status: "active",
     },
     {
       date: "2027-Q1",
       title: "發布年度公開影響力與政策建議書",
       titleEn: "Annual Open Impact & Policy Recommendations",
-      description: "彙整經驗證案例，向公私部門與跨國公民社會公開分享成果。",
+      description: "彙整經確認的案例，向公私部門與跨國公民社會公開分享成果。",
       descriptionEn:
         "Synthesizing verified cases into open policy recommendations for public and civic partners.",
       status: "upcoming",
@@ -440,7 +440,7 @@ export function IssueDetailClient({ issue }: { issue: HeroIssueItem }) {
                   {isEn ? task.titleEn : task.title}
                 </div>
                 <div className="text-xs text-[var(--color-eco-teal-deep)] font-semibold mt-1 tabular-nums-strict">
-                  +{task.rewardPoints} WP · {isEn ? task.estimatedHoursEn : task.estimatedHours}
+                  +{task.rewardPoints} {isEn ? "pts" : "點"} · {isEn ? task.estimatedHoursEn : task.estimatedHours}
                 </div>
               </Link>
             ))

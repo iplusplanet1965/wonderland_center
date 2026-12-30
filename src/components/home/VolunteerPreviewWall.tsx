@@ -22,7 +22,7 @@ export function VolunteerPreviewWall() {
             id="volunteer-wall-heading"
             className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)] mt-1"
           >
-            {isEn ? "Featured Volunteer Missions (Remote-First)" : "精選義工任務牆（遠端微任務優先）"}
+            {isEn ? "Featured Volunteer Missions (Online-First)" : "精選義工任務牆（線上小任務優先）"}
           </h2>
         </div>
         <Link
@@ -59,7 +59,7 @@ export function VolunteerPreviewWall() {
                   </span>
 
                   <span className="tabular-nums-strict inline-flex items-center gap-1 rounded-full bg-[var(--color-eco-teal-soft)] text-[var(--color-eco-teal-deep)] px-2.5 py-0.5 text-xs font-bold">
-                    <Coins className="w-3.5 h-3.5" aria-hidden="true" />+{task.rewardPoints} WP
+                    <Coins className="w-3.5 h-3.5" aria-hidden="true" />+{task.rewardPoints} {isEn ? "pts" : "點"}
                   </span>
                 </div>
 

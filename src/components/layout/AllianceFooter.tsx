@@ -42,8 +42,8 @@ export function AllianceFooter() {
           </div>
           <p className="text-xs text-slate-400 mb-5 leading-relaxed">
             {isEn
-              ? "We welcome mission-aligned NGOs, community hubs, and volunteers who share our vision for AI safety and digital privacy—applications open. Official communities are also launching across Facebook, Instagram, YouTube, and X (x.com) with unified forum account onboarding."
-              : "我們歡迎認同 AI 防詐與數位隱私理念的公益團體與義工夥伴一起加入，接受申請中。聯盟亦將陸續於 Facebook、Instagram、YouTube 與 X（x.com）推出公開社群，同步提供論壇帳號申請與審核加入機制。"}
+              ? "We welcome mission-aligned nonprofits, community hubs, and everyday volunteers who want to stop scams—no tech background required."
+              : "我們歡迎痛恨詐騙、認同隱私保護理念的公益團體與熱心民眾一起加入，免電腦專長也能從 10 分鐘小任務開始幫忙。"}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {ALLIANCE_PARTNERS.map((partner) => (
@@ -76,22 +76,22 @@ export function AllianceFooter() {
             <BrandLogo dark />
             <p className="text-sm text-slate-300 leading-relaxed">
               {isEn
-                ? "An international-standard civil society and NGO coalition platform combining AI anti-fraud threat intelligence, thematic working groups, remote micro-volunteering, and an auditable double-entry civic points ledger."
-                : "國際標準公民社會與 NGO 聯盟平台。結合 AI 資訊安全防詐情資、跨組織工作小組、遠端義工任務與透明複式點數帳本，用隱私優先的科技守護脆弱族群與公共信任。"}
+                ? "A civic anti-fraud coalition uniting everyday volunteers, community hubs, and nonprofits around anonymous scam warnings, easy-to-read safety guides, and transparent impact points."
+                : "結合熱心公民、社區據點與公益團體的反詐合作平台。透過匿名詐騙回報、長輩看得懂的防詐指引與公開透明的公益點數，一起守護家人與社會信任。"}
             </p>
             <div className="rounded-xl bg-white/5 border border-teal-400/25 p-4 text-xs text-slate-200 space-y-2">
               <div className="flex items-center gap-2 font-bold text-teal-300">
                 <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
                   {isEn
-                    ? "Privacy, PII De-Identification & Non-Custodial Pledge"
-                    : "隱私保護、個資去識別與合規隔離宣告"}
+                    ? "Privacy Protection & Non-Financial Pledge"
+                    : "個資保護與純公益安全承諾"}
                 </span>
               </div>
               <p className="leading-relaxed text-slate-300">
                 {isEn
-                  ? "All scam reports and forum posts follow strict de-identification standards—never submit real names, national IDs, medical records, or bank numbers. Our points system runs on an off-chain double-entry ledger and never generates, stores, or touches any blockchain private keys."
-                  : "所有詐騙通報與論壇貼文均採去識別化原則，嚴禁張貼真實姓名、病歷、身分證字號與銀行帳戶。點數系統採鏈下複式記帳，本網站絕不生成、儲存或經手任何區塊鏈私鑰。"}
+                  ? "Never share real names, national IDs, medical records, or bank numbers—our system also auto-hides personal details before saving. All points are strictly non-financial civic records; this site never generates, stores, or touches any cryptocurrency private keys."
+                  : "請勿張貼真實姓名、病歷、身分證字號與銀行帳戶，系統在存檔前也會自動幫您打碼隱藏。本網站點數純屬公益貢獻紀錄，不涉金錢交易，絕不生成、儲存或索取任何虛擬貨幣私鑰。"}
               </p>
             </div>
           </div>
@@ -213,7 +213,7 @@ export function AllianceFooter() {
               {isEn ? "Terms of Service" : "服務條款"}
             </Link>
             <span>·</span>
-            <span>{isEn ? "WCAG 2.1 AA Accessible" : "WCAG 2.1 AA 無障礙標準"}</span>
+            <span>{isEn ? "Accessible & Large-Print Friendly" : "無障礙與大字友善"}</span>
           </div>
         </div>
       </div>

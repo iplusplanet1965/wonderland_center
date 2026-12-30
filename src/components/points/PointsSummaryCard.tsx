@@ -11,7 +11,7 @@ export function PointsSummaryCard({ wallet }: { wallet: UserWalletProfile }) {
 
   return (
     <section
-      aria-label={isEn ? "Dual-track points and reputation summary" : "雙軌點數與聲譽總覽"}
+      aria-label={isEn ? "Civic points and trust score summary" : "公益點數與榮譽積分總覽"}
       className="space-y-4"
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -19,13 +19,15 @@ export function PointsSummaryCard({ wallet }: { wallet: UserWalletProfile }) {
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-eco-teal-deep)]">
             <ShieldCheck className="w-4 h-4" />
             <span>
-              Dual-Track Account · {isEn ? wallet.displayNameEn ?? "Haven of Hope Volunteer" : wallet.displayName}
+              {isEn
+                ? `Volunteer Account · ${wallet.displayNameEn ?? "Haven of Hope Volunteer"}`
+                : `志工帳號 · ${wallet.displayName}`}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)] mt-1">
             {isEn
-              ? "Bilateral Points Hub & Immutable Double-Entry Ledger"
-              : "雙邊共用點數中心與不可變複式帳本"}
+              ? "Civic Points Hub & Public Impact Log"
+              : "公益點數中心與公開紀錄"}
           </h1>
         </div>
 
@@ -41,15 +43,15 @@ export function PointsSummaryCard({ wallet }: { wallet: UserWalletProfile }) {
             }`}
             title={
               isEn
-                ? "Locked by ENABLE_TAIUS_COIN_BRIDGE feature flag during Phase 1"
-                : "受 ENABLE_TAIUS_COIN_BRIDGE Feature Flag 鎖定，Phase 1 不開放錢包連結"
+                ? "Points stay strictly inside the platform; external wallet linking is disabled"
+                : "目前採站內純公益點數紀錄，不開放外部錢包連結"
             }
           >
             <Lock className="w-4 h-4 shrink-0" />
             <span>
               {isEn
-                ? "Connect TaiUS Coin Wallet (Coming Soon)"
-                : "連結台美幣錢包（即將推出）"}
+                ? "External Wallet (Not Enabled)"
+                : "不開放外部虛擬錢包連結"}
             </span>
           </button>
         </div>
@@ -59,7 +61,7 @@ export function PointsSummaryCard({ wallet }: { wallet: UserWalletProfile }) {
         <div className="ngo-card p-6 border-t-4 border-t-[var(--color-eco-teal)] space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-[var(--color-eco-teal-deep)]">
             <span>
-              {isEn ? "Available WonderPoints" : "可用雙邊流通點數（WonderPoints）"}
+              {isEn ? "Available Civic Points (WP)" : "可用公益點數（WP）"}
             </span>
             <Coins className="w-4 h-4" />
           </div>
@@ -68,18 +70,20 @@ export function PointsSummaryCard({ wallet }: { wallet: UserWalletProfile }) {
             className="tabular-nums-strict text-3xl font-extrabold text-[var(--color-trust-navy)]"
           >
             {wallet.pointsBalance.toLocaleString("en-US")}{" "}
-            <span className="text-sm font-bold text-[var(--color-eco-teal-deep)]">WP</span>
+            <span className="text-sm font-bold text-[var(--color-eco-teal-deep)]">
+              {isEn ? "pts" : "點"}
+            </span>
           </div>
           <p className="text-xs text-[var(--color-ink-muted)]">
             {isEn
-              ? "Derived strictly from SETTLED entries in the append-only ledger; usable for civic grant voting and partner resource redemption."
-              : "由不可變複式帳本 SETTLED 分錄彙總計算，可用於專案投票分配與合作夥伴資源兌換。"}
+              ? "Verified points ready to use for voting on anti-fraud projects or reserving workshop seats."
+              : "已完成審核並入帳的公益點數，可用來投票支持防詐專案或兌換公益學習資源。"}
           </p>
         </div>
 
         <div className="ngo-card p-6 border-t-4 border-t-amber-500 space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-amber-800">
-            <span>{isEn ? "Pending Verification Points" : "審核中待結算點數"}</span>
+            <span>{isEn ? "Pending Review Points" : "審核中點數"}</span>
             <Clock className="w-4 h-4" />
           </div>
           <div
@@ -87,19 +91,19 @@ export function PointsSummaryCard({ wallet }: { wallet: UserWalletProfile }) {
             className="tabular-nums-strict text-3xl font-extrabold text-amber-800"
           >
             {wallet.pendingPoints.toLocaleString("en-US")}{" "}
-            <span className="text-sm font-bold">WP</span>
+            <span className="text-sm font-bold">{isEn ? "pts" : "點"}</span>
           </div>
           <p className="text-xs text-[var(--color-ink-muted)]">
             {isEn
-              ? "From newly submitted scam reports or micro-tasks; automatically settles once verified by a working group."
-              : "來自新提交的詐騙通報或義工微任務，經工作小組 Verified 複核後自動轉入可用餘額。"}
+              ? "From newly submitted scam reports or actions; credited automatically once confirmed by our volunteer team."
+              : "來自您剛提交的防詐通報或行動任務，經志工團隊確認後就會自動入帳。"}
           </p>
         </div>
 
         <div className="ngo-card p-6 border-t-4 border-t-[var(--color-trust-navy)] space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-[var(--color-trust-navy)]">
             <span>
-              {isEn ? "Non-Transferable Reputation" : "不可轉讓聲譽積分（Reputation）"}
+              {isEn ? "Community Trust Score (Non-Transferable)" : "榮譽積分（不可轉讓）"}
             </span>
             <Award className="w-4 h-4" />
           </div>
@@ -108,16 +112,18 @@ export function PointsSummaryCard({ wallet }: { wallet: UserWalletProfile }) {
             className="tabular-nums-strict text-3xl font-extrabold text-[var(--color-trust-navy)]"
           >
             {wallet.reputationScore.toLocaleString("en-US")}{" "}
-            <span className="text-sm font-bold text-[var(--color-ink-muted)]">REP</span>
+            <span className="text-sm font-bold text-[var(--color-ink-muted)]">
+              {isEn ? "pts" : "分"}
+            </span>
           </div>
           <p className="text-xs text-[var(--color-ink-muted)]">
             {isEn ? (
               <>
-                Represents verified civic credibility—<strong>permanently non-transferable, non-tradable, and off-chain</strong> to prevent governance gaming.
+                Reflects your long-term anti-fraud credibility—<strong>permanently non-transferable and non-tradable</strong> so genuine helpers earn recognition.
               </>
             ) : (
               <>
-                代表公信力與專業驗證紀錄，<strong>永不可轉讓、不可交易或上鏈</strong>，防範刷點操縱治理。
+                記錄您長期的防詐貢獻與公信力，<strong>無法轉讓或交易</strong>，讓真正付出的人獲得肯定。
               </>
             )}
           </p>

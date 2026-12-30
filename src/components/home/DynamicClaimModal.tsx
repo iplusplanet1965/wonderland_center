@@ -5,9 +5,15 @@ import { AlertTriangle, CheckCircle2, LogIn, ShieldCheck, UserCheck, X } from "l
 import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { sanitizePiiText } from "@/lib/security/piiSanitizer";
+import {
+  getFriendlyProviderLabel,
+  getFriendlyRoleLabel,
+  humanizePublicText,
+} from "@/config/plainLanguage";
 import type {
   ActorType,
   DynamicFieldDefinition,
+  SwarmMetadataRecord,
   TaskClaimRecord,
   TaskTemplateRecord,
 } from "@/types/template";
@@ -18,12 +24,14 @@ interface DynamicClaimModalProps {
   template: TaskTemplateRecord | null;
   onClose: () => void;
   onClaimed: (claim: TaskClaimRecord, updatedTemplate: TaskTemplateRecord) => void;
+  roleMap?: Map<string, SwarmMetadataRecord>;
 }
 
 export function DynamicClaimModal({
   template,
   onClose,
   onClaimed,
+  roleMap,
 }: DynamicClaimModalProps) {
   const { isEn } = useLocale();
   const { member, providers } = useMemberPortal();
@@ -68,12 +76,15 @@ export function DynamicClaimModal({
   if (!template) return null;
 
   const en = template.extra_metadata?.i18n?.en;
-  const title = isEn && en ? en.title : template.title;
-  const summary = isEn && en ? en.summary : template.summary;
-  const timeLabel = isEn && en ? en.time_label : template.effort.time_label;
-  const rewardLabel = isEn && en ? en.reward_label : template.incentive.reward_label;
-  const steps = isEn && en?.steps ? en.steps : template.steps;
+  const title = humanizePublicText(isEn && en ? en.title : template.title, isEn);
+  const summary = humanizePublicText(isEn && en ? en.summary : template.summary, isEn);
+  const timeLabel = humanizePublicText(isEn && en ? en.time_label : template.effort.time_label, isEn);
+  const rewardLabel = humanizePublicText(isEn && en ? en.reward_label : template.incentive.reward_label, isEn);
+  const steps = (isEn && en?.steps ? en.steps : template.steps).map((s) =>
+    humanizePublicText(s, isEn)
+  );
   const remaining = Math.max(0, template.capacity.slots_total - template.capacity.slots_claimed);
+  const roleLabel = getFriendlyRoleLabel(template.extra_metadata?.swarm_role, isEn, roleMap);
 
   function startOAuthForTemplate(provider: "google" | "microsoft") {
     if (!template) return;
@@ -185,13 +196,13 @@ export function DynamicClaimModal({
               <span className="px-2 py-0.5 rounded-full bg-[#103A40]/90 border border-[#C8B182]/40 text-[#F5E9C8] font-semibold">
                 {rewardLabel}
               </span>
-              {template.extra_metadata?.swarm_role && (
-                <span className="px-2 py-0.5 rounded-full bg-[#D97736]/85 border border-orange-200/35 text-white font-semibold uppercase tracking-wide">
-                  {template.extra_metadata.swarm_role}
+              {roleLabel && (
+                <span className="px-2 py-0.5 rounded-full bg-[#D97736]/85 border border-orange-200/35 text-white font-semibold">
+                  {roleLabel}
                 </span>
               )}
               <span className="px-2 py-0.5 rounded-full bg-[#0A1929]/80 border border-white/20 text-[#F5F2EB]/85">
-                {template.governance.license}
+                {isEn ? "Open Public Resource" : "免費開放共享"}
               </span>
             </div>
             <h3
@@ -209,15 +220,15 @@ export function DynamicClaimModal({
 
           <div className="grid grid-cols-3 gap-2.5 text-xs">
             <div className="p-2.5 rounded-xl bg-[#0A1929]/80 border border-[#C8B182]/20">
-              <div className="text-[#F5F2EB]/55 text-[11px]">{isEn ? "Effort" : "預估投入"}</div>
+              <div className="text-[#F5F2EB]/55 text-[11px]">{isEn ? "Time Needed" : "所需時間"}</div>
               <div className="text-[#F5E9C8] font-semibold mt-0.5">{timeLabel}</div>
             </div>
             <div className="p-2.5 rounded-xl bg-[#0A1929]/80 border border-[#C8B182]/20">
-              <div className="text-[#F5F2EB]/55 text-[11px]">{isEn ? "Incentive" : "獎勵與紀錄"}</div>
+              <div className="text-[#F5F2EB]/55 text-[11px]">{isEn ? "Points Earned" : "完成回饋"}</div>
               <div className="text-[#F5E9C8] font-semibold mt-0.5">{rewardLabel}</div>
             </div>
             <div className="p-2.5 rounded-xl bg-[#0A1929]/80 border border-[#C8B182]/20">
-              <div className="text-[#F5F2EB]/55 text-[11px]">{isEn ? "Open Capacity" : "開放名額"}</div>
+              <div className="text-[#F5F2EB]/55 text-[11px]">{isEn ? "Open Spots" : "開放名額"}</div>
               <div className="tabular-nums-strict text-emerald-300 font-semibold mt-0.5">
                 {isEn
                   ? `${remaining} / ${template.capacity.slots_total} open`
@@ -228,7 +239,7 @@ export function DynamicClaimModal({
 
           <div>
             <div className="text-xs font-semibold text-[#C8B182] uppercase tracking-wider mb-1.5">
-              {isEn ? "Execution Steps & Deliverables" : "模板執行步驟與交付物"}
+              {isEn ? "How to Help (Simple Steps)" : "怎麼幫忙？（只要簡單幾步）"}
             </div>
             <ul className="space-y-1 text-xs text-[#F5F2EB]/85 list-disc pl-5">
               {steps.map((step) => (
@@ -244,13 +255,13 @@ export function DynamicClaimModal({
                 <div className="space-y-1">
                   <div className="text-xs sm:text-sm font-bold text-[#F5E9C8]">
                     {isEn
-                      ? "Sign in to Join the Anti-Fraud Swarm"
-                      : "請先登入以加入打詐蜂群並綁定護照"}
+                      ? "Sign in Free to Join This Action"
+                      : "免費登入即可加入這個防詐任務"}
                   </div>
                   <p className="text-xs text-[#F5F2EB]/75 leading-relaxed">
                     {isEn
-                      ? "Authenticate with Google or Microsoft OAuth (no passwords stored) to track your claims in your Swarm Passport, submit deliverables online, and earn verified WP & Credit."
-                      : "使用 Google 或 Microsoft OAuth（不儲存密碼、不消耗 M365 授權）完成登入，即可自動預填資料、保存於「我的蜂群護照」、線上交件並累積核實點數。登入後將自動回到此樣板。"}
+                      ? "Sign in free with your existing Google or Microsoft account (no new passwords) to save progress, submit your contribution online, and earn points. You will return right back to this action."
+                      : "使用您現有的 Google 或 Microsoft 帳號免費登入（免記新密碼），就能保存任務進度、線上回報成果並累積公益點數。登入後會自動回到這個任務。"}
                   </p>
                 </div>
               </div>
@@ -264,11 +275,11 @@ export function DynamicClaimModal({
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                     {providers.google && providers.sessionReady
                       ? isEn
-                        ? "Ready"
-                        : "已啟用"
+                        ? "Available"
+                        : "可使用"
                       : isEn
-                        ? "OAuth"
-                        : "OAuth"}
+                        ? "Safe Sign-In"
+                        : "安全登入"}
                   </span>
                 </button>
                 <button
@@ -280,11 +291,11 @@ export function DynamicClaimModal({
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/20 text-white">
                     {providers.microsoft && providers.sessionReady
                       ? isEn
-                        ? "Ready"
-                        : "已啟用"
+                        ? "Available"
+                        : "可使用"
                       : isEn
-                        ? "OAuth"
-                        : "OAuth"}
+                        ? "Safe Sign-In"
+                        : "安全登入"}
                   </span>
                 </button>
               </div>
@@ -295,7 +306,7 @@ export function DynamicClaimModal({
                 <div className="inline-flex items-center gap-1.5 text-xs text-emerald-300 font-semibold">
                   <UserCheck className="w-4 h-4" />
                   <span>
-                    {member.oauth_provider.toUpperCase()} · {member.display_name}
+                    {getFriendlyProviderLabel(member.oauth_provider, isEn)} · {member.display_name}
                   </span>
                 </div>
                 {template.capacity.actor_eligibility.length > 1 && (
@@ -470,7 +481,7 @@ export function DynamicClaimModal({
           <div className="pt-1 flex items-center justify-between gap-2.5">
             <span className="inline-flex items-center gap-1 text-[11px] text-[#F5F2EB]/60">
               <ShieldCheck className="w-3.5 h-3.5 text-[#C8B182]" />
-              {isEn ? "PII-safe & CC BY-SA 4.0" : "PII 自動保護・CC BY-SA 4.0"}
+              {isEn ? "Personal info auto-hidden · Open resource" : "自動隱藏個資・免費開放共享"}
             </span>
             <div className="flex items-center gap-2">
               <button

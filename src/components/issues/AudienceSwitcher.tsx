@@ -83,7 +83,7 @@ const SCAM_SCRIPT_LIBRARY = [
       "Hang up immediately. Call back using the number already saved in your contacts and verify your pre-agreed family safe word.",
   },
   {
-    title: "Deepfake 深偽視訊 × 冒充主管／檢警",
+    title: "AI 換臉視訊（Deepfake）× 冒充主管／檢警",
     titleEn: "Deepfake Video × Executive or Official Impersonation",
     risk: "極高風險",
     riskEn: "Critical Risk",
@@ -104,7 +104,7 @@ const SCAM_SCRIPT_LIBRARY = [
       "Ask the caller to turn sideways and pass a hand across their face. Law enforcement and banks never require transfers to 'escrow' accounts.",
   },
   {
-    title: "生成式釣魚 × 假冒 NGO 緊急勸募",
+    title: "AI 釣魚信 × 假冒公益團體緊急勸募",
     titleEn: "Generative Phishing × Spoofed NGO Relief Appeals",
     risk: "高風險",
     riskEn: "High Risk",
@@ -131,17 +131,17 @@ const NGO_AUDIT_CHECKLIST = [
     id: "n1",
     category: "郵件防偽",
     categoryEn: "Email Auth",
-    item: "組織網域已完整設定 SPF、DKIM 與 DMARC（建議 `p=quarantine` 或 `p=reject`），防範假冒勸募信。",
+    item: "組織網域已完整設定 SPF、DKIM 與 DMARC（信箱防冒名設定，建議設為隔離或拒收），防範假冒勸募信。",
     itemEn:
-      "Enforce SPF, DKIM, and DMARC (`p=quarantine` or `p=reject`) across all organization domains to stop spoofed donation emails.",
+      "Set up SPF, DKIM, and DMARC (anti-spoofing email checks, set to quarantine or reject) across organization domains to stop fake donation emails.",
   },
   {
     id: "n2",
     category: "帳密防線",
-    categoryEn: "MFA Defense",
-    item: "所有幹部、財務與粉專管理員帳號皆啟用硬體金鑰或 App MFA（禁用純簡訊驗證碼）。",
+    categoryEn: "2FA Defense",
+    item: "所有幹部、財務與粉專管理員帳號皆啟用硬體金鑰或 App 雙重驗證（避免僅用簡訊驗證碼）。",
     itemEn:
-      "Require hardware passkeys or authenticator-app MFA for all leadership, finance, and social-media admin accounts.",
+      "Require hardware passkeys or authenticator-app 2FA for all leadership, finance, and social-media admin accounts.",
   },
   {
     id: "n3",
@@ -153,17 +153,17 @@ const NGO_AUDIT_CHECKLIST = [
   },
   {
     id: "n4",
-    category: "案主隱私",
-    categoryEn: "Beneficiary PII",
-    item: "禁止將未去識別化的案主姓名、病歷與對話紀錄直接貼入公有 AI 工具進行摘要或翻譯。",
+    category: "服務對象隱私",
+    categoryEn: "Client Privacy",
+    item: "禁止將尚未隱藏姓名、病歷與對話紀錄的真實資料直接貼入公開 AI 工具做摘要或翻譯。",
     itemEn:
-      "Prohibit pasting unredacted beneficiary names, medical records, or case notes into public consumer AI tools.",
+      "Prohibit pasting unredacted client names, medical records, or case notes into public consumer AI tools.",
   },
   {
     id: "n5",
     category: "志工交接",
     categoryEn: "Offboarding",
-    item: "建立最小權限與離任 24 小時內撤銷雲端硬碟／表單權限的標準作業流程。",
+    item: "建立最小權限與離任 24 小時內收回雲端硬碟／表單權限的標準步驟。",
     itemEn:
       "Enforce least-privilege access and revoke shared drive/form credentials within 24 hours of volunteer offboarding.",
   },
@@ -197,7 +197,7 @@ export function AudienceSwitcher() {
   return (
     <section
       id="toolkit"
-      aria-label={isEn ? "Dual-audience anti-fraud switcher" : "雙受眾防詐指引切換"}
+      aria-label={isEn ? "Citizen and NGO anti-fraud guide switcher" : "一般民眾與公益團體防詐指引切換"}
       className="space-y-6"
     >
       {/* Dual Audience Tabs */}
@@ -216,8 +216,8 @@ export function AudienceSwitcher() {
           <User className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span>
             {isEn
-              ? "Citizens Self-Defense (Deepfake & Voice Clone Check)"
-              : "一般民眾自保專區（Deepfake／語音克隆辨識）"}
+              ? "Citizens Self-Defense (Fake Video & Voice Check)"
+              : "一般民眾自保專區（AI 換臉／變聲辨識）"}
           </span>
         </button>
 
@@ -235,8 +235,8 @@ export function AudienceSwitcher() {
           <Building2 className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span>
             {isEn
-              ? "NGOs, Enterprises & Policy Makers (Audit & SOP)"
-              : "NGO／企業／決策者專區（資安檢核與通報 SOP）"}
+              ? "NGOs & Enterprises (Safety Check & Guide)"
+              : "NGO／企業／決策者專區（安全檢核與處理步驟）"}
           </span>
         </button>
       </div>
@@ -468,8 +468,8 @@ export function AudienceSwitcher() {
                 <CheckCircle2 className="w-5 h-5 text-[var(--color-eco-teal)]" />
                 <h3 className="text-lg font-bold">
                   {isEn
-                    ? "15-Minute Spoofed Fundraising & Phishing Response SOP"
-                    : "遭冒名勸募／釣魚事件 15 分鐘通報 SOP"}
+                    ? "15-Minute Spoofed Fundraising & Phishing Response Guide"
+                    : "遭冒名勸募／釣魚事件 15 分鐘緊急處理步驟"}
                 </h3>
               </div>
               <ol className="space-y-3 text-sm text-[var(--color-ink-secondary)] list-decimal pl-5">
@@ -481,7 +481,7 @@ export function AudienceSwitcher() {
                     <li>
                       <strong>5–10 min (Dual Escalation):</strong> Report to anti-fraud authorities, file registrar/platform abuse tickets, and submit patterns to our{" "}
                       <Link href="/report-scam" className="font-bold text-[var(--color-action-coral)] underline">
-                        De-Identified Scam Portal
+                        Anonymous Scam Portal
                       </Link>
                       .
                     </li>
@@ -497,7 +497,7 @@ export function AudienceSwitcher() {
                     <li>
                       <strong>5–10 分鐘（雙重通報）：</strong>通報 165 反詐騙、向網域註冊商／社群平台提交釣魚下架申請，並於本聯盟{" "}
                       <Link href="/report-scam" className="font-bold text-[var(--color-action-coral)] underline">
-                        去識別通報站
+                        匿名通報站
                       </Link>{" "}
                       共享特徵。
                     </li>
@@ -523,7 +523,7 @@ export function AudienceSwitcher() {
                       • <strong>Civil Society AI Anti-Fraud Whitepaper 2026</strong>: Advocating verified NGO domain allowlists and fast-track deepfake ad takedowns with telecoms and platforms.
                     </li>
                     <li>
-                      • <strong>Minimum PII Redaction Standard for NGOs</strong>: Zero-cost client-side redaction pipelines for human-rights, welfare, and patient-advocacy teams.
+                      • <strong>Minimum Client Privacy Standard for NGOs</strong>: Free client-side personal-data hiding guides for human-rights, welfare, and patient-advocacy teams.
                     </li>
                   </>
                 ) : (
@@ -532,7 +532,7 @@ export function AudienceSwitcher() {
                       • <strong>《公民社會 AI 詐騙防禦白皮書 2026》</strong>：倡議電信與平台建立「公益組織網域白名單與深偽廣告快速下架通道」。
                     </li>
                     <li>
-                      • <strong>《NGO 個資去識別最低標準》</strong>：針對人權、社福與病人自主團體提出零成本本地端 PII 遮罩工作流。
+                      • <strong>《公益團體保護個案隱私最低標準》</strong>：針對人權、社福與病人自主團體提出免費、直接在自己電腦隱藏個資的簡單做法。
                     </li>
                   </>
                 )}
@@ -548,7 +548,7 @@ export function AudienceSwitcher() {
                   href="/forum/groups#wg-ngo-privacy-clinic"
                   className="rounded-lg border border-[var(--color-trust-navy)] px-4 py-2 text-xs font-bold text-[var(--color-trust-navy)]"
                 >
-                  {isEn ? "Join Privacy Clinic Group" : "加入隱私義診工作小組"}
+                  {isEn ? "Join Privacy Clinic Group" : "加入隱私義診行動小隊"}
                 </Link>
               </div>
             </div>

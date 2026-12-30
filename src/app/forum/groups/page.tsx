@@ -17,9 +17,9 @@ const ALL_WORKING_GROUPS: WorkingGroupSummary[] = [
     nameEn: "Legal Compliance & Data Governance Group",
     focusArea: "政策倡議與法遵",
     focusAreaEn: "Policy & Legal Compliance",
-    description: "彙整詐騙通報證據保全指引、個資法去識別合規建議與跨國點數治理法制研究。",
+    description: "彙整詐騙通報證據保存步驟、個資保護合規建議與跨國點數治理法制研究。",
     descriptionEn:
-      "Publishes fraud evidence preservation guides, privacy-law redaction checklists, and cross-border civic points governance briefs.",
+      "Publishes fraud evidence preservation guides, privacy-law checklists, and cross-border civic points governance briefs.",
     memberCount: 38,
     openTasks: 4,
     issueSlug: "digital-privacy-data-sovereignty",

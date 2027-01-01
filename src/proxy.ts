@@ -36,6 +36,21 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(targetUrl, 301);
   }
 
+  // 1b. Preserve product-specific legacy CTA links and their tracking parameters.
+  if (request.method === "GET" || request.method === "HEAD") {
+    const ctaMatch = /^\/cta\/([a-z0-9]+)\/?$/i.exec(pathname);
+    if (ctaMatch) {
+      const slug = ctaMatch[1].toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(PRODUCT_REDIRECTS, slug)) {
+        const product = PRODUCT_REDIRECTS[slug];
+        return NextResponse.redirect(
+          `https://wonderland.expert/${product}/${request.nextUrl.search}`,
+          301,
+        );
+      }
+    }
+  }
+
   // 2. Preserve 10 legacy commercial product 301 redirects -> wonderland.expert
   const firstSegment = pathname.split("/").filter(Boolean)[0];
   if (firstSegment) {

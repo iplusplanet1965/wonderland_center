@@ -170,3 +170,7 @@ body {
 .skip-link:focus {
   left: 0;
 }
+
+#toolkit {
+  scroll-margin-top: 6rem;
+}

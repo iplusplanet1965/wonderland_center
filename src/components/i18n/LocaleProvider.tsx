@@ -73,6 +73,7 @@ export function LocaleProvider({
   }, [initialLocale]);
 
   useEffect(() => {
+    if (window.location.pathname !== "/") return;
     document.title =
       locale === "en"
         ? "Haven of Hope · wonderland.ngo | Global NGO Alliance & AI Anti-Fraud Platform"

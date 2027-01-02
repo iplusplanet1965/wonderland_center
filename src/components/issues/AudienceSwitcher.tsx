@@ -198,7 +198,7 @@ export function AudienceSwitcher() {
     <section
       id="toolkit"
       aria-label={isEn ? "Citizen and NGO anti-fraud guide switcher" : "一般民眾與公益團體防詐指引切換"}
-      className="space-y-6"
+      className="space-y-6 scroll-mt-24"
     >
       {/* Dual Audience Tabs */}
       <div className="ngo-card p-2 flex flex-col sm:flex-row gap-2">

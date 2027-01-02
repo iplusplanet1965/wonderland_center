@@ -19,6 +19,18 @@ export const metadata: Metadata = {
     type: "website",
     locale: "zh_TW",
     siteName: "Haven of Hope · wonderland.ngo",
+    images: [
+      {
+        url: "/images/watermoon/ai_fraud.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Haven of Hope · wonderland.ngo",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/images/watermoon/ai_fraud.jpg"],
   },
 };
 

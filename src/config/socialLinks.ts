@@ -7,8 +7,8 @@ export interface SocialLink {
   locales?: ('zh' | 'en')[];
 }
 
-// Data-driven social links. Only confirmed public channels as of 2027-01-02 16:37.
-// Per CMD-20270102-123.
+// Data-driven social links. Only confirmed public channels as of 2027-01-02.
+// Per CMD-20270102-123 + CMD-125 (en FB).
 export const SOCIAL_LINKS: SocialLink[] = [
   // Chinese homepage
   {
@@ -42,6 +42,14 @@ export const SOCIAL_LINKS: SocialLink[] = [
     labelZh: 'YouTube',
     labelEn: 'YouTube',
     icon: '📺',
+    locales: ['en'],
+  },
+  {
+    platform: 'Facebook',
+    url: 'https://www.facebook.com/profile.php?id=61598150860667',
+    labelZh: 'Facebook',
+    labelEn: 'Facebook (Haven of Hope)',
+    icon: '📘',
     locales: ['en'],
   },
 ];

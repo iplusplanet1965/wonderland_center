@@ -7,6 +7,7 @@ import { ALLIANCE_PARTNERS } from "@/config/homeData";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { SOCIAL_LINKS } from "@/config/socialLinks";
 
 export function AllianceFooter() {
   const { isEn } = useLocale();
@@ -194,6 +195,28 @@ export function AllianceFooter() {
                 ? "The Inaugural 2026 Annual Impact Report is published every Q1 under CC BY-SA 4.0."
                 : "年度影響力報告（2026 創始年報）將於每年 Q1 以 CC BY-SA 4.0 開放授權公開。"}
             </p>
+          </div>
+        </div>
+
+
+        {/* Social Links (data-driven, CMD-122/123) */}
+        <div className="pt-4 border-t border-white/10">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="text-xs font-bold uppercase tracking-wider text-teal-300">
+              {isEn ? "Follow Us" : "追蹤我們"}
+            </span>
+            {SOCIAL_LINKS.filter(link => !link.locales || link.locales.includes(isEn ? "en" : "zh")).map((link) => (
+              <a
+                key={link.url}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 px-3 py-1 text-slate-200 hover:text-white transition-colors"
+              >
+                {link.icon && <span aria-hidden="true">{link.icon}</span>}
+                <span>{isEn ? link.labelEn : link.labelZh}</span>
+              </a>
+            ))}
           </div>
         </div>
 

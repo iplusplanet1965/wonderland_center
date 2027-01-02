@@ -20,6 +20,7 @@ import {
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import { WaterMoonHero } from "@/components/home/WaterMoonHero";
+import { SOCIAL_LINKS } from "@/config/socialLinks";
 import {
   DynamicClaimModal,
   PENDING_CLAIM_TEMPLATE_KEY,
@@ -253,6 +254,26 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
         onFilterNgoMode={handleHeroNgoMode}
         onScrollToActionWall={scrollToGallery}
       />
+
+
+      {/* Compact social links near hero (CMD-122/123) */}
+      <div className="bg-[#0A1929] border-b border-[#C8B182]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-[#C8B182] font-medium">{isEn ? "Connect:" : "連結："}</span>
+          {SOCIAL_LINKS.filter(link => !link.locales || link.locales.includes(isEn ? "en" : "zh")).map((link) => (
+            <a
+              key={link.url}
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[#F5F2EB]/80 hover:text-white underline-offset-2 hover:underline"
+            >
+              {link.icon && <span>{link.icon}</span>}
+              <span>{isEn ? link.labelEn : link.labelZh}</span>
+            </a>
+          ))}
+        </div>
+      </div>
 
       {/* COMPACT RAPID ANTI-FRAUD BAR + 4 TRUST PRINCIPLES */}
       <section

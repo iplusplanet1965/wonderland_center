@@ -245,7 +245,7 @@ export function HeroIssueCarousel() {
                     {activeIssue.stats.activeTasks}
                   </div>
                   <div className="text-[11px] text-slate-200 mt-0.5">
-                    {isEn ? "Open Missions" : "開放認領任務"}
+                    {isEn ? "Volunteer Topics" : "義工服務主題"}
                   </div>
                 </div>
                 <div className="rounded-lg bg-white/10 px-2 py-3">

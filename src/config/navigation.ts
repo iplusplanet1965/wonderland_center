@@ -132,20 +132,18 @@ export const MAIN_NAVIGATION: NavItem[] = [
     },
     children: [
       {
-        label: "打詐蜂群義工介紹",
+        label: "義工服務介紹",
         labelEn: "Volunteer Introduction",
         description: "了解防詐義工如何協助整理與核對防詐資訊",
         descriptionEn: "Learn how anti-fraud volunteers organize and review safety information",
         href: "/volunteer",
       },
       {
-        label: "新手推薦防詐任務",
-        labelEn: "Beginner Actions",
-        description: "免電腦專長，花 10 分鐘就能幫上忙",
-        descriptionEn: "No IT background needed—start helping right away",
-        href: "/volunteer?issue=ai-security-anti-fraud",
-        badge: "急徵",
-        badgeEn: "Priority",
+        label: "義工可以怎麼幫忙",
+        labelEn: "How Volunteers Help",
+        description: "目前先提供義工服務介紹，線上報名尚未開放",
+        descriptionEn: "Volunteer introduction only; online registration is not yet open",
+        href: "/volunteer",
       },
       {
         label: "義工服務開放狀態",

@@ -47,8 +47,8 @@ const QUICK_ROUTES = [
     categoryEn: "Action Groups",
   },
   {
-    label: "打詐蜂群義工介紹",
-    labelEn: "Anti-Fraud Swarm Volunteer Introduction",
+    label: "義工服務介紹",
+    labelEn: "Volunteer Introduction",
     href: "/volunteer",
     category: "義工招募",
     categoryEn: "Volunteer",

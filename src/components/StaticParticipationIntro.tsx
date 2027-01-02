@@ -6,13 +6,13 @@ import { useLocale } from "@/components/i18n/LocaleProvider";
 const CONTENT = {
   volunteer: {
     zh: {
-      title: "認識打詐蜂群義工",
+      title: "認識義工服務",
       notice: "目前先提供義工服務介紹，線上報名與任務認領尚未開放，本頁不收集個人資料。",
-      body: "打詐蜂群義工協助蒐集詐騙話術、整理官方防詐資訊，讓一般民眾、長輩與公益團體更容易辨識及防範詐騙。",
+      body: "義工協助蒐集詐騙話術、整理官方防詐資訊，讓一般民眾、長輩與公益團體更容易辨識及防範詐騙。",
       items: ["整理常見詐騙話術與防詐提醒。", "協助核對防詐資訊，並移除內容中的個人資料。", "將防詐知識整理成容易閱讀的公益宣導內容。"],
     },
     en: {
-      title: "About the Anti-Fraud Volunteer Swarm",
+      title: "About Our Anti-Fraud Volunteers",
       notice: "This page currently introduces our volunteer service. Online registration and task claims are not yet open. This page does not collect personal data.",
       body: "Anti-fraud volunteers collect scam scripts and organize official safety information to help people, seniors, and nonprofits recognize and prevent fraud.",
       items: ["Organize common scam scripts and safety reminders.", "Help review anti-fraud information and remove personal details.", "Turn safety knowledge into accessible public education materials."],

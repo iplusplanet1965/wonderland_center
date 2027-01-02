@@ -148,19 +148,13 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
   }, [member]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !member) return;
+    // 1/4 前不開放任務認領，也不從暫存恢復認領視窗。
     try {
-      const pendingId = window.sessionStorage.getItem(PENDING_CLAIM_TEMPLATE_KEY);
-      if (!pendingId) return;
-      const target = templates.find((t) => t.id === pendingId);
-      if (target) {
-        window.sessionStorage.removeItem(PENDING_CLAIM_TEMPLATE_KEY);
-        setModalTemplate(target);
-      }
+      window.sessionStorage.removeItem(PENDING_CLAIM_TEMPLATE_KEY);
     } catch {
       // ignore storage errors
     }
-  }, [member, templates]);
+  }, []);
 
   const claimedTemplateIds = useMemo(
     () => new Set(myClaims.map((c) => c.template_id)),
@@ -346,362 +340,27 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
         </div>
       </section>
 
-      {/* LOWER HALF: BEGINNER-FRIENDLY ACTION GALLERY */}
+      {/* 1/4 前不公開蜂群任務牆與認領入口 */}
       <section
         id="action-wall"
         ref={galleryRef}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-widest text-[#C8B182]">
-              {isEn ? "Anti-Fraud Swarm · Action Wall" : "打詐蜂群行動牆"}
-            </div>
-            <h2 className="font-serif-tc text-2xl sm:text-3xl font-bold text-[#F5F2EB] mt-1">
-              {isEn
-                ? "No Tech Skills Needed—Pick an Anti-Fraud Action"
-                : "不懂電腦也能幫忙！挑一個防詐行動馬上開始"}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#F5F2EB]/75 mt-1.5 max-w-2xl">
-              {isEn
-                ? "Not sure where to start? Pick a defense squad below or tap Beginner to see easy 10-minute actions anyone can do."
-                : "不知道從哪裡開始？先點下方最有共鳴的「防詐分隊」，或直接篩選「免電腦專長・新手推薦」的 10 分鐘小任務，一起把詐騙擋在門外。"}
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-[#C8B182]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={
-                  isEn ? "Search actions, skills, topics..." : "搜尋想幫忙的任務或主題..."
-                }
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0F2438] border border-[#C8B182]/30 text-sm text-[#F5F2EB] placeholder-[#F5F2EB]/45 focus:outline-none focus:border-[#F5E9C8] transition"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#103A40]/80 hover:bg-[#19535B] border border-[#C8B182]/45 text-[#F5E9C8] text-xs font-semibold transition cursor-pointer shrink-0"
-            >
-              <ClipboardCheck className="w-4 h-4 text-[#C8B182]" />
-              <span>
-                {isEn ? `My Actions (${myClaims.length})` : `我的已加入 (${myClaims.length})`}
-              </span>
-            </button>
-          </div>
+        <div className="rounded-2xl border border-[#C8B182]/30 bg-[#0F2438]/70 p-6 sm:p-8 space-y-3">
+          <h2 className="font-serif-tc text-2xl sm:text-3xl font-bold text-[#F5F2EB]">
+            {isEn ? "About Volunteering" : "認識義工服務"}
+          </h2>
+          <p className="text-sm sm:text-base text-[#F5F2EB]/80 leading-relaxed">
+            {isEn
+              ? "This page currently introduces our volunteer service. Online registration and task claims are not yet open. This page does not collect personal data."
+              : "目前先提供義工服務介紹，線上報名與任務認領尚未開放，本頁不收集個人資料。"}
+          </p>
+          <Link href="/volunteer" className="inline-block underline text-[#F5E9C8]">
+            {isEn ? "Read the volunteer introduction" : "閱讀義工服務介紹"}
+          </Link>
         </div>
-
-        {/* Filter Layer 0: 6 Swarm Squads + Beginner Quick Filter */}
-        {swarmRoles.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[#C8B182]/15">
-            <button
-              type="button"
-              onClick={() => setOnlyStarter((prev) => !prev)}
-              aria-pressed={onlyStarter}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
-                onlyStarter
-                  ? "bg-emerald-600 border-emerald-400 text-white shadow-sm"
-                  : "bg-emerald-950/50 border-emerald-500/40 text-emerald-200 hover:border-emerald-300"
-              }`}
-            >
-              {isEn ? "★ Beginner · No IT Needed" : "★ 免電腦專長・新手推薦"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveRole("all")}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                activeRole === "all"
-                  ? "bg-[#C8B182] border-[#C8B182] text-[#0A1929]"
-                  : "bg-[#0F2438] border-[#C8B182]/25 text-[#F5F2EB]/80 hover:border-[#C8B182]/60"
-              }`}
-            >
-              {isEn ? "All Squads" : "全部分隊"}
-            </button>
-            {swarmRoles.map((role) => {
-              const selected = activeRole === role.code;
-              return (
-                <button
-                  key={role.code}
-                  type="button"
-                  onClick={() => setActiveRole(role.code)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                    selected
-                      ? "bg-[#C8B182] border-[#C8B182] text-[#0A1929]"
-                      : "bg-[#0F2438] border-[#C8B182]/25 text-[#F5F2EB]/85 hover:border-[#C8B182]/60"
-                  }`}
-                >
-                  {isEn ? role.label_en : role.label_zh}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Filter Layer 1: Participation Mode Tabs */}
-        <div
-          className="flex flex-wrap items-center gap-2 py-4 border-b border-[#C8B182]/15"
-          role="tablist"
-          aria-label={isEn ? "Filter by action type" : "任務類型篩選"}
-        >
-          {MODE_TABS.map((tab) => {
-            const isSelected = activeMode === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setActiveMode(tab.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                  isSelected
-                    ? "bg-[#D97736] border-[#D97736] text-white shadow-sm"
-                    : "bg-[#0F2438] border-[#C8B182]/25 text-[#F5F2EB]/80 hover:border-[#C8B182]/60 hover:text-[#F5E9C8]"
-                }`}
-              >
-                {isEn ? tab.labelEn : tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Filter Layer 2: Five Issue Pills + Count */}
-        <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-          <div
-            className="flex flex-wrap items-center gap-2"
-            aria-label={isEn ? "Filter by social issue" : "五大社會議題篩選"}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveIssue("all")}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${
-                activeIssue === "all"
-                  ? "bg-[#C8B182]/25 border-[#C8B182] text-[#F5E9C8]"
-                  : "bg-[#0F2438]/70 border-[#C8B182]/20 text-[#F5F2EB]/70 hover:border-[#C8B182]/50"
-              }`}
-            >
-              {isEn ? "All Topics" : "全部主題"}
-            </button>
-            {issues.map((issue) => {
-              const isSelected = activeIssue === issue.slug;
-              const lbl = humanizePublicText(
-                isEn && issue.i18n?.en ? issue.i18n.en.short_label : issue.short_label,
-                isEn
-              );
-              return (
-                <button
-                  key={issue.slug}
-                  type="button"
-                  onClick={() => setActiveIssue(issue.slug)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${
-                    isSelected
-                      ? "bg-[#C8B182]/25 border-[#C8B182] text-[#F5E9C8]"
-                      : "bg-[#0F2438]/70 border-[#C8B182]/20 text-[#F5F2EB]/70 hover:border-[#C8B182]/50"
-                  }`}
-                >
-                  {lbl}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-3 text-xs text-[#F5F2EB]/75">
-            <span>
-              {isEn ? (
-                <>
-                  Showing <strong className="text-[#F5E9C8]">{filteredTemplates.length}</strong>{" "}
-                  open actions
-                </>
-              ) : (
-                <>
-                  顯示 <strong className="text-[#F5E9C8]">{filteredTemplates.length}</strong>{" "}
-                  個可加入任務
-                </>
-              )}
-            </span>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveMode("all");
-                  setActiveIssue("all");
-                  setActiveRole("all");
-                  setOnlyStarter(false);
-                  setSearchQuery("");
-                }}
-                className="text-[#C8B182] hover:text-[#F5E9C8] underline underline-offset-2 cursor-pointer"
-              >
-                {isEn ? "Reset" : "清除篩選"}
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* 3-Column Action Card Wall */}
-        {filteredTemplates.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredTemplates.map((tpl) => {
-              const en = tpl.extra_metadata?.i18n?.en;
-              const title = humanizePublicText(isEn && en ? en.title : tpl.title, isEn);
-              const summary = humanizePublicText(isEn && en ? en.summary : tpl.summary, isEn);
-              const timeLabel = humanizePublicText(isEn && en ? en.time_label : tpl.effort.time_label, isEn);
-              const rewardLabel = humanizePublicText(isEn && en ? en.reward_label : tpl.incentive.reward_label, isEn);
-              const skills = (isEn && en?.skills_required ? en.skills_required : tpl.skills_required).map((s) =>
-                humanizePublicText(s, isEn)
-              );
-              const modeLabel = isEn
-                ? MODE_LABELS[tpl.participation_mode].en
-                : MODE_LABELS[tpl.participation_mode].zh;
-              const remaining = Math.max(0, tpl.capacity.slots_total - tpl.capacity.slots_claimed);
-              const pct = Math.min(
-                100,
-                Math.round((tpl.capacity.slots_claimed / Math.max(1, tpl.capacity.slots_total)) * 100)
-              );
-              const alreadyClaimed = claimedTemplateIds.has(tpl.id);
-              const isStarter = tpl.effort.difficulty === "starter";
-
-              return (
-                <article
-                  key={tpl.id}
-                  className="rounded-2xl bg-[#0F2438] border border-[#C8B182]/25 hover:border-[#C8B182]/60 overflow-hidden flex flex-col justify-between transition shadow-md"
-                >
-                  <div>
-                    {/* Full-bleed Theme Cover + Glass Badges */}
-                    <div className="relative aspect-[16/9] bg-[#0A1929] overflow-hidden border-b border-[#C8B182]/20">
-                      <img
-                        src={tpl.cover_image_url}
-                        alt={title}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
-                      <div
-                        className={`absolute inset-0 bg-gradient-to-t ${
-                          MODE_COVER_TINT[tpl.participation_mode]
-                        }`}
-                      />
-                      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[11px]">
-                        <div className="flex flex-wrap items-center gap-1">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full backdrop-blur-sm border font-semibold ${
-                              MODE_BADGE_STYLE[tpl.participation_mode]
-                            }`}
-                          >
-                            {modeLabel}
-                          </span>
-                          {tpl.extra_metadata?.swarm_role && (
-                            <span className="px-2 py-0.5 rounded-full bg-[#0A1929]/85 backdrop-blur-sm border border-[#C8B182]/45 text-[#F5E9C8] font-semibold">
-                              {getFriendlyRoleLabel(tpl.extra_metadata.swarm_role, isEn, swarmRoleMap)}
-                            </span>
-                          )}
-                        </div>
-                        <span className="tabular-nums-strict px-2.5 py-0.5 rounded-full bg-[#103A40]/90 backdrop-blur-sm border border-[#F5E9C8]/40 text-[#F5E9C8] font-bold shrink-0">
-                          {rewardLabel}
-                        </span>
-                      </div>
-                      {isStarter && (
-                        <div className="absolute bottom-2 left-2.5">
-                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-700/90 backdrop-blur-sm border border-emerald-300/45 text-[10px] font-bold text-white">
-                            {isEn ? "Beginner · No IT Needed" : "免電腦專長・新手推薦"}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="p-5 space-y-3">
-                      <h3 className="font-serif-tc text-base font-bold text-[#F5F2EB] leading-snug line-clamp-2">
-                        {title}
-                      </h3>
-                      <p className="text-xs text-[#F5F2EB]/75 leading-relaxed line-clamp-2">
-                        {summary}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {skills.map((s) => (
-                          <span
-                            key={s}
-                            className="px-2 py-0.5 rounded-md bg-[#103A40]/60 border border-[#C8B182]/20 text-[11px] text-[#F5E9C8]/90"
-                          >
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Capacity Progress & Direct Claim CTA */}
-                  <div className="px-5 pb-5 pt-3 border-t border-[#C8B182]/15 space-y-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] text-[#F5F2EB]/70">
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-[#C8B182]" />
-                          {timeLabel}
-                        </span>
-                        <span className="tabular-nums-strict text-emerald-300 font-medium">
-                          {isEn
-                            ? `${remaining} / ${tpl.capacity.slots_total} open`
-                            : `開放名額 ${remaining} / ${tpl.capacity.slots_total}`}
-                        </span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-[#0A1929] overflow-hidden border border-[#C8B182]/15">
-                        <div
-                          className="h-full bg-gradient-to-r from-[#C8B182] to-[#F5E9C8] transition-all"
-                          style={{ width: `${Math.max(6, pct)}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setModalTemplate(tpl)}
-                      className={`w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
-                        alreadyClaimed
-                          ? "bg-[#103A40] border border-[#F5E9C8]/50 text-[#F5E9C8]"
-                          : "bg-[#D97736] hover:bg-[#BF6425] text-white shadow-sm"
-                      }`}
-                    >
-                      {alreadyClaimed
-                        ? isEn
-                          ? "✓ Joined — View Details"
-                          : "✓ 已加入・檢視細節"
-                        : isEn
-                          ? "Count Me In"
-                          : "我要幫忙"}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="text-center py-14 px-4 rounded-2xl border border-dashed border-[#C8B182]/30 bg-[#0F2438]/40">
-            <Compass className="w-10 h-10 text-[#C8B182]/70 mx-auto mb-3" />
-            <p className="text-base font-semibold text-[#F5F2EB]">
-              {isEn ? "No matching actions found" : "找不到符合目前條件的任務"}
-            </p>
-            <p className="text-xs text-[#F5F2EB]/65 mt-1">
-              {isEn
-                ? "Try switching squads, turning off the filter, or clearing your search."
-                : "請試著切換其他防詐分隊或清除關鍵字。"}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveMode("all");
-                setActiveIssue("all");
-                setActiveRole("all");
-                setOnlyStarter(false);
-                setSearchQuery("");
-              }}
-              className="mt-4 px-4 py-2 rounded-lg bg-[#C8B182]/20 hover:bg-[#C8B182]/30 border border-[#C8B182]/45 text-[#F5E9C8] text-xs font-semibold transition cursor-pointer"
-            >
-              {isEn ? "Show All Actions" : "顯示全部任務"}
-            </button>
-          </div>
-        )}
       </section>
+
 
       {/* DUAL-TRACK CONVERGENCE, FORUM & CIVIC POINTS */}
       <section
@@ -833,16 +492,8 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
 
       <DualFlywheelEcosystem variant="dark" />
 
-      {/* Dynamic Quick-Claim Modal */}
-      <DynamicClaimModal
-        template={modalTemplate}
-        onClose={() => setModalTemplate(null)}
-        onClaimed={handleClaimed}
-        roleMap={swarmRoleMap}
-      />
-
       {/* My Joined Actions Drawer */}
-      {drawerOpen && (
+      {false && drawerOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
@@ -1029,12 +680,11 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                 type="button"
                 onClick={() => {
                   setToolkitOpen(false);
-                  setOnlyStarter(true);
-                  scrollToGallery();
+                  window.location.href = "/volunteer";
                 }}
                 className="text-xs text-[#F5E9C8] hover:underline font-semibold cursor-pointer"
               >
-                {isEn ? "Want to help warn others? Pick a 10-min action →" : "想幫別人躲過詐騙？挑 1 個 10 分鐘任務 →"}
+                {isEn ? "Read the volunteer introduction →" : "閱讀義工服務介紹 →"}
               </button>
               <button
                 type="button"

@@ -497,7 +497,7 @@ export function AdminConsoleClient() {
                   required
                   value={tokenInput}
                   onChange={(e) => setTokenInput(e.target.value)}
-                  placeholder={isEn ? "Paste ADMIN_API_TOKEN..." : "貼上 .dev.vars 中的 ADMIN_API_TOKEN..."}
+                  placeholder={isEn ? "Paste ADMIN_API_TOKEN..." : "貼上管理員 ADMIN_API_TOKEN..."}
                   className="w-full rounded-lg border border-[var(--color-border-strong)] bg-white pl-3 pr-10 py-2.5 text-sm font-mono focus:outline-none focus:border-[var(--color-trust-navy)]"
                 />
                 <button

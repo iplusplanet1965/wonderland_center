@@ -1,7 +1,7 @@
 # As a condition of accessing this website, you agree to abide by the following
 # content signals:
 # search: yes
-# ai-input: no
+# ai-input: yes
 # ai-train: no
 
 User-agent: *

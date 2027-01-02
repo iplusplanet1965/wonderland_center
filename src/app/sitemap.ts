@@ -16,6 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/volunteer",
     "/points",
     "/report-scam",
+    "/privacy",
+    "/terms",
   ];
 
   const issueRoutes = issues

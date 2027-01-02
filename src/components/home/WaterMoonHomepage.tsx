@@ -396,12 +396,12 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
             <div className="lg:col-span-6 space-y-5">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-widest text-[#C8B182]">
-                  {isEn ? "Citizens × Nonprofits Together" : "個人力量 × 團體攜手"}
+                  {isEn ? "Citizens × Nonprofits Together" : "個人與團體合作"}
                 </div>
                 <h2 className="font-serif-tc text-2xl sm:text-3xl font-bold text-[#F5F2EB] mt-1">
                   {isEn
                     ? "Individual Sparks & Nonprofit Teams, Side by Side"
-                    : "個人微光與團體力量，一起守護更多家庭"}
+                    : "民眾與公益團體如何一起防詐"}
                 </h2>
                 <p className="text-sm text-[#F5F2EB]/75 mt-2 leading-relaxed">
                   {isEn
@@ -627,7 +627,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
               <p className="text-[#F5F2EB]/75 text-xs">
                 {isEn
                   ? "Check any warning signs you encountered to receive immediate guidance:"
-                  : "勾選您剛才遇到的狀況，馬上判斷是否可能是詐騙："}
+                  : "勾選您剛才遇到的狀況，看看是否可能是詐騙："}
               </p>
               <div className="space-y-2">
                 {TOOLKIT_QUESTIONS.map((q, idx) => {
@@ -669,7 +669,7 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                     項風險訊號。
                     {toolkitChecked.length >= 2
                       ? "高度疑似 AI 詐騙！請立即停止轉帳與點擊連結，改撥原留聯絡電話或 165 反詐騙專線查證。"
-                      : "建議保持警覺，凡涉及急難轉帳務必以第二管道回撥核實。"}
+                      : "請留意可疑之處。若對方催促緊急轉帳，請改用另一個聯絡方式回撥確認。"}
                   </>
                 )}
               </div>

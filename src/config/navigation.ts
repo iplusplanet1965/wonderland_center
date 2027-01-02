@@ -34,7 +34,7 @@ export const MAIN_NAVIGATION: NavItem[] = [
     featuredNote: {
       title: "本期聚焦：AI 換臉與變聲詐騙",
       titleEn: "Featured: AI Voice & Deepfake Scams",
-      description: "掌握 3 分鐘辨識破綻清單、公益團體防護指南與最新詐騙話術。",
+      description: "閱讀 3 分鐘辨識詐騙的檢查清單與公益團體防護指南，並查看最新詐騙話術。",
       descriptionEn:
         "Access 3-minute deepfake checks, nonprofit safety tips, and verified scam script breakdowns.",
       href: "/issues/ai-security-anti-fraud",
@@ -45,7 +45,7 @@ export const MAIN_NAVIGATION: NavItem[] = [
       {
         label: "AI 換臉與變聲詐騙",
         labelEn: "AI Voice & Deepfake Scams",
-        description: "一般民眾與公益團體都能立刻上手的防詐指南",
+        description: "一般民眾與公益團體都能使用的防詐指南",
         descriptionEn: "Easy-to-read defense guides and recent scam patterns",
         href: "/issues/ai-security-anti-fraud",
         badge: "本期聚焦",
@@ -68,7 +68,7 @@ export const MAIN_NAVIGATION: NavItem[] = [
       {
         label: "所有社會議題總覽",
         labelEn: "All Issues",
-        description: "瀏覽聯盟五大守護主軸與公開進度",
+        description: "查看聯盟五大議題與公開進度",
         descriptionEn: "Browse all five advocacy tracks and progress timelines",
         href: "/issues",
       },
@@ -123,7 +123,7 @@ export const MAIN_NAVIGATION: NavItem[] = [
     featuredNote: {
       title: "免電腦專長・10 分鐘就能幫忙",
       titleEn: "No Tech Skills Needed · Start in 10 Mins",
-      description: "不論您在哪裡，都能依時間挑選簡單又實用的防詐小任務。",
+      description: "您可以依照自己有空的時間，在任何地點挑選簡單實用的防詐任務。",
       descriptionEn:
         "Help protect families and communities from anywhere in just 10–30 minutes.",
       href: "/volunteer",

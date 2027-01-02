@@ -143,7 +143,7 @@ export const FEATURED_FORUM_THREADS: ForumThreadSummary[] = [
     title: "【已確認整理】LINE 視訊 5 秒斷線改傳語音：AI 變聲話術與辨識破綻",
     titleEn: "[Verified Breakdown] 5-Second Video Drop to Cloned Voice: AI Scam Red Flags",
     excerpt:
-      "整理常見 AI 變聲與假視訊詐騙特徵：刻意製造網路延遲、迴避即時側臉動作、要求使用特定第三方投資 App 驗證（示範案例）。",
+      "常見 AI 變聲與假視訊詐騙會刻意製造網路延遲、迴避即時側臉動作，或要求使用特定第三方投資 App 驗證（示範案例）。",
     excerptEn:
       "Synthesizing common synthetic voice & video scam indicators: staged connection lag, avoiding side-profile turns, and pushing third-party transfer apps (pilot sample).",
     authorName: "水月道場防詐編輯組",
@@ -232,7 +232,7 @@ export const FEATURED_WORKING_GROUPS: WorkingGroupSummary[] = [
     nameEn: "AI Fraud Breakdown Lab",
     focusArea: "AI 資訊安全與防詐",
     focusAreaEn: "AI Security & Anti-Fraud",
-    description: "每週彙整匿名通報案例、確認假視訊與變聲特徵並發布白話預警提醒。",
+    description: "每週彙整匿名通報的案例，確認假視訊與變聲特徵後，發布淺顯易懂的預警提醒。",
     descriptionEn:
       "Reviews anonymous scam samples weekly, verifies fake-video cues, and publishes plain-language alerts.",
     memberCount: 0,
@@ -283,7 +283,7 @@ export const PREVIEW_VOLUNTEER_TASKS: VolunteerTaskSummary[] = [
     titleEn: "Review 5 Redacted AI Investment Scam Transcripts",
     organization: "AI 詐騙拆解實驗室",
     organizationEn: "AI Fraud Breakdown Lab",
-    summary: "標出話術轉折點、誘騙手法分類並撰寫 150 字民眾提醒摘要。",
+    summary: "標出話術轉折處，將誘騙手法分類，並寫一篇 150 字的民眾提醒摘要。",
     summaryEn:
       "Tag manipulation pivot points, classify scam tactics, and write a concise 150-word public warning summary.",
     issueSlug: "ai-security-anti-fraud",
@@ -303,7 +303,7 @@ export const PREVIEW_VOLUNTEER_TASKS: VolunteerTaskSummary[] = [
     titleEn: "Help 2 Small Nonprofits Set Up Anti-Spoofing Email Protection",
     organization: "NGO 數位隱私義診團",
     organizationEn: "NGO Digital Privacy Clinic",
-    summary: "透過 45 分鐘線上配對健檢，防止詐騙集團冒用公益團體名義寄發假勸募信。",
+    summary: "安排 45 分鐘的線上配對檢查，協助公益團體防止詐騙集團冒用其名義寄發假勸募信。",
     summaryEn:
       "Run a 45-minute paired checkup preventing scammers from spoofing charity emails for fake fundraising appeals.",
     issueSlug: "ai-security-anti-fraud",

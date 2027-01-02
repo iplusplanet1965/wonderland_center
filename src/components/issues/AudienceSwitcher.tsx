@@ -153,7 +153,7 @@ const NGO_AUDIT_CHECKLIST = [
     id: "n3",
     category: "財務雙核",
     categoryEn: "Wire Verification",
-    item: "大額匯款與緊急撥款建立「跨通道口頭二次確認」機制，不單憑視訊或語音指令放行。",
+    item: "大額匯款或緊急撥款前，請另外透過其他管道再次口頭確認，不要只依視訊或語音指示付款。",
     itemEn:
       "Mandate out-of-band secondary confirmation for disbursements; never authorize transfers solely from video or voice calls.",
   },
@@ -349,7 +349,7 @@ export function AudienceSwitcher() {
                           : "存在可疑風險訊號，建議改以第二管道（原電話／面談）查證"
                         : isEn
                           ? "Check any matching scenarios above for instant risk scoring and response steps."
-                          : "勾選上方情境即可獲得即時風險判定與處置建議"}
+                          : "勾選上方符合的狀況，即可查看目前的風險判斷與處理建議"}
                   </div>
                   <p className="text-xs sm:text-sm opacity-90">
                     {isEn ? (
@@ -565,7 +565,7 @@ export function AudienceSwitcher() {
                       • <strong>《公民社會 AI 詐騙防禦白皮書 2026》</strong>：倡議電信與平台建立「公益組織網域白名單與深偽廣告快速下架通道」。
                     </li>
                     <li>
-                      • <strong>《公益團體保護個案隱私最低標準》</strong>：針對人權、社福與病人自主團體提出免費、直接在自己電腦隱藏個資的簡單做法。
+                      • <strong>《公益團體保護個案隱私最低標準》</strong>：提供人權、社福與病人自主團體免費且簡單的做法，直接在自己的電腦上隱藏個資。
                     </li>
                   </>
                 )}

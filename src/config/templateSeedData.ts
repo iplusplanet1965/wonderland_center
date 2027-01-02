@@ -13,9 +13,9 @@ export const SEED_ISSUE_TRACKS: IssueTrackRecord[] = [
     short_label: "AI 資安與防詐",
     title: "AI 資訊安全與 AI 詐騙防禦行動",
     subtitle:
-      "拆解 AI 換臉視訊（Deepfake）、變聲與釣魚詐騙，打造民眾與公益團體都能立刻上手的防線。",
+      "分析 AI 換臉視訊（Deepfake）、變聲與釣魚詐騙，整理出民眾與公益團體都能使用的防範方法。",
     description:
-      "結合志工、法律與社福前線力量，建立匿名防詐案例庫與簡單好懂的急救手冊；歡迎理念相同的義工與公益團體直接點選下方任務開始幫忙。",
+      "志工、法律與社福人員共同建立匿名防詐案例庫，並編寫淺顯的急救手冊。歡迎志工與公益團體點選下方任務開始幫忙。",
     tag_label: "威脅等級：極高（優先防禦）",
     tag_tone: "alert",
     cover_image_url: "/images/watermoon/ai_fraud.jpg",
@@ -45,7 +45,7 @@ export const SEED_ISSUE_TRACKS: IssueTrackRecord[] = [
     subtitle:
       "協助資源有限的公益團體防範冒名詐騙信、保護服務對象個資與 15 分鐘緊急處理指南。",
     description:
-      "針對公益團體最常遇到的假冒勸募信與個資外洩風險，透過簡單的檢查清單與遠端志工協助，快速補強第一線防護。",
+      "公益團體常遇到假冒勸募信與個資外洩的問題。我們提供簡單的檢查清單，並由遠端志工協助檢查與改善。",
     tag_label: "公益團體守護軌道",
     tag_tone: "gold",
     cover_image_url: "/images/watermoon/privacy.jpg",
@@ -103,9 +103,9 @@ export const SEED_ISSUE_TRACKS: IssueTrackRecord[] = [
     short_label: "假訊息查核與識讀",
     title: "假訊息查核與生成式媒體識讀",
     subtitle:
-      "串聯查核志工與前線夥伴，產出開放式查核筆記與可即時轉傳的闢謠圖卡懶人包。",
+      "查核志工與第一線夥伴共同整理公開的查核筆記，並製作方便轉傳的闢謠圖卡。",
     description:
-      "針對 AI 假圖片、偽造公文與社群流言，把大家的辨識經驗整理成全民都能免費轉傳的防詐提醒。",
+      "針對 AI 假圖片、偽造公文與社群流言，我們會把大家的辨識經驗整理成防詐提醒，供民眾免費轉傳。",
     tag_label: "媒體識讀共創軌道",
     tag_tone: "sky",
     cover_image_url: "/images/watermoon/factcheck.jpg",
@@ -135,7 +135,7 @@ export const SEED_ISSUE_TRACKS: IssueTrackRecord[] = [
     subtitle:
       "用公開透明的公益點數紀錄每一次 10 分鐘小任務，串聯跨時區熱心公民與公益夥伴。",
     description:
-      "無論是海外社團、在地公益團體或熱心個人，都能透過多語翻譯與簡單任務，跨國聯手防禦新型態詐騙。",
+      "海外社團、在地公益團體或個人，都可以透過多語翻譯與簡單任務，和不同國家的人一起防範新型詐騙。",
     tag_label: "全球夥伴串聯軌道",
     tag_tone: "emerald",
     cover_image_url: "/images/watermoon/global.jpg",
@@ -373,7 +373,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
     participation_mode: "microtask",
     title: "【新手 5 分鐘】寫下 1 句你或親友遇過最扯的詐騙開場白（免留個資）",
     summary:
-      "每多一個真實經驗，就少一個人上當！花 5 分鐘寫下對方怎麼開場、怎麼催你轉帳，系統會自動幫您打碼隱藏個資。",
+      "花 5 分鐘寫下對方怎麼開場、怎麼催你轉帳，系統會自動幫您隱藏個資。",
     cover_image_url: "/images/watermoon/factcheck.jpg",
     effort: {
       time_label: "5 分鐘",
@@ -1043,7 +1043,7 @@ export const SEED_TASK_TEMPLATES: TaskTemplateRecord[] = [
     participation_mode: "forum",
     title: "【置頂交流】公益團體保護資料與澄清假消息時，最常卡在哪一步？",
     summary:
-      "蒐集第一線面對假消息與保護個案隱私的真實難題，由志工夥伴一起整理成免費小工具與簡單任務。",
+      "我們蒐集第一線處理假消息及保護個案隱私時遇到的問題，再由志工整理成免費小工具與簡單任務。",
     cover_image_url: "/images/watermoon/factcheck.jpg",
     effort: {
       time_label: "常態開放討論",

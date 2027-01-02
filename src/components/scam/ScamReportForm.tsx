@@ -53,7 +53,7 @@ export function ReportScamHeader() {
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-trust-navy)]">
           {isEn
             ? "Report a Suspicious Scam & Get Quick Help"
-            : "遇到詐騙？30 秒匿名回報與自保急救站"}
+            : "遇到詐騙？在這裡匿名回報（30 秒）並查看自保方法"}
         </h1>
         <p className="text-sm text-[var(--color-ink-secondary)] leading-relaxed">
           {isEn ? (
@@ -63,7 +63,7 @@ export function ReportScamHeader() {
             </>
           ) : (
             <>
-              若您已遭受財損或正在通話中，請立即掛斷並撥打 <strong>165 反詐騙諮詢專線</strong>；若您願意分享可疑話術幫助他人避險，請於下方提交匿名案例。
+              若您已遭受財損或正在通話中，請立即掛斷並撥打 <strong>165 反詐騙諮詢專線</strong>；如果您願意分享可疑話術，幫助他人防範詐騙，可以在下方匿名提交案例。
             </>
           )}
         </p>

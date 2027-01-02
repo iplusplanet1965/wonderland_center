@@ -146,7 +146,7 @@ export function TopUtilityBar() {
             <span className="truncate font-medium text-slate-100 group-hover:underline">
               {isEn
                 ? "AI Voice & Deepfake Scam Guide is live — 3-minute self-check"
-                : "AI 換臉與變聲詐騙防範指南已上線 — 3 分鐘學會辨識破綻"}
+                : "AI 換臉與變聲詐騙防範指南已上線，3 分鐘就能學會辨識破綻"}
             </span>
           </Link>
 

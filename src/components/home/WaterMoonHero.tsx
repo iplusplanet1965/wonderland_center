@@ -187,7 +187,7 @@ export function WaterMoonHero({
       : `${statusLineActor.name}・${statusLineActor.role}（${statusLineActor.region}）`
     : isEn
       ? "Hover to preview · Click any icon to see matching actions"
-      : "滑過看看有哪些幫忙方式 · 點一下直接跳到相關任務";
+      : "將游標移到圖示上，可查看幫忙方式；點一下會跳到相關任務";
 
   return (
     <section
@@ -391,7 +391,7 @@ export function WaterMoonHero({
               aria-label={
                 isEn
                   ? "Volunteer and community partner mosaic"
-                  : "熱心義工與公益夥伴流動牆"
+                  : "義工與公益夥伴展示牆"
               }
             >
               {MOSAIC_ROWS.map((row, rowIdx) => {

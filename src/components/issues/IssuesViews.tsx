@@ -64,7 +64,7 @@ export function IssuesOverviewClient({ issues }: { issues: HeroIssueItem[] }) {
         <p className="text-base text-[var(--color-ink-secondary)] max-w-3xl">
           {isEn
             ? "Our current flagship track focuses on AI Cybersecurity & Anti-Fraud, alongside standing programs in digital privacy, senior protection, disinformation verification, and global civic tech."
-            : "本期核心聚焦「AI 資訊安全與 AI 詐騙」，並同步推動數位隱私、高齡防詐、假訊息查核與跨國公民科技協作。"}
+            : "本期重點是「AI 資訊安全與 AI 詐騙」，同時推動數位隱私、高齡防詐、假訊息查核與跨國公民科技協作。"}
         </p>
       </div>
 
@@ -155,12 +155,12 @@ export function AiSecurityHubClient() {
         <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight">
           {isEn
             ? "AI Cybersecurity & AI Anti-Fraud Defense Hub"
-            : "AI 資訊安全與 AI 詐騙防禦專題核心"}
+            : "AI 資訊安全與 AI 詐騙專題"}
         </h1>
         <p className="text-sm sm:text-base text-slate-100 max-w-3xl leading-relaxed">
           {isEn
             ? "Confronting generative voice cloning, deepfake video calls, and spoofed NGO fundraising with clear playbooks—separating practical citizen self-defense from organizational safety checklists."
-            : "面對 AI 變聲、AI 換臉視訊（Deepfake）與假冒公益團體釣魚勸募，我們將防禦指南清楚分為「一般民眾即時自保」與「公益團體／企業安全處理步驟」，並透過開放討論區與遠端義工即時更新案例。"}
+            : "針對 AI 變聲、AI 換臉視訊（Deepfake）與假冒公益團體的釣魚勸募，我們將防詐指南分為「一般民眾即時自保」與「公益團體／企業安全處理步驟」。討論區與遠端義工會持續更新案例。"}
         </p>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -194,7 +194,7 @@ export function AiSecurityHubClient() {
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-extrabold text-[var(--color-trust-navy)]">
-              {isEn ? "Related Forum Threads & Confirmed Guides" : "關聯討論區熱議與已確認整理"}
+              {isEn ? "Related Forum Threads & Confirmed Guides" : "討論區熱門話題與已確認的整理"}
             </h2>
             <Link
               href="/forum?issue=ai-security-anti-fraud"
@@ -349,7 +349,7 @@ export function IssueDetailClient({ issue }: { issue: HeroIssueItem }) {
 
         <div className="pt-4 border-t border-[var(--color-border-subtle)] space-y-2.5">
           <h2 className="text-base font-bold text-[var(--color-trust-navy)]">
-            {isEn ? "Key Action Priorities" : "本議題核心行動重點"}
+            {isEn ? "Key Action Priorities" : "本議題的主要工作"}
           </h2>
           <ul className="space-y-2">
             {(isEn ? issue.highlightsEn : issue.highlights).map((h) => (

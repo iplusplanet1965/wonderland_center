@@ -242,7 +242,7 @@ export function MainNavbar() {
               <div className="col-span-4 rounded-xl bg-[var(--color-trust-navy-soft)] p-5 flex flex-col justify-between border border-[var(--color-trust-navy)]/10">
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-trust-navy)]">
-                    {isEn ? "Alliance Spotlight" : "聯盟焦點指引"}
+                    {isEn ? "Alliance Spotlight" : "聯盟推薦指引"}
                   </div>
                   <h3 className="mt-2 text-base font-bold text-[var(--color-trust-navy-deep)]">
                     {isEn ? activeNavItem.featuredNote.titleEn : activeNavItem.featuredNote.title}

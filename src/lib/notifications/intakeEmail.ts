@@ -148,7 +148,7 @@ function buildApplicantConfirmationContent(input: {
       <tr>
         <td style="padding:24px;font-size:14px;line-height:1.7;">
           <p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
-          <p style="margin:0 0 16px;">${escapeHtml(isEn ? `Your submission has been recorded and assigned a tracking code below.` : `您的申請已寫入聯盟資料庫，請保留以下追蹤編號供後續查詢：`)}</p>
+          <p style="margin:0 0 16px;">${escapeHtml(isEn ? `Your submission has been recorded and assigned a tracking code below.` : `您的申請已登錄，請保留以下追蹤編號，方便日後查詢：`)}</p>
           <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:14px 18px;text-align:center;margin:0 0 18px;">
             <div style="font-size:11px;color:#475569;margin-bottom:4px;">${escapeHtml(isEn ? "Tracking Code" : "案件追蹤編號")}</div>
             <div style="font-size:20px;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#0d3b56;">${escapeHtml(input.trackingCode)}</div>
@@ -388,7 +388,7 @@ export async function sendIntakeReviewEmail(input: {
   const text = [
     `${input.recipientName ? `${input.recipientName} 您好，` : "您好，"}`,
     "",
-    `您的申請案件（${input.formKey} / 追蹤碼 ${input.trackingCode}）已更新狀態為：${statusZh}。`,
+    `您的申請案件（${input.formKey} / 追蹤碼 ${input.trackingCode}）目前狀態：${statusZh}。`,
     notesBlock ? `\n審核備註：\n${notesBlock}\n` : "",
     "如需回覆或補充資料，請保留追蹤碼來信 service.contact@wonderland.ngo。",
   ].join("\n");
@@ -408,7 +408,7 @@ export async function sendIntakeReviewEmail(input: {
           <p style="margin:0 0 12px;">案件類型：<code>${escapeHtml(input.formKey)}</code></p>
           <p style="margin:0 0 16px;">最新狀態：<strong style="color:#0f766e;">${escapeHtml(statusZh)}</strong></p>
           ${notesBlock ? `<div style="background:#f1f5f9;border-left:4px solid #0d3b56;padding:12px 14px;margin:0 0 16px;font-size:13px;white-space:pre-wrap;">${escapeHtml(notesBlock)}</div>` : ""}
-          <p style="margin:0;font-size:12px;color:#64748b;">如需補充說明，請引用追蹤碼來信 service.contact@wonderland.ngo。</p>
+          <p style="margin:0;font-size:12px;color:#64748b;">如需補充說明，請在來信中註明追蹤碼，寄至 service.contact@wonderland.ngo。</p>
         </td>
       </tr>
     </table>

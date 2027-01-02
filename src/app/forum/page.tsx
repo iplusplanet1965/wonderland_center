@@ -1,22 +1,11 @@
 import type { Metadata } from "next";
-import { ForumPageHeader, ForumWorkspace } from "@/components/forum/ForumWorkspace";
-import { listForumPosts } from "@/lib/forum/forumService";
-
-export const dynamic = "force-dynamic";
+import { StaticParticipationIntro } from "@/components/StaticParticipationIntro";
 
 export const metadata: Metadata = {
-  title: "Alliance Forum | 聯盟論壇",
-  description:
-    "Three-column NGO alliance forum supporting structured discussions, scam reports, polls, and playbook co-editing.",
+  title: "Alliance Forum Introduction | 聯盟論壇介紹",
+  description: "Introduction to the wonderland.ngo anti-fraud forum. Online posting and replies are not yet open.",
 };
 
-export default async function ForumPage() {
-  const initialPosts = await listForumPosts();
-
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
-      <ForumPageHeader />
-      <ForumWorkspace initialPosts={initialPosts} />
-    </div>
-  );
+export default function ForumPage() {
+  return <StaticParticipationIntro kind="forum" />;
 }

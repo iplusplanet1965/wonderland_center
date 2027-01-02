@@ -50,7 +50,7 @@ function getScamStore(): ScamReportRecord[] {
         scamTechniqueEn: "AI Voice Cloning (Family / Executive Impersonation)",
         riskLevel: "CRITICAL",
         descriptionRedacted:
-          "對方以極似家人的語氣來電表示急需保證金，通話 15 秒後聲稱訊號不佳並改以 [已遮罩-手機號碼] 傳送匯款指示。",
+          "對方來電時聲音極像家人，說急需保證金。通話 15 秒後，對方表示訊號不佳，改用 [已遮罩-手機號碼] 傳送匯款指示。",
         descriptionRedactedEn:
           "Caller cloned a family member's voice claiming an urgent bail emergency, dropped after 15 seconds citing static, and texted transfer instructions from [REDACTED-PHONE].",
         piiRedactedCount: 1,

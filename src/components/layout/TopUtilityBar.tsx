@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import heroIssues from "@/config/hero-issues.json";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import type { HeroIssueItem } from "@/types/issue";
 
 const QUICK_ROUTES = [
@@ -48,8 +47,8 @@ const QUICK_ROUTES = [
     categoryEn: "Action Groups",
   },
   {
-    label: "打詐蜂群義工招募中心",
-    labelEn: "Anti-Fraud Swarm Volunteer Hub",
+    label: "義工服務介紹",
+    labelEn: "Volunteer Introduction",
     href: "/volunteer",
     category: "義工招募",
     categoryEn: "Volunteer",
@@ -65,7 +64,6 @@ const QUICK_ROUTES = [
 
 export function TopUtilityBar() {
   const { isEn, toggleLocale } = useLocale();
-  const { member, openAuthModal, openProfileModal } = useMemberPortal();
   const pathname = usePathname();
   const isHomeDark = pathname === "/";
   const [seniorMode, setSeniorMode] = useState(false);
@@ -148,7 +146,7 @@ export function TopUtilityBar() {
             <span className="truncate font-medium text-slate-100 group-hover:underline">
               {isEn
                 ? "AI Voice & Deepfake Scam Guide is live — 3-minute self-check"
-                : "AI 換臉與變聲詐騙防範指南已上線 — 3 分鐘學會辨識破綻"}
+                : "AI 換臉與變聲詐騙防範指南已上線，3 分鐘就能學會辨識破綻"}
             </span>
           </Link>
 
@@ -194,48 +192,12 @@ export function TopUtilityBar() {
               <span className="font-semibold">{isEn ? "EN" : "繁中"}</span>
             </button>
 
-            {member && (
-              <Link
-                href="/points"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[var(--color-eco-teal)]/25 border border-teal-300/40 px-2.5 py-0.5 text-teal-100 hover:bg-[var(--color-eco-teal)]/40 transition-colors"
-                title={isEn ? "Open Civic Points Hub" : "檢視公益點數中心"}
-              >
-                <Coins className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
-                <span className="tabular-nums-strict font-semibold">
-                  {isEn ? `${member.effective_credit} pts` : `${member.effective_credit} 分`}
-                </span>
-              </Link>
-            )}
-
-            <button
-              type="button"
-              onClick={() => (member ? openProfileModal() : openAuthModal())}
-              data-testid="oauth-member-btn"
-              className="inline-flex items-center gap-1 rounded px-2 py-1 text-slate-100 hover:bg-white/10 transition-colors cursor-pointer"
-              title={
-                member
-                  ? isEn
-                    ? "Open member profile & focus issues"
-                    : "開啟會員個人頁與關注議題設定"
-                  : isEn
-                    ? "Sign in with Google or Microsoft"
-                    : "使用 Google 或 Microsoft 帳號登入"
-              }
+            <Link
+              href="/issues"
+              className="inline-flex items-center gap-1 rounded px-2 py-1 text-slate-100 hover:bg-white/10 transition-colors"
             >
-              {member ? (
-                <>
-                  <UserCheck className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
-                  <span className="hidden sm:inline max-w-[110px] truncate">
-                    {member.display_name}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{isEn ? "Sign In" : "會員登入"}</span>
-                </>
-              )}
-            </button>
+              <span>{isEn ? "Safety Guides" : "防詐資訊"}</span>
+            </Link>
           </div>
         </div>
       </div>

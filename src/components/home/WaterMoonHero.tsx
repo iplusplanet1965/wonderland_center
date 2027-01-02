@@ -84,13 +84,13 @@ const MOSAIC_ROWS: MosaicActor[][] = [
 const SWARM_LEAD_SLIDE: IssueTrackRecord = {
   slug: "ai-fraud",
   sort_order: 0,
-  short_label: "打詐蜂群計畫",
-  title: "痛恨詐騙嗎？不用懂電腦，花 10 分鐘就能幫下一個人躲過陷阱",
+  short_label: "義工服務介紹",
+  title: "痛恨詐騙嗎？不用懂電腦，也能先認識防詐義工在做什麼",
   subtitle:
-    "把您遇過的可疑話術變成提醒、幫忙測試長輩看得懂的大字防詐卡，或協助公益團體擋下假冒詐騙信。人人都能依照自己的時間加入「打詐蜂群」。",
+    "義工協助整理可疑話術、長輩看得懂的防詐卡，以及公益團體防範假冒信件的提醒。目前先提供義工服務介紹，線上報名與任務認領尚未開放。",
   description:
-    "免費加入、免記新密碼、免電腦專長。挑一個 10 到 30 分鐘的防詐小任務，就能用真實行動保護更多家庭。",
-  tag_label: "打詐蜂群計畫・創始招募中",
+    "本頁不收集個人資料。線上報名與任務認領尚未開放。",
+  tag_label: "義工服務介紹・線上報名尚未開放",
   tag_tone: "alert",
   cover_image_url: "/images/watermoon/ai_fraud.jpg",
   metrics: [
@@ -100,13 +100,13 @@ const SWARM_LEAD_SLIDE: IssueTrackRecord = {
   ],
   i18n: {
     en: {
-      short_label: "Anti-Fraud Swarm",
-      title: "Tired of Scams? No Tech Skills Needed—10 Minutes Protects Someone Next",
+      short_label: "Volunteer Introduction",
+      title: "Tired of Scams? No Tech Skills Needed to Learn How Volunteers Help",
       subtitle:
-        "Turn suspicious scripts into public warnings, test easy-to-read family safety cards, or help grassroots nonprofits stop fake appeals. Join the Anti-Fraud Swarm at your own pace.",
+        "Volunteers organize suspicious scripts, easy-to-read family safety cards, and reminders that help nonprofits spot fake appeals. This page currently introduces the volunteer service. Online registration and task claims are not yet open.",
       description:
-        "Free to join, no new passwords, no IT background required. Pick a 10–30 minute civic action and protect more families.",
-      tag_label: "Anti-Fraud Swarm · Open Now",
+        "This page does not collect personal data. Online registration and task claims are not yet open.",
+      tag_label: "Volunteer Introduction · Registration Not Open",
     },
   },
   is_active: true,
@@ -187,7 +187,7 @@ export function WaterMoonHero({
       : `${statusLineActor.name}・${statusLineActor.role}（${statusLineActor.region}）`
     : isEn
       ? "Hover to preview · Click any icon to see matching actions"
-      : "滑過看看有哪些幫忙方式 · 點一下直接跳到相關任務";
+      : "將游標移到圖示上，可查看幫忙方式；點一下會跳到相關任務";
 
   return (
     <section
@@ -391,7 +391,7 @@ export function WaterMoonHero({
               aria-label={
                 isEn
                   ? "Volunteer and community partner mosaic"
-                  : "熱心義工與公益夥伴流動牆"
+                  : "義工與公益夥伴展示牆"
               }
             >
               {MOSAIC_ROWS.map((row, rowIdx) => {

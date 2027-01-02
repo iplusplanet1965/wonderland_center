@@ -5,12 +5,10 @@ import { usePathname } from "next/navigation";
 import { ExternalLink, FileText, Lock, Mail, ShieldCheck } from "lucide-react";
 import { ALLIANCE_PARTNERS } from "@/config/homeData";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export function AllianceFooter() {
   const { isEn } = useLocale();
-  const { openIntakeModal } = useMemberPortal();
   const pathname = usePathname();
   const isHomeDark = pathname === "/";
 
@@ -32,18 +30,17 @@ export function AllianceFooter() {
                 ? "Alliance Partners & Open Coalition Tracks"
                 : "聯盟夥伴與開放合作領域"}
             </h2>
-            <button
-              type="button"
-              onClick={() => openIntakeModal("ngo_onboarding")}
-              className="text-xs font-medium text-teal-300 hover:text-white underline underline-offset-4 cursor-pointer text-left sm:text-right"
+            <Link
+              href="/forum/groups"
+              className="text-xs font-medium text-teal-300 hover:text-white underline underline-offset-4 text-left sm:text-right"
             >
-              {isEn ? "Apply to become an NGO Partner →" : "申請加入成為公益夥伴 →"}
-            </button>
+              {isEn ? "Learn about nonprofit participation →" : "認識公益團體參與方式 →"}
+            </Link>
           </div>
           <p className="text-xs text-slate-400 mb-5 leading-relaxed">
             {isEn
               ? "We welcome mission-aligned nonprofits, community hubs, and everyday volunteers who want to stop scams—no tech background required."
-              : "我們歡迎痛恨詐騙、認同隱私保護理念的公益團體與熱心民眾一起加入，免電腦專長也能從 10 分鐘小任務開始幫忙。"}
+              : "我們歡迎反對詐騙、重視隱私保護的公益團體與民眾加入。不懂電腦也沒關係，可以從 10 分鐘的小任務開始。"}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {ALLIANCE_PARTNERS.map((partner) => (
@@ -77,7 +74,7 @@ export function AllianceFooter() {
             <p className="text-sm text-slate-300 leading-relaxed">
               {isEn
                 ? "A civic anti-fraud coalition uniting everyday volunteers, community hubs, and nonprofits around anonymous scam warnings, easy-to-read safety guides, and transparent impact points."
-                : "結合熱心公民、社區據點與公益團體的反詐合作平台。透過匿名詐騙回報、長輩看得懂的防詐指引與公開透明的公益點數，一起守護家人與社會信任。"}
+                : "這個反詐合作平台由熱心公民、社區據點與公益團體共同參與。網站提供匿名詐騙回報、適合長輩閱讀的防詐指引，以及公開的公益點數紀錄。"}
             </p>
             <div className="rounded-xl bg-white/5 border border-teal-400/25 p-4 text-xs text-slate-200 space-y-2">
               <div className="flex items-center gap-2 font-bold text-teal-300">
@@ -113,7 +110,7 @@ export function AllianceFooter() {
               </li>
               <li>
                 <Link href="/forum" className="hover:text-white">
-                  {isEn ? "Alliance Forum" : "聯盟論壇"}
+                  {isEn ? "Forum Introduction" : "論壇介紹"}
                 </Link>
               </li>
               <li>
@@ -123,7 +120,7 @@ export function AllianceFooter() {
               </li>
               <li>
                 <Link href="/volunteer" className="hover:text-white">
-                  {isEn ? "Volunteer Task Wall" : "義工任務牆"}
+                  {isEn ? "Volunteer Introduction" : "義工服務介紹"}
                 </Link>
               </li>
               <li>
@@ -183,7 +180,7 @@ export function AllianceFooter() {
             <p className="text-sm text-slate-300">
               {isEn
                 ? "NGO partnerships, incident assistance, press verification, or governance reports:"
-                : "NGO 結盟、資安事件協助、媒體查證或年度治理報告索取："}
+                : "NGO 結盟、資安事件協助、媒體查證，或索取年度治理報告："}
             </p>
             <div className="inline-flex items-center gap-2 max-w-full rounded-lg bg-white/10 px-3.5 py-2 text-sm font-semibold text-white select-all break-all">
               <Mail className="w-4 h-4 text-teal-300 shrink-0" aria-hidden="true" />

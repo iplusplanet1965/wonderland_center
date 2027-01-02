@@ -11,7 +11,7 @@ const MICRO_JOBS = [
   {
     code: "01",
     zhT: "投稿新詐騙情節",
-    zhD: "貼上已隱藏個資的新話術（假客服、飆股、假檢警、AI 變聲），追蹤變體劇本。",
+    zhD: "貼上已隱藏個資的新話術（假客服、飆股、假檢警、AI 變聲），協助追蹤詐騙的新變化。",
     enT: "Scam Narratives",
     enD: "Submit anonymized emerging scripts and track new variants.",
   },
@@ -25,7 +25,7 @@ const MICRO_JOBS = [
   {
     code: "03",
     zhT: "整理偵測邏輯與線索",
-    zhD: "把經驗歸納成可驗證的特徵組合與判斷規則，反哺防護工具。",
+    zhD: "把經驗整理成可驗證的特徵與判斷規則，供防護工具使用。",
     enT: "Detection Logic",
     enD: "Turn practical expertise into structured cues and detection rules.",
   },
@@ -132,12 +132,12 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
             <h2 id="dual-flywheel-heading" className={`text-2xl sm:text-3xl font-extrabold ${heading}`}>
               {isEn
                 ? "10 minutes of your insight becomes the next person's real-time shield"
-                : "你花 10 分鐘貢獻的反詐線索，會變成下一位陌生人的即時盾牌"}
+                : "您花 10 分鐘提供的反詐線索，可以幫助下一位陌生人避開詐騙"}
             </h2>
             <p className={`text-sm sm:text-base leading-relaxed ${muted}`}>
               {isEn
-                ? "Wonderland.ngo volunteers gather scam scripts, official advisory examples, recovery steps, and lawful reporting guides. After personal details are automatically hidden and reviewed by volunteers, these insights strengthen public anti-fraud shields—while 25% of net pure-software sales from wonderland.expert helps sustain this community."
-                : "wonderland.ngo 的熱心志工幫忙蒐集最新詐騙話術、區分官方宣導訊息、整理自保與合法報案步驟；經過自動隱藏個資與志工團隊核對後，會變成保護大家的即時提醒。同時，技術支持夥伴 wonderland.expert 也將純軟體收入（未稅）的 25% 回饋公益，讓反詐行動能長久運作。"}
+                ? "Wonderland.ngo volunteers gather scam scripts, official advisory examples, recovery steps, and lawful reporting guides. After personal details are automatically hidden and reviewed by volunteers, these insights strengthen public anti-fraud shields—while 25% of net pure-software sales from wonderland.expert helps sustain this community. Mode 2 is excluded."
+                : "wonderland.ngo 的熱心志工幫忙蒐集最新詐騙話術、區分官方宣導訊息、整理自保與合法報案步驟；經過自動隱藏個資與志工團隊核對後，會變成保護大家的即時提醒。同時，技術支持夥伴 wonderland.expert 也將純軟體收入（未稅）的 25% 回饋公益，讓反詐行動能長久運作。Mode 2 不計入。"}
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
@@ -217,7 +217,7 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
               <Globe2 className="w-4 h-4 text-[#0F9D8A]" aria-hidden="true" />
               {isEn
                 ? "Different Safety Guides for Different People"
-                : "依對象切換防詐守護重點（預覽）"}
+                : "依對象查看防詐重點（預覽）"}
             </div>
             <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-400/40 self-start">
               {r.status}
@@ -297,7 +297,7 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
           <h3 className={`text-base sm:text-lg font-bold ${heading}`}>
             {isEn
               ? "See How Community Insights Become Real Scam Alerts (30s Video)"
-              : "成果眼見為憑：30 秒看懂防詐提醒如何運作"}
+              : "30 秒示範：防詐提醒如何運作"}
           </h3>
           <p className={`text-xs sm:text-sm ${muted}`}>
             {isEn

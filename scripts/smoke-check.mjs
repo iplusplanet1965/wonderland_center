@@ -98,14 +98,16 @@ const checks = [
     },
   },
   {
-    name: "POST /api/forum/posts unauthenticated (401)",
+    name: "POST /api/forum/posts participation paused (403)",
     run: async () => {
       const res = await fetchWithRetry(`${baseUrl}/api/forum/posts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: "smoke test", body: "unauth probe", consent: true }),
+        body: "",
       });
-      assert.equal(res.status, 401, `expected 401, got ${res.status}`);
+      assert.equal(res.status, 403, `expected 403, got ${res.status}`);
+      const json = await res.json();
+      assert.equal(json.code, "PARTICIPATION_PAUSED");
     },
   },
   {

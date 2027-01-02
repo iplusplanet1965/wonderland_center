@@ -55,6 +55,17 @@ const MemberPortalContext = createContext<MemberPortalContextValue>({
   refreshSession: async () => {},
 });
 
+const PAUSED_MEMBER_PORTAL: MemberPortalContextValue = {
+  member: null,
+  loading: false,
+  providers: DEFAULT_PROVIDERS,
+  openAuthModal: () => {},
+  openProfileModal: () => {},
+  openIntakeModal: () => {},
+  logout: async () => {},
+  refreshSession: async () => {},
+};
+
 const ISSUE_LABELS = [
   { slug: "ai-fraud", zh: "AI 資安與防詐", en: "AI Security & Anti-Fraud" },
   { slug: "digital-privacy", zh: "數位隱私與資料主權", en: "Digital Privacy" },
@@ -63,7 +74,7 @@ const ISSUE_LABELS = [
   { slug: "global-civic-tech", zh: "跨國公民科技協作", en: "Global Civic Tech" },
 ];
 
-export function MemberPortalProvider({ children }: { children: React.ReactNode }) {
+function ArchivedMemberPortalProvider({ children }: { children: React.ReactNode }) {
   const { isEn } = useLocale();
   const [member, setMember] = useState<MemberProfile | null>(null);
   const [providers, setProviders] = useState<OAuthAvailability>(DEFAULT_PROVIDERS);
@@ -924,6 +935,11 @@ export function MemberPortalProvider({ children }: { children: React.ReactNode }
       )}
     </MemberPortalContext.Provider>
   );
+}
+
+export function MemberPortalProvider({ children }: { children: React.ReactNode }) {
+  // DEC-08：暫停會員登入與報名，不呈現登入或表單視窗。
+  return <MemberPortalContext.Provider value={PAUSED_MEMBER_PORTAL}>{children}</MemberPortalContext.Provider>;
 }
 
 export function useMemberPortal(): MemberPortalContextValue {

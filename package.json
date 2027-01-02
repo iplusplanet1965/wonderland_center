@@ -34,7 +34,7 @@
     "start": "vite preview",
     "cf-typegen": "cf workers types",
     "typecheck": "cf workers types && tsc --noEmit",
-    "test": "node --experimental-strip-types tests/auth-jwt.test.mjs && node --experimental-strip-types tests/intake-email.test.mjs && node --experimental-strip-types tests/sharepoint-mapper.test.mjs && node --experimental-strip-types tests/volunteer-claims.test.mjs && node --experimental-strip-types tests/utm-share.test.mjs",
+    "test": "node --experimental-strip-types tests/auth-jwt.test.mjs && node --experimental-strip-types tests/intake-email.test.mjs && node --experimental-strip-types tests/sharepoint-mapper.test.mjs && node --experimental-strip-types tests/volunteer-claims.test.mjs && node --experimental-strip-types tests/utm-share.test.mjs && node --experimental-strip-types tests/paused-participation.test.mjs",
     "verify:dry-run": "cf deploy --prebuilt --dry-run",
     "verify:live": "node scripts/smoke-check.mjs",
     "deploy": "vinext-cloudflare deploy",

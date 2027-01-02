@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -9,11 +9,17 @@ import {
   ClipboardCheck,
   FileText,
   PhoneCall,
+  Share2,
   ShieldAlert,
   ShieldCheck,
   User,
 } from "lucide-react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
+import {
+  buildLineSharePayload,
+  captureSessionUtm,
+  type UtmAttribution,
+} from "@/lib/analytics/utmShare";
 
 const CITIZEN_SELF_CHECK = [
   {
@@ -182,11 +188,27 @@ export function AudienceSwitcher() {
   const [audience, setAudience] = useState<"citizen" | "org">("citizen");
   const [checkedCitizen, setCheckedCitizen] = useState<string[]>([]);
   const [checkedOrg, setCheckedOrg] = useState<string[]>(["n1", "n2"]);
+  const [sessionUtm, setSessionUtm] = useState<UtmAttribution | null>(null);
+
+  useEffect(() => {
+    const captured = captureSessionUtm(
+      window.location.search,
+      window.sessionStorage,
+      window.location.pathname
+    );
+    setSessionUtm(captured);
+  }, []);
 
   const riskScore = CITIZEN_SELF_CHECK.reduce(
     (sum, item) => (checkedCitizen.includes(item.id) ? sum + item.weight : sum),
     0
   );
+  const lineShare = buildLineSharePayload({
+    riskScore,
+    maxScore: 15,
+    isEn,
+    utm: sessionUtm,
+  });
 
   const orgProgress = Math.round((checkedOrg.length / NGO_AUDIT_CHECKLIST.length) * 100);
 
@@ -342,7 +364,18 @@ export function AudienceSwitcher() {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <a
+                  href={lineShare.lineHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="line-share-btn"
+                  data-utm-campaign={sessionUtm?.utm_campaign ?? ""}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#06C755] hover:bg-[#05b34c] px-3.5 py-2 text-xs font-bold text-white transition-colors"
+                >
+                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  {isEn ? "Share to LINE" : "分享到 LINE 家庭群組"}
+                </a>
                 <a
                   href="tel:165"
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-trust-navy)] px-3.5 py-2 text-xs font-bold text-white"

@@ -95,7 +95,7 @@ interface WaterMoonHomepageProps {
 
 export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
   const { isEn } = useLocale();
-  const { member, openIntakeModal } = useMemberPortal();
+  const { member } = useMemberPortal();
   const [templates, setTemplates] = useState<TaskTemplateRecord[]>(initialPayload.task_templates);
   const [activeMode, setActiveMode] = useState<"all" | ParticipationMode>("all");
   const [activeIssue, setActiveIssue] = useState<"all" | IssueTrackSlug>("all");
@@ -746,8 +746,8 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                 </h2>
                 <p className="text-sm text-[#F5F2EB]/75 mt-2 leading-relaxed">
                   {isEn
-                    ? "Whether you have 10 spare minutes as an individual or run a local community center, you can join free with your existing Google or Microsoft account—no IT skills required."
-                    : "不論您只是想利用 10 分鐘出一份力的熱心民眾，或是守護社區的公益團體，只要用現有的 Google 或 Microsoft 帳號免費登入，就能一起把詐騙擋在門外。"}
+                    ? "Whether you are an individual or run a local community center, you can learn about our anti-fraud volunteering service. Online registration is not yet open."
+                    : "不論您是熱心民眾或守護社區的公益團體，都可以先了解打詐義工服務。目前線上登入與報名尚未開放。"}
                 </p>
               </div>
 
@@ -764,13 +764,12 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                       <li>{isEn ? "• Join friendly weekly online chats" : "• 自由參加每週線上防詐小隊"}</li>
                     </ul>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openIntakeModal("individual_join")}
-                    className="mt-4 w-full py-2 rounded-lg bg-[#D97736] hover:bg-[#BF6425] text-white text-xs font-semibold transition cursor-pointer"
+                  <Link
+                    href="/volunteer"
+                    className="mt-4 w-full py-2 rounded-lg bg-[#D97736] hover:bg-[#BF6425] text-white text-xs font-semibold transition cursor-pointer text-center"
                   >
-                    {isEn ? "Join as a Volunteer" : "填寫義工加入資料"}
-                  </button>
+                    {isEn ? "About Volunteering" : "認識義工服務"}
+                  </Link>
                 </div>
 
                 <div className="p-4 rounded-xl bg-[#103A40]/50 border border-[#C8B182]/40 flex flex-col justify-between">
@@ -785,13 +784,12 @@ export function WaterMoonHomepage({ initialPayload }: WaterMoonHomepageProps) {
                       <li>{isEn ? "• Get free printable large-print kits" : "• 免費使用大字版社區防詐折頁"}</li>
                     </ul>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openIntakeModal("ngo_onboarding")}
-                    className="mt-4 w-full py-2 rounded-lg bg-[#C8B182]/20 hover:bg-[#C8B182]/30 border border-[#C8B182]/60 text-[#F5E9C8] text-xs font-semibold transition cursor-pointer"
+                  <Link
+                    href="/forum/groups"
+                    className="mt-4 w-full py-2 rounded-lg bg-[#C8B182]/20 hover:bg-[#C8B182]/30 border border-[#C8B182]/60 text-[#F5E9C8] text-xs font-semibold transition cursor-pointer text-center"
                   >
-                    {isEn ? "Partner as a Nonprofit" : "申請公益團體免費支援"}
-                  </button>
+                    {isEn ? "About Nonprofit Participation" : "認識公益團體參與方式"}
+                  </Link>
                 </div>
               </div>
 

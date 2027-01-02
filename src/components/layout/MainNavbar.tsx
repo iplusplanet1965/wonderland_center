@@ -14,12 +14,10 @@ import {
 } from "lucide-react";
 import { HEADER_CTAS, MAIN_NAVIGATION, type NavItem } from "@/config/navigation";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export function MainNavbar() {
   const { isEn } = useLocale();
-  const { openIntakeModal } = useMemberPortal();
   const pathname = usePathname();
   const isHomeDark = pathname === "/";
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -128,7 +126,7 @@ export function MainNavbar() {
             <span>{isEn ? HEADER_CTAS.reportScam.labelEn : HEADER_CTAS.reportScam.label}</span>
           </Link>
           <Link
-            href={isHomeDark ? "/#action-wall" : HEADER_CTAS.joinVolunteer.href}
+            href={HEADER_CTAS.joinVolunteer.href}
             className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors ${
               isHomeDark
                 ? "bg-[#D97736] hover:bg-[#BF6425]"
@@ -137,13 +135,7 @@ export function MainNavbar() {
           >
             <HeartHandshake className="w-4 h-4" aria-hidden="true" />
             <span>
-              {isHomeDark
-                ? isEn
-                  ? "Claim Templates"
-                  : "認領模板"
-                : isEn
-                  ? HEADER_CTAS.joinVolunteer.labelEn
-                  : HEADER_CTAS.joinVolunteer.label}
+              {isEn ? HEADER_CTAS.joinVolunteer.labelEn : HEADER_CTAS.joinVolunteer.label}
             </span>
           </Link>
         </div>
@@ -200,7 +192,6 @@ export function MainNavbar() {
             >
               {activeNavItem.children.map((sub) => {
                 const isExternal = sub.href.startsWith("http");
-                const isIntake = sub.href === "#intake-ngo";
                 const badgeText = isEn ? sub.badgeEn : sub.badge;
                 const content = (
                   <div className="h-full rounded-xl p-3.5 border border-transparent hover:border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-canvas)] transition-colors">
@@ -228,22 +219,6 @@ export function MainNavbar() {
                     </p>
                   </div>
                 );
-
-                if (isIntake) {
-                  return (
-                    <button
-                      key={sub.href}
-                      type="button"
-                      onClick={() => {
-                        setOpenMenuId(null);
-                        openIntakeModal("ngo_onboarding");
-                      }}
-                      className="text-left w-full cursor-pointer"
-                    >
-                      {content}
-                    </button>
-                  );
-                }
 
                 return isExternal ? (
                   <a

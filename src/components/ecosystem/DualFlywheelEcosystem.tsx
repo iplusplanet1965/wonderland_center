@@ -136,8 +136,8 @@ export function DualFlywheelEcosystem({ variant = "dark" }: { variant?: "dark" |
             </h2>
             <p className={`text-sm sm:text-base leading-relaxed ${muted}`}>
               {isEn
-                ? "Wonderland.ngo volunteers gather scam scripts, official advisory examples, recovery steps, and lawful reporting guides. After personal details are automatically hidden and reviewed by volunteers, these insights strengthen public anti-fraud shields—while 25% of net pure-software sales from wonderland.expert helps sustain this community."
-                : "wonderland.ngo 的熱心志工幫忙蒐集最新詐騙話術、區分官方宣導訊息、整理自保與合法報案步驟；經過自動隱藏個資與志工團隊核對後，會變成保護大家的即時提醒。同時，技術支持夥伴 wonderland.expert 也將純軟體收入（未稅）的 25% 回饋公益，讓反詐行動能長久運作。"}
+                ? "Wonderland.ngo volunteers gather scam scripts, official advisory examples, recovery steps, and lawful reporting guides. After personal details are automatically hidden and reviewed by volunteers, these insights strengthen public anti-fraud shields—while 25% of net pure-software sales from wonderland.expert helps sustain this community. Mode 2 is excluded."
+                : "wonderland.ngo 的熱心志工幫忙蒐集最新詐騙話術、區分官方宣導訊息、整理自保與合法報案步驟；經過自動隱藏個資與志工團隊核對後，會變成保護大家的即時提醒。同時，技術支持夥伴 wonderland.expert 也將純軟體收入（未稅）的 25% 回饋公益，讓反詐行動能長久運作。Mode 2 不計入。"}
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">

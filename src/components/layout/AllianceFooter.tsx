@@ -5,12 +5,10 @@ import { usePathname } from "next/navigation";
 import { ExternalLink, FileText, Lock, Mail, ShieldCheck } from "lucide-react";
 import { ALLIANCE_PARTNERS } from "@/config/homeData";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { useMemberPortal } from "@/components/auth/MemberPortalProvider";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export function AllianceFooter() {
   const { isEn } = useLocale();
-  const { openIntakeModal } = useMemberPortal();
   const pathname = usePathname();
   const isHomeDark = pathname === "/";
 
@@ -32,13 +30,12 @@ export function AllianceFooter() {
                 ? "Alliance Partners & Open Coalition Tracks"
                 : "聯盟夥伴與開放合作領域"}
             </h2>
-            <button
-              type="button"
-              onClick={() => openIntakeModal("ngo_onboarding")}
-              className="text-xs font-medium text-teal-300 hover:text-white underline underline-offset-4 cursor-pointer text-left sm:text-right"
+            <Link
+              href="/forum/groups"
+              className="text-xs font-medium text-teal-300 hover:text-white underline underline-offset-4 text-left sm:text-right"
             >
-              {isEn ? "Apply to become an NGO Partner →" : "申請加入成為公益夥伴 →"}
-            </button>
+              {isEn ? "Learn about nonprofit participation →" : "認識公益團體參與方式 →"}
+            </Link>
           </div>
           <p className="text-xs text-slate-400 mb-5 leading-relaxed">
             {isEn
@@ -113,7 +110,7 @@ export function AllianceFooter() {
               </li>
               <li>
                 <Link href="/forum" className="hover:text-white">
-                  {isEn ? "Alliance Forum" : "聯盟論壇"}
+                  {isEn ? "Forum Introduction" : "論壇介紹"}
                 </Link>
               </li>
               <li>
@@ -123,7 +120,7 @@ export function AllianceFooter() {
               </li>
               <li>
                 <Link href="/volunteer" className="hover:text-white">
-                  {isEn ? "Volunteer Task Wall" : "義工任務牆"}
+                  {isEn ? "Volunteer Introduction" : "義工服務介紹"}
                 </Link>
               </li>
               <li>

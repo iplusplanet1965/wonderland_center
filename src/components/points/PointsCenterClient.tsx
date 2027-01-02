@@ -282,24 +282,9 @@ export function PointsCenterClient({
                     {isEn ? opt.descriptionEn : opt.description}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  disabled={busyId === opt.id || wallet.pointsBalance < opt.cost}
-                  onClick={() => handleRedeem(opt)}
-                  className="w-full rounded-lg bg-[var(--color-action-coral)] hover:bg-[var(--color-action-coral-hover)] disabled:opacity-50 px-4 py-2 text-xs font-bold text-white cursor-pointer transition-colors"
-                >
-                  {busyId === opt.id
-                    ? isEn
-                      ? "Processing..."
-                      : "處理中..."
-                    : wallet.pointsBalance < opt.cost
-                      ? isEn
-                        ? "Insufficient Points"
-                        : "點數不足"
-                      : isEn
-                        ? `Use ${opt.cost} pts`
-                        : `使用 ${opt.cost} 點參與支持`}
-                </button>
+                <p className="w-full rounded-lg bg-slate-100 px-4 py-2 text-center text-xs text-slate-600">
+                  {isEn ? "Voting and redemption are currently paused." : "目前暫停投票與兌換。"}
+                </p>
               </div>
             ))}
           </div>

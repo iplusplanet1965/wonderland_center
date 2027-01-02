@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentSessionMember } from "@/lib/governance/governanceService";
 import { listMemberClaims } from "@/lib/templates/templateService";
+import { rejectPausedWrite } from "@/lib/pausedParticipation";
 
 export async function GET() {
   const member = await getCurrentSessionMember();
@@ -17,3 +18,8 @@ export async function GET() {
     { status: 200, headers: { "Cache-Control": "no-store" } }
   );
 }
+
+export const POST = rejectPausedWrite;
+export const PUT = rejectPausedWrite;
+export const PATCH = rejectPausedWrite;
+export const DELETE = rejectPausedWrite;
